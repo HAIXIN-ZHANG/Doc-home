@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -17,6 +16,7 @@ interface PhotoUploadProps {
 type Feedback = { kind: 'success' | 'error'; message: string };
 
 export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: PhotoUploadProps) {
+  const picker = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -48,12 +48,24 @@ export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: Photo
       setFile(null);
       if (input.current) input.current.value = '';
       setNeedsRefresh(!result.refreshed);
-      setFeedback(result.refreshed
-        ? { kind: 'success', message: 'Photo uploaded.' }
-        : { kind: 'error', message: 'Photo uploaded, but the list could not be refreshed. Refresh the photos to see it.' });
+      setFeedback(
+        result.refreshed
+          ? { kind: 'success', message: 'Photo uploaded.' }
+          : {
+              kind: 'error',
+              message:
+                'Photo uploaded, but the list could not be refreshed. Refresh the photos to see it.',
+            },
+      );
     } catch (error) {
       setNeedsRefresh(error instanceof PhotoUploadError ? error.uncertain : true);
-      setFeedback({ kind: 'error', message: error instanceof PhotoUploadError ? error.message : 'The upload result could not be confirmed. Refresh the photos before trying again.' });
+      setFeedback({
+        kind: 'error',
+        message:
+          error instanceof PhotoUploadError
+            ? error.message
+            : 'The upload result could not be confirmed. Refresh the photos before trying again.',
+      });
     }
   }
 
@@ -64,9 +76,15 @@ export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: Photo
     try {
       await refreshPhotos();
       setNeedsRefresh(false);
-      setFeedback({ kind: 'success', message: 'Photos refreshed. Check the list before uploading again.' });
+      setFeedback({
+        kind: 'success',
+        message: 'Photos refreshed. Check the list before uploading again.',
+      });
     } catch {
-      setFeedback({ kind: 'error', message: 'The photos could not be refreshed. Try refreshing again before uploading.' });
+      setFeedback({
+        kind: 'error',
+        message: 'The photos could not be refreshed. Try refreshing again before uploading.',
+      });
     } finally {
       setRefreshing(false);
     }
@@ -75,53 +93,86 @@ export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: Photo
   return (
     <form
       onSubmit={handleSubmit}
-      aria-labelledby="upload-heading"
+      aria-label="Add a photo"
       aria-busy={busy}
       className={css({
-        bg: 'bg.surface', borderWidth: '1px', borderColor: 'border', rounded: 'xl',
-        p: '6', display: 'flex', flexDirection: 'column', gap: '4', minW: '0',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: '2',
+        minW: '0',
+        maxW: 'full',
       })}
     >
-      <h3 id="upload-heading" className={css({ display: 'flex', alignItems: 'center', gap: '3', fontWeight: 'semibold' })}>
-        <Image src="/icons/upload.svg" width={24} height={24} alt="" unoptimized />
-        Add a photo
-      </h3>
-      <p id="upload-guidance" className={css({ textStyle: 'small', color: 'fg.muted' })}>JPG or PNG · Up to 5 MiB · One photo at a time</p>
-      <div className={css({ display: 'flex', flexDirection: { mobile: 'column', tablet: 'row' }, alignItems: { mobile: 'stretch', tablet: 'center' }, gap: '4' })}>
-        <div className={css({ flex: '1', minW: '0', display: 'flex', flexWrap: 'wrap', gap: '3', alignItems: 'center' })}>
-          <input
-            ref={input}
-            type="file"
-            accept="image/jpeg,image/png"
-            aria-label="Choose photo"
-            hidden
-            disabled={busy || needsRefresh}
-            onChange={event => {
-              setFile(event.target.files?.[0] ?? null);
-              setFeedback(null);
-            }}
-          />
+      <span id="upload-guidance" className={css({ srOnly: true })}>
+        JPG or PNG up to 5 MiB
+      </span>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png"
+        aria-label="Choose photo"
+        hidden
+        disabled={busy || needsRefresh}
+        onChange={(event) => {
+          setFile(event.target.files?.[0] ?? null);
+          setFeedback(null);
+        }}
+      />
+      <Button
+        ref={picker}
+        visual={file ? 'secondary' : 'primary'}
+        disabled={busy || needsRefresh}
+        aria-describedby="upload-guidance selected-photo"
+        onClick={() => input.current?.click()}
+      >
+        {file ? 'Change photo' : '+ Add photo'}
+      </Button>
+      <span
+        id="selected-photo"
+        aria-live="polite"
+        className={css({
+          textStyle: 'small',
+          color: 'fg.muted',
+          overflowWrap: 'anywhere',
+          maxW: '60',
+          minW: '0',
+          display: file || needsRefresh ? 'inline' : 'none',
+        })}
+      >
+        {file?.name ?? 'No file selected'}
+      </span>
+      {file ? (
+        <>
+          <Button type="submit" disabled={Boolean(selectionError) || busy || needsRefresh}>
+            {upload.isPending ? 'Uploading…' : 'Upload photo'}
+          </Button>
           <Button
             visual="secondary"
             disabled={busy || needsRefresh}
-            aria-describedby="upload-guidance selected-photo"
-            onClick={() => input.current?.click()}
+            onClick={() => {
+              setFile(null);
+              setFeedback(null);
+              if (input.current) input.current.value = '';
+              picker.current?.focus();
+            }}
           >
-            Choose file
+            Cancel
           </Button>
-          <span id="selected-photo" aria-live="polite" className={css({ textStyle: 'small', color: 'fg.muted', overflowWrap: 'anywhere', minW: '0' })}>{file?.name ?? 'No file selected'}</span>
-        </div>
-        <Button type="submit" disabled={!file || Boolean(selectionError) || busy || needsRefresh}>
-          {upload.isPending ? 'Uploading…' : 'Upload photo'}
-        </Button>
-      </div>
+        </>
+      ) : null}
       {selectionError ? (
-        <p role="alert" className={css({ textStyle: 'small', color: 'status.danger' })}>{selectionError}</p>
+        <p role="alert" className={css({ textStyle: 'small', color: 'status.danger' })}>
+          {selectionError}
+        </p>
       ) : null}
       {feedback ? (
         <p
           role={feedback.kind === 'error' ? 'alert' : 'status'}
-          className={css({ textStyle: 'small', color: feedback.kind === 'error' ? 'status.danger' : 'status.success' })}
+          className={css({
+            textStyle: 'small',
+            color: feedback.kind === 'error' ? 'status.danger' : 'status.success',
+          })}
         >
           {feedback.message}
         </p>
@@ -130,7 +181,9 @@ export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: Photo
         <Button
           visual="secondary"
           disabled={busy}
-          onClick={() => { void refreshAfterUpload(); }}
+          onClick={() => {
+            void refreshAfterUpload();
+          }}
           className={css({ alignSelf: 'flex-start' })}
         >
           {refreshing ? 'Refreshing…' : 'Refresh photos'}

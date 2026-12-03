@@ -18,6 +18,7 @@ export function ProjectAssetsPage({
   project,
   photos,
   children,
+  photoAction,
   onDelete,
   deletingPhotoId,
   deletionBlocked,
@@ -25,19 +26,90 @@ export function ProjectAssetsPage({
   initialVideos,
 }: ProjectPhotos & {
   children?: ReactNode;
+  photoAction?: ReactNode;
   initialLinks?: LinkAsset[];
   initialVideos?: VideoAsset[];
 } & PhotoDeleteActions) {
   return (
-    <ProjectAssetsLayout>
+    <ProjectAssetsLayout
+      navigation={
+        <nav
+          aria-label="Project assets"
+          className={css({ display: 'flex', gap: { mobile: '0', tablet: '2' } })}
+        >
+          {['Photos', 'Videos', 'Links'].map((title) => (
+            <a
+              key={title}
+              href={'#' + title.toLowerCase() + '-heading'}
+              className={css({
+                display: 'inline-flex',
+                alignItems: 'center',
+                minH: '11',
+                rounded: 'lg',
+                px: { mobile: '2', tablet: '4' },
+                textStyle: 'label',
+                color: 'fg.muted',
+                _hover: { bg: 'bg.accentSubtle', color: 'action.primary' },
+                _focusVisible: { outline: '2px solid', outlineColor: 'focus.ring' },
+              })}
+            >
+              {title}
+            </a>
+          ))}
+        </nav>
+      }
+    >
       <section
         aria-labelledby="project-name"
-        className={css({ display: 'flex', flexDirection: 'column', gap: '2', minW: '0' })}
+        className={css({
+          position: 'relative',
+          isolation: 'isolate',
+          overflow: 'hidden',
+          bg: 'bg.accentSubtle',
+          rounded: '2xl',
+          borderWidth: '1px',
+          borderColor: 'border',
+          p: { mobile: '5', tablet: '8' },
+          pr: { tablet: '42%' },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2',
+          minW: '0',
+        })}
       >
-        <p className={css({ fontSize: 'xs', letterSpacing: '0.08em', color: 'fg.muted' })}>
+        <Image
+          src="/icons/project-elevation.svg"
+          alt=""
+          width={460}
+          height={155}
+          unoptimized
+          className={css({
+            position: 'absolute',
+            right: '4',
+            bottom: '0',
+            w: '38%',
+            hideBelow: 'tablet',
+            zIndex: -1,
+          })}
+        />
+        <p
+          className={css({
+            fontSize: 'xs',
+            letterSpacing: '0.12em',
+            fontWeight: 'semibold',
+            color: 'action.primary',
+          })}
+        >
           {project.id === DEMO_PROJECT_ID ? 'DEMO PROJECT' : 'PROJECT'}
         </p>
-        <h1 id="project-name" className={css({ textStyle: 'pageTitle', overflowWrap: 'anywhere' })}>
+        <h1
+          id="project-name"
+          className={css({
+            textStyle: 'pageTitle',
+            letterSpacing: '-0.035em',
+            overflowWrap: 'anywhere',
+          })}
+        >
           {project.name}
         </h1>
         <p
@@ -61,13 +133,12 @@ export function ProjectAssetsPage({
           {project.address}
         </p>
       </section>
-      <LinksSection projectId={project.id} initialLinks={initialLinks} />
       <AssetSection
         headingId="photos-heading"
         title="Photos"
         count={photos.length}
         visual="plain"
-        description="Keep project photos together, from upload to review."
+        action={photoAction}
       >
         {children}
         {photos.length === 0 ? (
@@ -130,6 +201,7 @@ export function ProjectAssetsPage({
         )}
       </AssetSection>
       <VideosSection projectId={project.id} initialVideos={initialVideos} />
+      <LinksSection projectId={project.id} initialLinks={initialLinks} />
     </ProjectAssetsLayout>
   );
 }

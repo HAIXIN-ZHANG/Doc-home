@@ -1,5 +1,9 @@
 # Delivery scope — project links, photos and videos
 
+## Presentation follow-up · 2026-12-03
+
+The workspace now leads with photos, then videos and links. Sticky shortcuts, compact photo selection and direct original-image links keep the existing one-project scope. Recheck the three responsive layouts and upload recovery with disposable data before replacing the earlier screenshots. No API or persistence changes.
+
 ## Status and source of truth
 
 The approved expansion is **Links + Photos + Videos with soft deletion**. All seven local increments are complete, including follow-up review fixes and repeatable mixed-asset delivery checks. [Delivery verification](DELIVERY_VERIFICATION.md) records executed commands, coverage and limitations. This does not imply hosted CI, deployment or production readiness.

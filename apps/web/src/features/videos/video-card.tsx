@@ -19,7 +19,8 @@ export function VideoCard({
   return (
     <li
       className={css({
-        rounded: 'lg',
+        rounded: 'xl',
+        bg: 'bg.surface',
         borderWidth: '1px',
         borderColor: 'border',
         overflow: 'hidden',
@@ -64,7 +65,13 @@ export function VideoCard({
           </div>
         ) : (
           <Button
-            visual="danger"
+            visual="secondary"
+            className={css({
+              alignSelf: 'flex-start',
+              color: 'fg.muted',
+              borderColor: 'transparent',
+              _hover: { color: 'status.danger' },
+            })}
             disabled={disabled}
             aria-label={`Delete video ${video.name}`}
             onClick={() => setIsConfirmingDelete(true)}

@@ -102,7 +102,7 @@ export default defineConfig({
                 rounded: 'xl',
                 p: { mobile: '4', tablet: '6' },
               },
-              plain: { gap: { mobile: '6', desktop: '8' } },
+              plain: { gap: '4' },
             },
           },
           defaultVariants: { visual: 'surface' },

@@ -7,7 +7,7 @@ interface AssetSectionProps {
   headingId: string;
   title: string;
   count: number;
-  description: string;
+  description?: string;
   action?: ReactNode;
   children: ReactNode;
   visual?: 'surface' | 'plain';
@@ -20,7 +20,7 @@ export function AssetSection({
   description,
   action,
   children,
-  visual = 'surface',
+  visual = 'plain',
 }: AssetSectionProps) {
   return (
     <section aria-labelledby={headingId} className={assetSection({ visual })}>
@@ -35,13 +35,20 @@ export function AssetSection({
           })}
         >
           <div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
-            <h2 id={headingId} className={css({ textStyle: 'heading' })}>
+            <h2
+              id={headingId}
+              className={css({
+                textStyle: 'heading',
+                letterSpacing: '-0.03em',
+                scrollMarginTop: '24',
+              })}
+            >
               {title}
             </h2>
             <span
               aria-label={`${count} ${title.toLowerCase()}`}
               className={css({
-                bg: 'border',
+                bg: 'bg.subtle',
                 color: 'fg.muted',
                 textStyle: 'label',
                 minW: '8',
@@ -57,7 +64,9 @@ export function AssetSection({
           </div>
           {action}
         </div>
-        <p className={css({ textStyle: 'small', color: 'fg.muted' })}>{description}</p>
+        {description ? (
+          <p className={css({ textStyle: 'small', color: 'fg.muted' })}>{description}</p>
+        ) : null}
       </div>
       {children}
     </section>
