@@ -60,7 +60,9 @@ Short English Design notes explain intent, module ownership and trade-offs for r
 | Components | `Button`, `TextInput`, `AssetSection`, `InlineFeedback` in `components/ui` |
 | Feature composition | Photo upload, link form, video task/player; their domain state stays outside the UI primitives |
 
-`AssetSection` gives Links, Photos and Videos the same heading/count/description structure, with surface/plain presentation. `Button` owns 44px minimum height, focus, disabled/hover and primary/secondary/danger roles. `TextInput` owns field dimensions/focus/disabled style. `InlineFeedback` consistently distinguishes alert/status semantics. Components do not accept an API client or hide network mutations.
+`AssetSection` gives Links, Photos and Videos the same heading, count and optional description structure, with surface/plain presentation. `Button` owns 44px minimum height, focus, disabled/hover and primary/secondary/danger roles. `TextInput` owns field dimensions/focus/disabled style. `InlineFeedback` consistently distinguishes alert/status semantics. Components do not accept an API client or hide network mutations.
+
+The project page supplies a sticky anchor navigation to the shared layout. Jumping between photos, videos and links keeps all upload and recovery controls mounted. The photo picker lives in the section action slot. A full-card anchor opens the original while a separate sibling button handles deletion. The earlier Figma layouts remain a reference for the original design.
 
 Page padding is 20px mobile / 32px tablet and desktop. Breakpoints are called `mobile`, `tablet`, `desktop`; grid children use `minmax(0, 1fr)` and wrap long names/URLs. Native video uses a semantic media background, aspect-ratio container and `object-fit: contain`. No custom playback framework is necessary.
 

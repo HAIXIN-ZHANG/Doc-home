@@ -4,7 +4,7 @@ Riverside House brings reference links, site photos and walkthrough videos into 
 
 [Run locally](#start-locally) · [Recovery walkthrough](#recovery-walkthrough) · [System architecture](docs/ARCHITECTURE.md#system-overview) · [Verification record](docs/DELIVERY_VERIFICATION.md)
 
-[![Riverside House with links, photos and video in the desktop workspace](docs/images/mixed-assets-desktop.jpg)](docs/images/mixed-assets-desktop.jpg)
+[Earlier desktop layout](docs/images/mixed-assets-desktop.jpg) · [Earlier mobile layout](docs/images/mixed-assets-mobile.jpg)
 
 ## Delivery decision · 2026-12-03
 
@@ -84,6 +84,8 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 ## Try the workflows
 
+Use the sticky **Photos**, **Videos** and **Links** shortcuts to move around Riverside House without leaving the page. Choose **+ Add photo** to pick a file, then upload, change or cancel it. Open a photo card to view the original in a new tab. The trash control asks for confirmation.
+
 - **Links:** add an HTTP/HTTPS URL with an optional name. Blank names display the complete URL. Links open safely in a new tab; the API does not fetch the destination.
 - **Photos:** choose a real JPEG/PNG up to 5 MiB, upload, view the original, then reload. Optional content query parameters `w`/`h` resize proportionally without enlarging; each is 1–2048 pixels.
 - **Videos:** choose an MP4 up to 20 MiB. File hashing precedes upload. Confirmed chunks drive progress; 100% transfer is followed by Finalizing, then a published native player. Keep the original file for refresh/reselect/hash-verified resume.
@@ -92,9 +94,9 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 The native player supports play/pause/seek, no autoplay and portrait/landscape containment. READY confirms publication, not compatibility with every MP4 codec.
 
-## Running app screenshots
+## Previous layout screenshots
 
-Full-page captures of the local development app with sample data, including Links, Photos and Videos. These show rendered layouts, not additional functional-test results.
+These captures predate the media-first layout. Replace them after checking the updated page with sample data at each width.
 
 | Desktop · 1440px | Tablet · 834px | Mobile · 390px |
 | --- | --- | --- |

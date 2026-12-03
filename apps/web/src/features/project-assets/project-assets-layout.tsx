@@ -4,22 +4,36 @@ import type { ReactNode } from 'react';
 
 import { css } from '../../../styled-system/css';
 
-export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
+export function ProjectAssetsLayout({
+  children,
+  navigation,
+}: {
+  children: ReactNode;
+  navigation?: ReactNode;
+}) {
   return (
     <>
       <header
-        className={css({ bg: 'bg.surface', borderBottomWidth: '1px', borderColor: 'border' })}
+        className={css({
+          position: 'sticky',
+          top: '0',
+          zIndex: 10,
+          bg: 'bg.surface',
+          borderBottomWidth: '1px',
+          borderColor: 'border',
+        })}
       >
         <div
           className={css({
             maxWidth: 'page',
             mx: 'auto',
             px: { mobile: '5', tablet: '8' },
-            h: { mobile: '16', tablet: '20' },
+            minH: '16',
+            flexWrap: 'wrap',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '4',
+            gap: { mobile: '1', tablet: '4' },
           })}
         >
           <Link
@@ -35,7 +49,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
                 outlineOffset: '4px',
               },
             })}
-            aria-label="Doc-home home"
+            aria-label="DocHome home"
           >
             <span
               className={css({
@@ -50,17 +64,18 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
             >
               <Image src="/icons/home.svg" width={22} height={22} alt="" unoptimized />
             </span>
-            <span className={css({ textStyle: 'heading' })}>Doc-home</span>
+            <span
+              className={css({
+                fontSize: 'xl',
+                fontWeight: 'bold',
+                letterSpacing: '-0.04em',
+                hideBelow: navigation ? 'tablet' : undefined,
+              })}
+            >
+              DocHome
+            </span>
           </Link>
-          <span
-            className={css({
-              textStyle: 'small',
-              color: 'fg.muted',
-              display: { mobile: 'none', tablet: 'block' },
-            })}
-          >
-            Project workspace
-          </span>
+          {navigation}
         </div>
       </header>
       <main
@@ -68,7 +83,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
           maxWidth: 'page',
           mx: 'auto',
           px: { mobile: '5', tablet: '8' },
-          pt: { mobile: '6', tablet: '10' },
+          pt: { mobile: '5', tablet: '7' },
           pb: { mobile: '8', tablet: '12' },
           display: 'flex',
           flexDirection: 'column',

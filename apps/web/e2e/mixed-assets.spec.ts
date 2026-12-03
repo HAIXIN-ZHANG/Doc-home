@@ -88,6 +88,15 @@ test('portrait playback, responsive mixed view, deletions and no resurrection',a
   for(const width of [1440,834,390,320]) {
     await page.setViewportSize({width,height:width<768?844:1000});
     const size=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(size.scroll).toBe(size.client);
+    const nav = page.getByRole('navigation', { name: 'Project assets' });
+    for (const name of ['Links', 'Videos', 'Photos']) {
+      await nav.getByRole('link', { name, exact: true }).click();
+      const heading = page.locator('#' + name.toLowerCase() + '-heading');
+      await expect(heading).toBeInViewport();
+      const header = await page.getByRole('banner').boundingBox();
+      expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({path:info.outputPath(`mixed-${width}.png`),fullPage:true});
   }
   await page.setViewportSize({width:390,height:844});await player.scrollIntoViewIfNeeded();

@@ -134,6 +134,15 @@ function ProjectAssetsContent({
   return (
     <ProjectAssetsPage
       {...query.data}
+      photoAction={
+        <PhotoUpload
+          projectId={projectId}
+          blocked={deletion.isPending || query.isFetching || refreshing}
+          refreshPhotos={async () => {
+            await query.refetch({ throwOnError: true });
+          }}
+        />
+      }
       initialLinks={initialLinks}
       initialVideos={initialVideos}
       onDelete={(photo) => {
@@ -166,14 +175,6 @@ function ProjectAssetsContent({
           {refreshing ? 'Refreshing…' : 'Refresh after deletion'}
         </Button>
       ) : null}
-      {/* Serialize writes and their reconciliation so one action cannot cancel another's GET. */}
-      <PhotoUpload
-        projectId={projectId}
-        blocked={deletion.isPending || query.isFetching || refreshing}
-        refreshPhotos={async () => {
-          await query.refetch({ throwOnError: true });
-        }}
-      />
       {query.isError ? (
         <div
           role="alert"

@@ -21,6 +21,31 @@ function selectFile() {
 }
 
 describe('Project photo interactions', () => {
+  it('links to each mounted section and opens the original separately from deletion', () => {
+    render(<ProjectAssetsQuery initialData={initialData} initialLinks={[]} initialVideos={[]} />);
+    for (const name of ['Photos', 'Videos', 'Links']) {
+      const id = name.toLowerCase() + '-heading';
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', '#' + id);
+      expect(document.getElementById(id)).toHaveTextContent(name);
+    }
+    const original = screen.getByRole('link', { name: /View original/ });
+    expect(original).toHaveAttribute('target', '_blank');
+    expect(original).toHaveAttribute('href', expect.stringContaining('/' + photo.id + '/content'));
+    expect(original).not.toContainElement(deleteButton());
+  });
+
+  it('cancels a staged photo without sending it and returns focus to the picker', async () => {
+    render(<ProjectAssetsQuery initialData={initialData} />);
+    const picker = screen.getByRole('button', { name: '+ Add photo' });
+    expect(screen.queryByRole('button', { name: 'Upload photo' })).toBeNull();
+    selectFile();
+    expect(screen.getByText('new.png')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(picker).toHaveFocus();
+    expect(screen.queryByText('new.png')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('uses server initial data without a duplicate GET and cancels without a DELETE', async () => {
     jest.spyOn(window, 'confirm').mockReturnValue(false);
     const secondPhoto = {

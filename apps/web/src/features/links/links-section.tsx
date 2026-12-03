@@ -130,7 +130,6 @@ export function LinksSection({
       headingId="links-heading"
       title="Links"
       count={linksQuery.data.length}
-      description="Useful references for this project. Links open in a new tab."
       action={
         <Button
           visual="secondary"
@@ -211,7 +210,7 @@ export function LinksSection({
             <li
               key={link.id}
               className={css({
-                bg: 'bg.canvas',
+                bg: 'bg.surface',
                 rounded: 'lg',
                 p: '3',
                 display: 'flex',
@@ -244,7 +243,13 @@ export function LinksSection({
                 ) : null}
               </a>
               <Button
-                visual="danger"
+                visual="secondary"
+                className={css({
+                  alignSelf: 'flex-start',
+                  color: 'fg.muted',
+                  borderColor: 'transparent',
+                  _hover: { color: 'status.danger' },
+                })}
                 disabled={isBusy || needsRefresh}
                 aria-label={`Delete link ${link.name}`}
                 onClick={() => {
