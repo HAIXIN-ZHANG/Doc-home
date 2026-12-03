@@ -1,6 +1,46 @@
-# Doc-home
+# DocHome · Project media workspace
 
-A small project workspace for the Sync Technologies take-home: save external links, upload/view JPEG/PNG photos, and upload/play MP4 videos. All three asset types support soft deletion. Video uploads resume from confirmed chunks and are published only after asynchronous verification.
+Riverside House brings reference links, site photos and walkthrough videos into one project view. The most interesting case is a video upload interrupted halfway through. After a refresh, the user can reselect the original MP4 and send only the missing parts.
+
+[Run locally](#start-locally) · [Recovery walkthrough](#recovery-walkthrough) · [System architecture](docs/ARCHITECTURE.md#system-overview) · [Verification record](docs/DELIVERY_VERIFICATION.md)
+
+[![Riverside House with links, photos and video in the desktop workspace](docs/images/mixed-assets-desktop.jpg)](docs/images/mixed-assets-desktop.jpg)
+
+## Delivery decision · 2026-12-03
+
+The [seven planned increments](docs/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for the Sync Technologies take-home are complete. Preserve this single-project implementation as a full-stack engineering case study. Keep the larger product blueprint on hold. A renovation journal would need evidence of repeated use before expanding the scope.
+
+**Next session:** run the [integration and browser checks](#check-the-project) with disposable storage and non-sensitive MP4s. Record the revision and results, then capture the walkthrough below. Review a v1.0.0 tag once the checks pass and the recording is linked. The local demo has a single API instance, a 20 MiB video limit and no authentication.
+
+## Recovery walkthrough
+
+| Time | Action | What to watch |
+| --- | --- | --- |
+| 0–15s | Open Riverside House and add a reference link and a photo. | Both survive a refresh. |
+| 15–35s | Block the request matching `*/uploads/*/parts/1` in browser developer tools and upload a 12 MiB MP4. | At least one part can be acknowledged before recovery. |
+| 35–55s | Remove the block, refresh, choose **Resume upload** and select a different MP4. | The file check rejects the replacement. |
+| 55–75s | Reselect the original and inspect the part requests. | Confirmed parts are reused. Publication follows server verification. |
+| 75–90s | Play, seek, confirm deletion and refresh. | The video disappears. Soft deletion retains the original object. |
+
+The [browser tests](apps/web/e2e/mixed-assets.spec.ts) reproduce the interruption and check that repeating completion after deletion returns HTTP 410.
+
+```mermaid
+flowchart TD
+    A[Select MP4] --> B[Hash file and upload missing parts]
+    B --> C{All parts confirmed?}
+    C -->|Interrupted| D[Reload session and reselect file]
+    D --> E{Original hash matches?}
+    E -->|No| D
+    E -->|Yes| B
+    C -->|Yes| F[Worker assembles and verifies bytes]
+    F -->|Invalid| G[Fail without publishing]
+    F -->|Valid| H[Write object and commit asset metadata]
+    H -->|Commit confirmed| I[Ready for playback]
+    H -->|Reply lost| J[Keep object and check upload association]
+    J -->|Already published and active| I
+```
+
+A lost database reply can follow a successful commit. The [worker](apps/api/src/videos/video-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
 
 **Stack:** Next.js / React / Panda CSS, NestJS, TypeORM / PostgreSQL, AWS SDK / local Adobe S3Mock. Source and tests use TypeScript. No cloud account is required.
 
@@ -138,7 +178,7 @@ pnpm test:e2e
 
 Both runners create disposable storage, preserve normal volumes and remove only their own containers. E2E builds/starts both apps, creates PNG/JPEG fixtures and prints an external screenshot/log directory. Input videos and generated test artifacts stay outside Git; selected documentation screenshots are committed separately. Neither runner installs dependencies or pulls images. Test ports default to 33500/33501; override `E2E_WEB_PORT`/`E2E_API_PORT` if occupied.
 
-[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only push diffs skip app jobs; pull requests compare the full branch against their base, so this feature PR still runs both apps. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
+[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only push diffs skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
 
 ## Deliberate limits
 
