@@ -1,6 +1,6 @@
 # DocHome
 
-DocHome is a project media workspace built with Next.js and NestJS that resumes interrupted MP4 uploads and verifies every byte before publishing.
+DocHome is a local Next.js and NestJS showcase for collecting and reviewing fictional files alongside project links, photos and videos. Use synthetic data only. Google Drive and MCP are pending.
 
 [Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
 
@@ -26,7 +26,7 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-Local checks passed for 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, build retries and a Next.js security warning.
+The original portfolio checks covered 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. See [V2 checks](docs/DELIVERY_VERIFICATION.md#v2-local-checks--10-december-2026) for subsequent runs. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, build retries and a Next.js security warning.
 
 ## Design exploration
 
@@ -139,7 +139,11 @@ Set `OWNER_DISPLAY_NAME` in the API environment for the trust header. Open the s
 
 ## Collection requests
 
-The owner can save a project checklist, send or regenerate a private link, review each submitted file and revoke access. Each item has its own file count, size and type limits. See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
+1. On the project, choose **Requests → + New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
+2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Refresh after the replacement arrives. Revoking the request closes access.
+
+See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
 
 ## Try the workflows
 

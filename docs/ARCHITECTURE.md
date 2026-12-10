@@ -1,6 +1,6 @@
 # Architecture and UI foundations
 
-One Next.js view brings together project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
+One Next.js view brings together requests, project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
 
 ## System overview
 
@@ -27,6 +27,10 @@ Both apps run locally; Compose runs only PostgreSQL and S3Mock. The browser does
 ## Owner authentication
 
 A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. The login endpoint limits guesses per IP and checks the configured scrypt digest. Logout deletes the row before clearing the cookie.
+
+## Owner review
+
+The project route supplies a Requests section under the existing query provider. The project-scoped query caches summaries. The selected detail is refreshed explicitly and replaced by each review response. Stable item keys keep edited fields attached to the right item during keyboard and drag reordering. The browser holds the newly issued link and optional code only in component state. Native PDF and image previews use the authenticated API directly, so every fetch is logged.
 
 ## Frontend ownership
 

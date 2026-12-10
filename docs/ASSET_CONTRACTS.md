@@ -99,6 +99,8 @@ Owner sessions protect these endpoints. Requests use UUIDs. The draft body conta
 | `POST /requests/:id/revoke` | Invalidate the link and remove code access |
 | `GET /requests/:id/files/:file` | Owner-only, logged inline download |
 
+The owner UI submits item order as array order and converts MiB to integer bytes. The send response reveals the path once. The path remains usable until rotation, revocation or expiry. Previews use the inline file route with the owner session. PDF viewers open at page 1. A returned file drops out of active detail and the uploader sees the reason until replacement.
+
 ## Public checklist
 
 `GET /public/:token` returns owner and project labels, then item rules and counts once unlocked. `POST /public/:token/unlock` accepts a six-digit code, limited to six attempts per minute. Other public handlers allow 180 requests per minute per IP per handler. Under `/public/:token/items/:item/uploads`, POST creates a session, GET or DELETE on `/:id` reads or cancels it, PUT to `/:id/parts/:part` confirms binary bytes and POST to `/:id/complete` queues validation. The client uses the same digest and part protocol as video.
@@ -168,7 +170,7 @@ The [original Figma design and architecture page](https://www.figma.com/design/8
 - Native video controls, no autoplay, playsInline, a 16:9 container with contain for portrait/landscape. The API validates a single HTTP byte range and streams the requested bytes through the storage SDK; unsatisfiable or multiple ranges return 416. Show a clear playback error independently of storage availability.
 - Keyboard/focus behavior and responsive controls need verification; the upload form is inline, with native link/photo delete confirmation and inline video delete confirmation. Keep one-column mobile layout and controls at least 44px tall; preserve existing 20px mobile and 32px tablet/desktop page padding unless a measured layout issue requires a change.
 
-No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, documents, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
+No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
 
 ## 8. Acceptance gates
 

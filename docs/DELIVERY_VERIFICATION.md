@@ -107,3 +107,6 @@ Each row covers `pnpm typecheck`, `pnpm lint`, `pnpm --filter api test`, `pnpm -
 | Upload policies | 168 | 37 | 35 | 5 | Passed |
 | Collection API | 175 | 37 | 36 | 5 | Passed |
 | Mobile checklist | 175 | 37 | 36 | 6 | Passed |
+| Owner screens | 175 | 39 | 36 | 7 | Passed |
+
+Chrome exercised a coded link at 390 px, a 320 px layout check, keyboard navigation, and axe scans of the code, narrow checklist, resume, returned and submitted states. The interrupted PDF sent only the missing part after reload. Separate owner and uploader contexts exercised drag ordering, waiver, JPEG preview, return with a reason, PNG replacement and acceptance. RTL covered keyboard ordering and the PDF page-one URL. A separate local Chrome check rendered a generated fictional PDF in an iframe with the sandbox response header. The browser review flow used images. No Google or live client data was used.

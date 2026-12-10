@@ -22,10 +22,12 @@ export function ProjectAssetsPage({
   deletingPhotoId,
   deletionBlocked,
   initialLinks,
+  requests,
   initialVideos,
 }: ProjectPhotos & {
   children?: ReactNode;
   initialLinks?: LinkAsset[];
+  requests?: React.ReactNode;
   initialVideos?: VideoAsset[];
 } & PhotoDeleteActions) {
   return (
@@ -61,6 +63,7 @@ export function ProjectAssetsPage({
           {project.address}
         </p>
       </section>
+      {requests}
       <LinksSection projectId={project.id} initialLinks={initialLinks} />
       <AssetSection
         headingId="photos-heading"
