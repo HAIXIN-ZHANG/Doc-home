@@ -1,12 +1,46 @@
 # DocHome
 
-The take-home scope and delivery record are kept in [`docs/archive/take-home/`](docs/archive/take-home/).
+DocHome keeps project links, photos and videos together and lets you finish an interrupted MP4 upload after a refresh without resending confirmed parts.
 
-[Run locally](#start-locally) · [Recovery walkthrough](#recovery-walkthrough) · [System architecture](docs/ARCHITECTURE.md#system-overview) · [Verification record](docs/DELIVERY_VERIFICATION.md)
+[Walk through upload recovery](#recovery-walkthrough) · [Run locally](#start-locally) · [See the running app](#running-app-screenshots)
 
-[![Riverside House with links, photos and video in the desktop workspace](docs/images/mixed-assets-desktop.jpg)](docs/images/mixed-assets-desktop.jpg)
+## What this project demonstrates
 
-Everything from here down describes the implemented foundation.
+- **Resuming the right file.** The [browser](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file before sending missing parts. The [API](apps/api/src/videos/uploads.service.ts) verifies the assembled bytes against the original SHA-256 digest before publication.
+- **Surviving a lost database reply.** A successful commit can look like a failure to the caller. The [integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate that failure and check that the original survives without a duplicate asset.
+- **Restartable processing.** A [worker](apps/api/src/videos/video-worker.ts) scans persisted upload state so pending work can continue after the API restarts.
+- **Runtime validation.** The [photo upload pipe](apps/api/src/photos/photo-upload.pipe.ts) enforces the size limit and inspects file signatures before storage.
+- **Test coverage.** [CI](.github/workflows/ci.yml) checks affected apps. The local [browser suite](apps/web/e2e/mixed-assets.spec.ts) interrupts an upload, tries a different file and checks recovery.
+
+## Architecture
+
+The Next.js workspace talks to a NestJS API. PostgreSQL holds metadata and upload progress. S3Mock stores file bytes. The worker runs inside the API process. [See the system diagram](docs/ARCHITECTURE.md#system-overview).
+
+## Key decisions and trade-offs
+
+A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. Soft deletion hides an asset while retaining its original. If a database write has an uncertain outcome, the API keeps the object and logs its identifiers. That protects referenced files at the cost of possible orphaned bytes.
+
+## Checks that ran
+
+The [verification record](docs/DELIVERY_VERIFICATION.md) separates unit and component results from integration and browser runs.
+
+## Design exploration
+
+These screens explore a different, unbuilt product direction where a broker arranges material into a page to share with a client. The running workspace appears in [Running app screenshots](#running-app-screenshots).
+
+[![Merchant arranging a client page](docs/design/reference-v2/png/01-merchant-editor.png)](docs/design/reference-v2/png/01-merchant-editor.png)
+[![Client reviewing the page and choosing an appointment](docs/design/reference-v2/png/04-mobile-client.png)](docs/design/reference-v2/png/04-mobile-client.png)
+
+The screens were generated from [build.mjs](docs/design/reference-v2/src/build.mjs) and [tokens.css](docs/design/reference-v2/src/tokens.css). See the [design notes and rendering instructions](docs/design/).
+
+## What I would build next
+
+These ideas are unbuilt and outside the portfolio scope.
+
+- Generalise upload rules per file type.
+- Authenticate users before granting project access.
+- Scan uploads for malware before publication.
+- Deploy the workspace with persistent storage.
 
 ## Recovery walkthrough
 
