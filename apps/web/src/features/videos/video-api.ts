@@ -60,6 +60,7 @@ export async function sendMissingParts(
   file: File,
   signal: AbortSignal,
   confirmed: () => Promise<void>,
+  uploadUrl = projectUploadsUrl(projectId, task.uploadId),
 ) {
   const acknowledgedParts = new Set(task.receivedParts.map((part) => part.partNumber));
   const missingPartNumbers = Array.from({ length: task.totalParts }, (_, index) => index).filter(
@@ -72,7 +73,7 @@ export async function sendMissingParts(
       const index = missingPartNumbers[nextPartIndex++];
       try {
         await requestVideoResponse(
-          `${projectUploadsUrl(projectId, task.uploadId)}/parts/${index}`,
+          `${uploadUrl}/parts/${index}`,
           {
             method: 'PUT',
             headers: { 'Content-Type': 'application/octet-stream' },

@@ -131,7 +131,7 @@ export class UploadsService {
       }));
     // Terminal cleanup removes manifests; completed transfer remains historically 100%.
     const receivedBytes =
-      upload.state === 'READY' && !upload.itemId
+      upload.state === 'READY'
         ? upload.sizeBytes
         : parts.reduce((sum, part) => sum + part.sizeBytes, 0);
     return {

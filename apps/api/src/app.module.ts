@@ -1,3 +1,4 @@
+import { PublicController } from './collections/public.controller.js';
 import { CollectionsController } from './collections/collections.controller.js';
 import { CollectionsService } from './collections/collections.service.js';
 import { APP_GUARD } from '@nestjs/core';
@@ -28,7 +29,7 @@ import { StorageModule } from './storage/storage.module.js';
     StorageModule,
     VideosModule,
   ],
-  controllers: [AppController, AssetsController, OwnerController, CollectionsController],
+  controllers: [AppController, AssetsController, OwnerController, CollectionsController, PublicController],
   providers: [HealthService, Sessions, CollectionsService, { provide: APP_GUARD, useClass: OwnerGuard }],
 })
 export class AppModule {}

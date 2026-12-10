@@ -99,6 +99,10 @@ Owner sessions protect these endpoints. Requests use UUIDs. The draft body conta
 | `POST /requests/:id/revoke` | Invalidate the link and remove code access |
 | `GET /requests/:id/files/:file` | Owner-only, logged inline download |
 
+## Public checklist
+
+`GET /public/:token` returns owner and project labels, then item rules and counts once unlocked. `POST /public/:token/unlock` accepts a six-digit code, limited to six attempts per minute. Other public handlers allow 180 requests per minute per IP per handler. Under `/public/:token/items/:item/uploads`, POST creates a session, GET or DELETE on `/:id` reads or cancels it, PUT to `/:id/parts/:part` confirms binary bytes and POST to `/:id/complete` queues validation. The client uses the same digest and part protocol as video.
+
 ## Upload policies
 
 The engine checks a PDF header and EOF marker within the last 1024 bytes. JPEG and PNG require matching signatures and successful decoding. Sharp re-encodes images without metadata. All policies share the 20 MiB upper bound and 5 MiB part size.

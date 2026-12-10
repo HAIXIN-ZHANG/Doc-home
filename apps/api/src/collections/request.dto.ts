@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsObject, IsIn, IsInt, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
 import { documentTypes } from '../uploads/policy.js';
 import type { DocumentMime } from '../uploads/policy.js';
 
@@ -16,7 +16,7 @@ export class ItemInput {
 export class RequestInput {
   @IsString() @Matches(/\S/) @MaxLength(160) title!: string;
   @IsInt() @Min(1) @Max(365) expiresInDays!: number;
-  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => ItemInput)
+  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(50) @IsObject({ each: true }) @ValidateNested({ each: true }) @Type(() => ItemInput)
   items!: ItemInput[];
 }
 

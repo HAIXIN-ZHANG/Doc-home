@@ -144,6 +144,10 @@ erDiagram
 - `video_uploads` and `upload_parts` describe work in progress. A session can exist without a published file. A published video has one unique upload association; photo file details have no upload association. Temporary part records can be cleaned up after completion.
 - `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. All shown foreign keys use `ON DELETE RESTRICT`; soft deletion does not delete these rows or completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
 
+## Uploader access
+
+Only the SHA-256 digest of a link token is persisted. A successful access-code check sets an expiring HttpOnly grant derived from the current token. Regeneration changes the grant. Every public upload operation verifies the request, item and session association. Admission and publication both check limits under a request lock. The browser retains the session identifier for recovery.
+
 ## Collection requests
 
 Requests own ordered items. Accepted, received and superseded submissions keep a unique upload reference. Owner decisions and publication lock the request row before reading current item state. Review and access events are persisted in PostgreSQL. A request completes when every required item is accepted or waived. A return reopens the request until the replacement arrives and is reviewed.

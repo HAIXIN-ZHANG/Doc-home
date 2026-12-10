@@ -140,6 +140,9 @@ export class CollectionsService {
     item.status = 'uploaded';
     item.reason = null;
     await manager.save(item);
+    const items = await manager.findBy(CollectionItem, { requestId: request.id });
+    request.status = progress(items).complete ? 'complete' : 'sent';
+    await manager.save(request);
     await manager.insert(AccessEvent, { actor: 'uploader', action: 'upload', targetId: file.id, requestId: request.id });
   }
 }
