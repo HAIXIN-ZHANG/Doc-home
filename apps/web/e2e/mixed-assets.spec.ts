@@ -33,7 +33,7 @@ async function playPauseSeek(page: Page,index: number) {
   expect(await player.evaluate((video: HTMLVideoElement)=>video.error)).toBeNull();expect(await player.evaluate((video: HTMLVideoElement)=>video.paused)).toBe(true);
 }
 test('links and real PNG/JPEG preserve existing project workflows',async({page})=>{
-  await page.goto(route);await expect(page).toHaveTitle('Doc-home');await expect(page.getByRole('heading',{name:'Riverside House'})).toBeVisible();
+  await page.goto(route);await expect(page).toHaveTitle('DocHome');await expect(page.getByRole('heading',{name:'Riverside House'})).toBeVisible();
   await page.getByRole('button',{name:'+ Add link'}).click();
   const form=page.getByRole('form',{name:'Add project link'});
   await form.getByLabel('URL',{exact:true}).fill('ftp://example.com/reference');await form.getByRole('button',{name:'Add link',exact:true}).click();

@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Doc-home',
+  title: 'DocHome',
   icons: { icon: '/icons/image.svg' },
   description: 'Project details and related assets',
 };

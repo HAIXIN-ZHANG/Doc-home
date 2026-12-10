@@ -35,7 +35,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
                 outlineOffset: '4px',
               },
             })}
-            aria-label="Doc-home home"
+            aria-label="DocHome home"
           >
             <span
               className={css({
@@ -50,7 +50,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
             >
               <Image src="/icons/home.svg" width={22} height={22} alt="" unoptimized />
             </span>
-            <span className={css({ textStyle: 'heading' })}>Doc-home</span>
+            <span className={css({ textStyle: 'heading' })}>DocHome</span>
           </Link>
           <span
             className={css({

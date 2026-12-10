@@ -1,6 +1,6 @@
 > **Archived on 8 Dec 2026.** This records the completed take-home.
 
-# Doc-home — product direction
+# DocHome — product direction
 
 This is a high-level direction, not a commitment to build the whole product. The assessment describes a project-detail view with links, documents, photos, videos and custom fields. Broader capabilities below are our proposals and would need user feedback and prioritisation.
 

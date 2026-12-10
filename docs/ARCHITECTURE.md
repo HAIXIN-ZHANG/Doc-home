@@ -45,7 +45,7 @@ Browser response types are runtime-validated, not simply cast from `response.jso
 
 ## Design system
 
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) is the single **Doc-home · Design and architecture** page, organized into five areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. The original photo layouts are retained within the responsive area, alongside the current mixed-assets view and upload/recovery states in the frontend area. The separate old page has been removed.
+[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) is the single **DocHome · Design and architecture** page, organized into five areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. The original photo layouts are retained within the responsive area, alongside the current mixed-assets view and upload/recovery states in the frontend area. The separate old page has been removed.
 
 Short English Design notes explain intent, module ownership and trade-offs for reviewers and AI-assisted development. They supplement the code and this document; they do not establish runtime behavior or replace validation.
 
