@@ -23,6 +23,13 @@ describe('collection rules', () => {
   it('blocks expired links', () => {
     expect(() => assertOpen(Object.assign(new CollectionRequest(), { status: 'sent', expiresAt: new Date(0) }))).toThrow();
   });
+  it('counts required uploads, optional returns, reviews and waivers separately', () => {
+    expect(progress([
+      { required: true, status: 'pending' }, { required: false, status: 'pending' },
+      { required: false, status: 'sent_back' }, { required: true, status: 'uploaded' },
+      { required: true, status: 'waived' }, { required: true, status: 'accepted' },
+    ])).toEqual({ total: 6, accepted: 1, waived: 1, awaitingReview: 1, outstanding: 2, complete: false });
+  });
   it('requires review of each active file and reopens on a return', () => {
     const item = Object.assign(new CollectionItem(), { status: 'uploaded', required: true });
     const files = ['a','b'].map(id => Object.assign(new Submission(), { id, status: 'received' }));

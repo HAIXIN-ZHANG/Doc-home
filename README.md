@@ -135,13 +135,13 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 ## Mobile uploads
 
-Set `OWNER_DISPLAY_NAME` in the API environment for the trust header. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback.
+Set `OWNER_DISPLAY_NAME` in the API environment for the trust header. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review.
 
 ## Collection requests
 
-1. On the project, choose **Requests → + New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
+1. Use the project navigation to jump between Requests, Links, Photos and Videos. In **Requests**, choose **+ New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
 2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
-3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Refresh after the replacement arrives. Revoking the request closes access.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
 
 See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
 

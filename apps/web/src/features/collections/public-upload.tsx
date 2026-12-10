@@ -9,19 +9,32 @@ import type { UploadStatus } from '../videos/video-types';
 import { copy } from './copy';
 
 export type PublicItem = {
-  id: string; title: string; instructions: string; required: boolean; count: number;
-  maxFiles: number; maxBytes: number; allowedTypes: (keyof typeof copy.types)[];
-  status: keyof typeof copy.status; reason: string | null;
+  id: string;
+  title: string;
+  instructions: string;
+  required: boolean;
+  count: number;
+  maxFiles: number;
+  maxBytes: number;
+  allowedTypes: (keyof typeof copy.types)[];
+  status: keyof typeof copy.status;
+  reason: string | null;
 };
 
 export async function readJson<T>(url: string, options: RequestInit = {}) {
   const result = await fetch(url, { cache: 'no-store', ...options });
   if (!result.ok) throw new Error(String(result.status));
-  return await result.json() as T;
+  return (await result.json()) as T;
 }
 
-export function PublicUpload({ item, base, refresh }: {
-  item: PublicItem; base: string; refresh: () => Promise<void>;
+export function PublicUpload({
+  item,
+  base,
+  refresh,
+}: {
+  item: PublicItem;
+  base: string;
+  refresh: () => Promise<void>;
 }) {
   const url = base + '/items/' + item.id + '/uploads';
   const key = 'dochome:submission:' + item.id;
@@ -44,7 +57,7 @@ export function PublicUpload({ item, base, refresh }: {
     let status = await check(id);
     for (let tries = 0; status.state === 'PROCESSING' && tries < 65; tries++) {
       setNotice(copy.finalizing);
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       status = await check(id);
     }
     if (status.state === 'PROCESSING') throw new Error();
@@ -91,15 +104,26 @@ export function PublicUpload({ item, base, refresh }: {
 
   async function upload() {
     if (!file) return setNotice(copy.empty);
-    if (!item.allowedTypes.some(type => type === file.type) || !file.size || file.size > item.maxBytes)
+    if (!item.allowedTypes.some((type) => type === file.type) || !file.size || file.size > item.maxBytes)
       return setNotice(copy.invalidFile);
     setNotice(copy.checking);
     const expectedSha256 = await calculateFileSha256(file);
     const saved = localStorage.getItem(key);
-    const status = saved ? await check(saved) : parseUploadStatus(await readJson(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileName: file.name, fileSizeBytes: file.size, mimeType: file.type, expectedSha256 }),
-    }), '');
+    const status = saved
+      ? await check(saved)
+      : parseUploadStatus(
+          await readJson(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fileName: file.name,
+              fileSizeBytes: file.size,
+              mimeType: file.type,
+              expectedSha256,
+            }),
+          }),
+          '',
+        );
     if (status.expectedSha256 !== expectedSha256 || status.fileSizeBytes !== file.size)
       return setNotice(copy.different);
     const id = status.uploadId;
@@ -107,9 +131,16 @@ export function PublicUpload({ item, base, refresh }: {
     setTask(status);
     if (!isResumableUpload(status.state)) return reconcile(id);
     setNotice('');
-    await sendMissingParts('', status, file, new AbortController().signal, async () => {
-      await check(id);
-    }, url + '/' + id);
+    await sendMissingParts(
+      '',
+      status,
+      file,
+      new AbortController().signal,
+      async () => {
+        await check(id);
+      },
+      url + '/' + id,
+    );
     await readJson(url + '/' + id + '/complete', { method: 'POST' });
     await reconcile(id);
   }
@@ -120,25 +151,86 @@ export function PublicUpload({ item, base, refresh }: {
     setNotice('');
   }
 
-  return <div className={css({ display: 'grid', gap: '3', minW: '0' })}>
-    <input hidden ref={input} type="file" aria-label={copy.choose} accept={item.allowedTypes.join(',')}
-      onChange={e => select(e.currentTarget)} />
-    <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
-      <Button disabled={busy} visual="secondary" onClick={() => input.current?.click()}>{copy.choose}</Button>
-      {item.allowedTypes.includes('image/jpeg') && <>
-        <input hidden ref={camera} type="file" capture="environment" accept="image/jpeg" aria-label={copy.camera}
-          onChange={e => select(e.currentTarget)} />
-        <Button disabled={busy} visual="secondary" onClick={() => camera.current?.click()}>{copy.camera}</Button>
-      </>}
+  return (
+    <div className={css({ display: 'grid', gap: '3', minW: '0' })}>
+      <input
+        hidden
+        ref={input}
+        type="file"
+        aria-label={copy.choose}
+        accept={item.allowedTypes.join(',')}
+        onChange={(e) => select(e.currentTarget)}
+      />
+      <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+        <Button
+          disabled={busy}
+          visual={file || task ? 'secondary' : 'primary'}
+          onClick={() => input.current?.click()}
+        >
+          {copy.choose}
+        </Button>
+        {item.allowedTypes.includes('image/jpeg') && (
+          <>
+            <input
+              hidden
+              ref={camera}
+              type="file"
+              capture="environment"
+              accept="image/jpeg"
+              aria-label={copy.camera}
+              onChange={(e) => select(e.currentTarget)}
+            />
+            <Button disabled={busy} visual="secondary" onClick={() => camera.current?.click()}>
+              {copy.camera}
+            </Button>
+          </>
+        )}
+      </div>
+      {(file || task) && (
+        <p role="status">
+          {file?.name ?? task?.fileName} {task && copy.progress(task.uploadPercent)}
+        </p>
+      )}
+      {task && (
+        <div
+          role="progressbar"
+          aria-label={copy.uploadProgress}
+          aria-valuenow={task.uploadPercent}
+          className={css({ rounded: 'full', h: '1.5', bg: 'border', overflow: 'hidden' })}
+        >
+          <div
+            className={css({ h: 'full', bg: 'action.primary', rounded: 'full' })}
+            style={{ width: task.uploadPercent + '%' }}
+          />
+        </div>
+      )}
+      {!busy && !file && task && isResumableUpload(task.state) && <p>{copy.reselect}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {unknown ? (
+        <Button disabled={busy} onClick={() => void run(() => reconcile(localStorage.getItem(key)!))}>
+          {copy.retry}
+        </Button>
+      ) : (
+        (file || task) && (
+          <Button disabled={busy || !file} onClick={() => void run(upload)}>
+            {task ? copy.resume : copy.send}
+          </Button>
+        )
+      )}
+      {task && isResumableUpload(task.state) && (
+        <Button
+          visual="secondary"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              await readJson(url + '/' + task.uploadId, { method: 'DELETE' });
+              await reconcile(task.uploadId);
+            })
+          }
+        >
+          {copy.cancel}
+        </Button>
+      )}
     </div>
-    <p role="status">{file?.name ?? task?.fileName} {task && copy.progress(task.uploadPercent)}</p>
-    {notice && <p role="status">{notice}</p>}
-    {unknown ? <Button disabled={busy} onClick={() => void run(() => reconcile(localStorage.getItem(key)!))}>
-      {copy.retry}</Button> :
-      <Button disabled={busy || !file} onClick={() => void run(upload)}>{task ? copy.resume : copy.send}</Button>}
-    {task && isResumableUpload(task.state) && <Button visual="secondary" disabled={busy} onClick={() => void run(async () => {
-      await readJson(url + '/' + task.uploadId, { method: 'DELETE' });
-      await reconcile(task.uploadId);
-    })}>{copy.cancel}</Button>}
-  </div>;
+  );
 }

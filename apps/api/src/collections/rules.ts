@@ -25,7 +25,11 @@ export function progress(items: Pick<CollectionItem, 'status' | 'required'>[]) {
   const accepted = items.filter(item => item.status === 'accepted').length;
   const complete = items.every(item => item.status !== 'sent_back' &&
     (!item.required || item.status === 'accepted' || item.status === 'waived'));
-  return { accepted, total: items.length, complete };
+  const waived = items.filter(item => item.status === 'waived').length;
+  const awaitingReview = items.filter(item => item.status === 'uploaded').length;
+  const outstanding = items.filter(item => item.status === 'sent_back' ||
+    (item.required && item.status === 'pending')).length;
+  return { accepted, waived, awaitingReview, outstanding, total: items.length, complete };
 }
 
 export function review(item: CollectionItem, files: Submission[], input: ReviewInput) {

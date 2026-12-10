@@ -21,18 +21,49 @@ it('keeps item rules with their titles when added, reordered by keyboard and rem
   expect(screen.getAllByLabelText('Item title')[0]).toHaveValue('Photo');
   await user.click(screen.getAllByRole('button', { name: 'Remove item' })[1]);
   await user.click(screen.getByRole('button', { name: 'Save draft' }));
-  expect(save).toHaveBeenCalledWith({ title: 'Records', expiresInDays: 7, items: [
-    expect.objectContaining({ title: 'Photo', sensitive: true, allowedTypes: ['image/jpeg', 'image/png'] }),
-  ] });
+  expect(save).toHaveBeenCalledWith({
+    title: 'Records',
+    expiresInDays: 7,
+    items: [
+      expect.objectContaining({
+        title: 'Photo',
+        sensitive: true,
+        allowedTypes: ['image/jpeg', 'image/png'],
+      }),
+    ],
+  });
 });
 
 it('previews page one and sends only the chosen decision with a required reason', async () => {
   const user = userEvent.setup();
   const decide = jest.fn();
-  const detail: Detail = { id: 'req', status: 'sent', title: 'Records', accepted: 0, total: 1,
-    hasCode: false, expiresAt: '2030-01-01', items: [{ id: 'item', status: 'uploaded', reason: null,
-      title: 'Report', instructions: '', required: true, sensitive: true, maxBytes: 1024, maxFiles: 1,
-      allowedTypes: ['application/pdf'], files: [{ id: 'file', name: 'Site.pdf', mime: 'application/pdf', status: 'received' }] }] };
+  const detail: Detail = {
+    id: 'req',
+    status: 'sent',
+    title: 'Records',
+    accepted: 0,
+    waived: 0,
+    awaitingReview: 1,
+    outstanding: 0,
+    total: 1,
+    hasCode: false,
+    expiresAt: '2030-01-01',
+    items: [
+      {
+        id: 'item',
+        status: 'uploaded',
+        reason: null,
+        title: 'Report',
+        instructions: '',
+        required: true,
+        sensitive: true,
+        maxBytes: 1024,
+        maxFiles: 1,
+        allowedTypes: ['application/pdf'],
+        files: [{ id: 'file', name: 'Site.pdf', mime: 'application/pdf', status: 'received' }],
+      },
+    ],
+  };
   render(<RequestReview detail={detail} active decide={decide} />);
   expect(screen.getByTitle('Site.pdf')).toHaveAttribute('src', '/api/requests/req/files/file#page=1');
   await user.click(screen.getByText('Send back'));
@@ -40,7 +71,11 @@ it('previews page one and sends only the chosen decision with a required reason'
   expect(decide).not.toHaveBeenCalled();
   await user.type(screen.getByLabelText('Reason for replacement'), 'Missing page');
   await user.click(screen.getByText('Request replacement'));
-  expect(decide).toHaveBeenLastCalledWith('item', { action: 'send_back', submissionId: 'file', reason: 'Missing page' });
+  expect(decide).toHaveBeenLastCalledWith('item', {
+    action: 'send_back',
+    submissionId: 'file',
+    reason: 'Missing page',
+  });
   await user.click(screen.getByText('Accept'));
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'accept', submissionId: 'file' });
   await user.click(screen.getByText('Waive item'));

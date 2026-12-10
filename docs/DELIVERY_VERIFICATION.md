@@ -110,3 +110,7 @@ Each row covers `pnpm typecheck`, `pnpm lint`, `pnpm --filter api test`, `pnpm -
 | Owner screens | 175 | 39 | 36 | 7 | Passed |
 
 Chrome exercised a coded link at 390 px, a 320 px layout check, keyboard navigation, and axe scans of the code, narrow checklist, resume, returned and submitted states. The interrupted PDF sent only the missing part after reload. Separate owner and uploader contexts exercised drag ordering, waiver, JPEG preview, return with a reason, PNG replacement and acceptance. RTL covered keyboard ordering and the PDF page-one URL. A separate local Chrome check rendered a generated fictional PDF in an iframe with the sandbox response header. The browser review flow used images. No Google or live client data was used.
+
+### Collection UI refinement · 10 December 2026
+
+The same seven commands above passed with 176 API unit tests, 39 web tests, 36 integration cases and 7 Chrome workflows. After fixing a stale draft label, typecheck, lint, the web suite, build and Chrome ran again. A held list response verified that the latest confirmed summary appears immediately. Chrome checked project navigation targets, link controls, review and waiver counts, a 320 px owner view, a 390 px replacement and acceptance flow, and restored transfer progress at 95%. These are browser viewport checks, not physical device tests. The Next.js security advisory remains open.

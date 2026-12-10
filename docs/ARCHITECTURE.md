@@ -30,7 +30,7 @@ A global Nest guard verifies the session signature and checks its expiry in Post
 
 ## Owner review
 
-The project route supplies a Requests section under the existing query provider. The project-scoped query caches summaries. The selected detail is refreshed explicitly and replaced by each review response. Stable item keys keep edited fields attached to the right item during keyboard and drag reordering. The browser holds the newly issued link and optional code only in component state. Native PDF and image previews use the authenticated API directly, so every fetch is logged.
+Project navigation uses heading anchors so changing sections preserves unfinished edits. The project route supplies a Requests section under the existing query provider. The project-scoped query caches summaries. Returning to the list applies the last confirmed summary before reloading, without caching file details or sharing credentials. The selected detail is refreshed explicitly and replaced by each review response. Stable item keys keep edited fields attached to the right item during keyboard and drag reordering. The browser holds the newly issued link and optional code only in component state. Review and upload views prioritize received and returned items respectively without changing saved checklist order. Native PDF and image previews use the authenticated API directly, so every fetch is logged.
 
 ## Frontend ownership
 

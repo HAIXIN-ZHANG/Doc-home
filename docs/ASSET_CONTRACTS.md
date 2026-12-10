@@ -91,13 +91,15 @@ Owner sessions protect these endpoints. Requests use UUIDs. The draft body conta
 
 | Method and path | Result |
 | --- | --- |
-| `GET /projects/:projectId/requests` | Request summaries with accepted and total counts |
+| `GET /projects/:projectId/requests` | Request summaries with item counts for accepted, waived, awaitingReview, outstanding and total |
 | `POST /projects/:projectId/requests` or `PATCH /projects/:projectId/requests/:id` | Create or replace a draft and return its id |
 | `GET /requests/:id` | Ordered items and active submission metadata |
 | `POST /requests/:id/send` | Optional six-digit code in JSON. Returns a one-time path. Repeating rotates the link and replaces the code setting. |
 | `POST /requests/:id/items/:item/review` | Action accept or send_back with submissionId, or waive. A return requires a reason. |
 | `POST /requests/:id/revoke` | Invalidate the link and remove code access |
 | `GET /requests/:id/files/:file` | Owner-only, logged inline download |
+
+Summary and detail counts are per item. `awaitingReview` counts uploaded items. `outstanding` counts missing required items and any returned item, including optional returns. Remaining optional pending items do not block completion. Waived items are counted separately from accepted items.
 
 The owner UI submits item order as array order and converts MiB to integer bytes. The send response reveals the path once. The path remains usable until rotation, revocation or expiry. Previews use the inline file route with the owner session. PDF viewers open at page 1. A returned file drops out of active detail and the uploader sees the reason until replacement.
 

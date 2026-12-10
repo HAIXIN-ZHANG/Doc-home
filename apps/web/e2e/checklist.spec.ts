@@ -67,6 +67,7 @@ test('mobile checklist enforces codes and resumes only the missing PDF part', as
   await page.unroute('**/parts/1');
   await page.reload();
   await expect(button('Resume upload')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Upload progress' })).toHaveAttribute('aria-valuenow', '95');
   await audit(page, 'resume');
   const parts: string[] = [];
   page.on('request', req => { if (req.method() === 'PUT') parts.push(req.url().split('/').pop()!); });

@@ -91,6 +91,6 @@ integration('collection API with disposable SQL and storage', () => {
     expect(await (await post(review, { action: 'accept', submissionId: replacement.id })).json()).toMatchObject({ status: 'complete' });
     expect((await post(path + '/revoke', {})).status).toBe(204);
     expect((await post(path + '/send', {})).status).toBe(410);
-    expect(await (await fetch(origin + list)).json()).toMatchObject([{ accepted: 1, status: 'revoked' }]);
+    expect(await (await fetch(origin + list)).json()).toMatchObject([{ accepted: 1, waived: 1, awaitingReview: 0, outstanding: 0, status: 'revoked' }]);
   });
 });
