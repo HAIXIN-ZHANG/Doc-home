@@ -85,6 +85,10 @@ Current signature detection is not full image decoding or malware scanning. Addi
 
 Store originals; retain existing bounded read-time previews. No stored/generated thumbnail pipeline or transform cache. Photo previews preserve the original ratio; videos use a native player with a 16:9 contain layout and no generated poster; links use an external-link indicator. Shared `AssetSection` owns heading/count/description structure. Each feature owns creation, preview and deletion feedback, using shared controls where appropriate.
 
+## Upload policies
+
+The engine checks a PDF header and EOF marker within the last 1024 bytes. JPEG and PNG require matching signatures and successful decoding. Sharp re-encodes images without metadata. All policies share the 20 MiB upper bound and 5 MiB part size.
+
 ## 5. Video upload protocol
 
 | Parameter | Implemented policy |

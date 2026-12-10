@@ -11,6 +11,12 @@ export class VideoUpload {
   @Column({ name: 'project_id', type: 'uuid' })
   projectId!: string;
 
+  @Column({ name: 'item_id', type: 'uuid', nullable: true })
+  itemId!: string | null;
+
+  @Column({ name: 'mime_type', type: 'text', default: 'video/mp4' })
+  mimeType!: string;
+
   @Column({ type: 'varchar', length: 255 })
   name!: string;
 

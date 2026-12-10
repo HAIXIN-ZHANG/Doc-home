@@ -144,6 +144,10 @@ erDiagram
 - `video_uploads` and `upload_parts` describe work in progress. A session can exist without a published file. A published video has one unique upload association; photo file details have no upload association. Temporary part records can be cleaned up after completion.
 - `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. All shown foreign keys use `ON DELETE RESTRICT`; soft deletion does not delete these rows or completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
 
+## Shared upload engine
+
+The upload service and worker in `apps/api/src/uploads` use the existing session and manifest tables. Existing rows default to MP4. Each policy defines accepted types, maximum bytes, byte validation, publication and a lookup for uncertain commits. The worker verifies the original digest before applying image orientation and stripping metadata. The published digest covers the resulting bytes.
+
 ## Video invariants and decisions
 
 | Decision | Reason and trade-off |

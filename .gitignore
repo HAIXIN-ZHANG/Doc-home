@@ -29,3 +29,6 @@ postgres-data/
 # Local design research and tooling
 docs/archive/exploration/
 .impeccable/
+
+# Shared upload engine source
+!apps/api/src/uploads/

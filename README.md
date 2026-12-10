@@ -10,9 +10,9 @@ DocHome is a project media workspace built with Next.js and NestJS that resumes 
 
 ## What this project demonstrates
 
-- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/videos/video-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
+- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/uploads/upload-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
 - **Safe recovery after a lost commit reply.** [Integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate a successful SQL commit that looks like a failure and check for one intact publication.
-- **Durable processing.** The [worker](apps/api/src/videos/video-worker.ts) scans PostgreSQL for unfinished work after a restart.
+- **Durable processing.** The [worker](apps/api/src/uploads/upload-worker.ts) scans PostgreSQL for unfinished work after a restart.
 - **Runtime validation.** The [API](apps/api/src/photos/photo-upload.pipe.ts) inspects photo signatures. The [web client](apps/web/src/features/project-assets/project-assets-types.ts) checks asset types and project IDs.
 - **Verification.** [CI](.github/workflows/ci.yml) checks affected apps. The local [Chrome suite](apps/web/e2e/mixed-assets.spec.ts) compares resumed requests with the server’s missing parts.
 
@@ -84,7 +84,7 @@ flowchart TD
     J -->|Already published and active| I
 ```
 
-A lost database reply can follow a successful commit. The [worker](apps/api/src/videos/video-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
+A lost database reply can follow a successful commit. The [worker](apps/api/src/uploads/upload-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
 
 **Stack:** Next.js / React / Panda CSS, NestJS, TypeORM / PostgreSQL, AWS SDK / local Adobe S3Mock. Source and tests use TypeScript. No cloud account is required.
 
@@ -173,7 +173,8 @@ apps/web/panda.config.ts  Design tokens, semantic roles, typography and control 
 apps/api/src/
   assets/                Shared asset model, typed responses, mixed reads and soft deletion
   photos/                Existing image validation, upload and bounded read-time resizing
-  videos/                Upload sessions/manifests, request limits and durable finalizer
+  uploads/               Shared sessions, manifests, integrity checks and durable finalizer
+  videos/                Video HTTP boundary and MP4 publication policy
   storage/               S3 byte transport; no media or publication business rules
   projects/              Project entity, lookup and seeded project context
   database/              Connection configuration, explicit migrations and repeatable seed

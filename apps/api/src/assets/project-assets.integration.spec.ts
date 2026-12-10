@@ -180,6 +180,7 @@ integration('project assets against PostgreSQL and S3Mock', () => {
   });
 
   it('refuses a rollback that would silently expose deleted records', async () => {
+    await database.undoLastMigration(); // upload policies
     await database.undoLastMigration(); // owner sessions
     await database.undoLastMigration(); // video publication
     await database.undoLastMigration(); // empty upload schema
@@ -198,6 +199,7 @@ integration('project assets against PostgreSQL and S3Mock', () => {
     app = undefined;
     // Test-only SQL fixture change; this does not add an application restore endpoint.
     await database.query('UPDATE assets SET deleted_at=NULL');
+    await database.undoLastMigration(); // upload policies
     await database.undoLastMigration(); // owner sessions
     await database.undoLastMigration(); // video publication
     await database.undoLastMigration(); // empty upload schema
@@ -274,6 +276,7 @@ integration('project assets against PostgreSQL and S3Mock', () => {
   });
 
   it('refuses a downgrade that cannot represent retained link records', async () => {
+    await database.undoLastMigration(); // upload policies
     await database.undoLastMigration(); // owner sessions
     await database.undoLastMigration();
     await database.undoLastMigration();
