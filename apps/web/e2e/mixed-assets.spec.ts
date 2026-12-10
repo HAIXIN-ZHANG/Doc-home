@@ -33,13 +33,13 @@ async function playPauseSeek(page: Page,index: number) {
   expect(await player.evaluate((video: HTMLVideoElement)=>video.error)).toBeNull();expect(await player.evaluate((video: HTMLVideoElement)=>video.paused)).toBe(true);
 }
 test('links and real PNG/JPEG preserve existing project workflows',async({page})=>{
-  await page.goto(route);await expect(page).toHaveTitle('Doc-home');await expect(page.getByRole('heading',{name:'Riverside House'})).toBeVisible();
+  await page.goto(route);await expect(page).toHaveTitle('DocHome');await expect(page.getByRole('heading',{name:'Riverside House'})).toBeVisible();
   await page.getByRole('button',{name:'+ Add link'}).click();
   const form=page.getByRole('form',{name:'Add project link'});
   await form.getByLabel('URL',{exact:true}).fill('ftp://example.com/reference');await form.getByRole('button',{name:'Add link',exact:true}).click();
   await expect(page.locator('section[aria-labelledby="links-heading"]').getByRole('alert')).toContainText('HTTP');
   await form.getByLabel('Name (optional)').fill('E2E survey');await form.getByLabel('URL',{exact:true}).fill('https://example.com/Survey?Key=Value#Part');await form.getByRole('button',{name:'Add link',exact:true}).click();
-  const link=page.getByRole('link',{name:'E2E survey (opens in a new tab)'});await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','noopener noreferrer');
+  const link=page.getByRole('link',{name:'E2E survey https://example.com/Survey?Key=Value#Part (opens in a new tab)'});await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','noopener noreferrer');
   await page.getByRole('button',{name:'+ Add link'}).click();await form.getByLabel('URL',{exact:true}).fill('https://example.com/reference');await form.getByRole('button',{name:'Add link',exact:true}).click();
   await expect(page.getByRole('link',{name:'https://example.com/reference (opens in a new tab)'})).toBeVisible();
   for(const file of ['test.png','test.jpg']) {
@@ -68,9 +68,32 @@ test('failed part survives refresh, rejects wrong file, resumes and cancels expl
   await selectAndUpload(page,landscape);await expect(page.getByRole('button',{name:'Check upload status'})).toBeVisible();
   const before=Number(await page.getByRole('progressbar',{name:'Acknowledged video upload'}).getAttribute('value'));expect(before).toBeGreaterThan(0);expect(before).toBeLessThan(100);
   await page.unroute('**/uploads/*/parts/1');await page.reload();await expect(page.getByLabel('Video upload task')).toBeVisible();
-  await page.getByRole('button',{name:'Resume upload',exact:true}).click();await page.getByLabel('Choose video',{exact:true}).setInputFiles({name:'wrong.mp4',mimeType:'video/mp4',buffer:Buffer.from('wrong file')});
+  const recoveryId = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).uploadId, storageKey);
+  const status = await page.request.get(`/api/projects/${project}/uploads/${recoveryId}`);
+  expect(status.ok()).toBe(true);
+  const { totalParts, receivedParts } = await status.json() as {
+    totalParts: number;
+    receivedParts: { partNumber: number }[];
+  };
+  const confirmed = new Set(receivedParts.map(part => part.partNumber));
+  const missing = Array.from({ length: totalParts }, (_, i) => i).filter(i => !confirmed.has(i));
+  expect(missing).toContain(1);
+  const resumedParts: number[] = [];
+  page.on('request', request => {
+    const part = request.url().match(/\/uploads\/[^/]+\/parts\/(\d+)$/);
+    if (request.method() === 'PUT' && part) resumedParts.push(Number(part[1]));
+  });
+  // Keep the name and length identical so the digest must distinguish the files.
+  const altered = await readFile(landscape);
+  altered[altered.length - 1] ^= 1;
+  await page.getByRole('button',{name:'Resume upload',exact:true}).click();
+  await page.getByLabel('Choose video',{exact:true}).setInputFiles({
+    name: path.basename(landscape), mimeType: 'video/mp4', buffer: altered,
+  });
   await page.getByRole('button',{name:'Resume video upload'}).click();await expect(page.getByText('This is a different file. Select the original video to resume.')).toBeVisible();
+  expect(resumedParts).toEqual([]);
   await page.getByLabel('Choose video',{exact:true}).setInputFiles(landscape);await page.getByRole('button',{name:'Resume video upload'}).click();await expect(page.locator('video')).toHaveCount(2);
+  expect(resumedParts.sort((a, b) => a - b)).toEqual(missing);
   await page.getByRole('button',{name:'Dismiss upload'}).click();
   await page.route('**/uploads/*/parts/*',route=>route.abort('failed'));await selectAndUpload(page,landscape);await expect(page.getByRole('button',{name:'Check upload status'})).toBeVisible();
   await page.unroute('**/uploads/*/parts/*');await page.getByRole('button',{name:'Cancel upload'}).click();await expect(page.getByText('Upload canceled.')).toBeVisible();await expect(page.locator('video')).toHaveCount(2);
@@ -95,7 +118,7 @@ test('portrait playback, responsive mixed view, deletions and no resurrection',a
   await list.locator('li').first().getByRole('button',{name:/Delete video/}).click();await list.getByRole('button',{name:'Confirm delete'}).click();await expect(page.locator('video')).toHaveCount(2);
   await expect(page.getByText('This video has been deleted.')).toBeVisible();expect((await page.request.get(source)).status()).toBe(404);
   const repeat=await page.request.post(`/api/projects/${project}/uploads/${upload.uploadId}/complete`);expect(repeat.status()).toBe(410);expect(await repeat.json()).toMatchObject({code:'ASSET_DELETED'});
-  await page.getByRole('button',{name:'Delete link E2E survey'}).click();await expect(page.getByRole('link',{name:'E2E survey (opens in a new tab)'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Delete link E2E survey'}).click();await expect(page.getByRole('link',{name:'E2E survey https://example.com/Survey?Key=Value#Part (opens in a new tab)'})).toHaveCount(0);
   await page.getByRole('button',{name:'Delete test.png',exact:true}).click();await expect(page.getByRole('heading',{name:'test.png',exact:true})).toHaveCount(0);
   await page.reload();await expect(page.locator('video')).toHaveCount(2);await expect(page.getByRole('heading',{name:'test.jpg',exact:true})).toBeVisible();
   await expect(page.getByRole('link',{name:'https://example.com/reference (opens in a new tab)'})).toBeVisible();

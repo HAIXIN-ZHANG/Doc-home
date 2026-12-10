@@ -1,0 +1,91 @@
+/* DocHome reference v2 — Apple-style revision of "Quiet Workspace, Expressive Page".
+   Product chrome: cool neutral greys, system typography (Inter in Figma and as the
+   web fallback; -apple-system renders SF Pro on Apple devices), larger continuous
+   corners, translucent bars, grouped lists. Client pages still carry the merchant brand.
+   Reference values for exploration, not final tokens. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap');
+
+:root {
+  /* Product primitives */
+  --canvas: #F5F5F7;          /* window / grouped background */
+  --surface: #FFFFFF;
+  --fill-1: #EDEDF0;          /* hover, quiet fills */
+  --fill-2: #E5E5EA;          /* selected nav, segmented track, search field */
+  --separator: #E3E3E8;       /* hairlines between rows (decorative) */
+  --separator-strong: #D2D2D7;
+  --control-border: #8A8A8E;  /* checkbox, toggle-off, input outline — 3.4:1 on white */
+  --ink: #1D1D1F;
+  --ink-2: #515154;           /* muted text */
+  --ink-3: #6E6E73;           /* faint text — 4.66:1 on canvas, 5.07:1 on white */
+  --ink-4: #86868B;           /* icons and decorative only — never essential text */
+  --evergreen: #1F4A3D;       /* the only product accent */
+  --evergreen-hover: #183C31;
+  --sage: #E6EEE9;
+  --sage-ink: #2D5848;
+  --selected-subtle: #F0F5F2;
+  --amber-bg: #FBF2DF;
+  --amber-ink: #7A4E00;
+  --danger: #A8321F;
+  --focus: #0071E3;
+  --inverse: #1D1D1F;
+  --on-inverse-muted: #A1A1A6;
+  --scrim: rgba(0, 0, 0, 0.22);
+
+  /* Continuous-corner radius scale (use 60% corner smoothing in Figma) */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-control: 10px;
+  --r-row: 14px;
+  --r-popover: 16px;
+  --r-modal: 20px;
+  --r-sheet: 28px;
+
+  --shadow-hairline: 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.10);
+  --shadow-2: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.10);
+  --shadow-lift: 0 22px 44px -12px rgba(0, 0, 0, 0.24), 0 6px 14px -6px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.10);
+  --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.30), 0 10px 24px -10px rgba(0, 0, 0, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+
+  --ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display: 'Newsreader', 'New York', 'Iowan Old Style', Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--canvas); color: var(--ink); font-family: var(--ui); font-size: 14px; line-height: 20px; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; font-optical-sizing: auto; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+svg { display: block; flex-shrink: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Product type scale: size-specific tracking, tighter as size grows */
+.t-title { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.018em; }
+.t-h { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.012em; }
+.t-body { font-size: 14px; line-height: 20px; }
+.t-sm { font-size: 13px; line-height: 18px; letter-spacing: -0.003em; }
+.t-xs { font-size: 12px; line-height: 16px; letter-spacing: 0; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.icon-faint { color: var(--ink-4); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: var(--r-control); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.btn-primary { background: var(--evergreen); color: #fff; }
+.btn-secondary { background: var(--surface); box-shadow: var(--shadow-1); }
+.btn-tinted { background: var(--fill-1); color: var(--ink); }
+.btn-ghost { color: var(--ink-2); }
+.btn-ghost.on { background: var(--fill-2); color: var(--ink); }
+.kbd { font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 5px; color: var(--ink-3); background: var(--surface); box-shadow: var(--shadow-hairline); }
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.pill-neutral { background: var(--fill-1); color: var(--ink-2); }
+.pill-sage { background: var(--sage); color: var(--sage-ink); }
+.pill-amber { background: var(--amber-bg); color: var(--amber-ink); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Grouped list (Settings-style) */
+.group { background: var(--surface); border-radius: var(--r-row); box-shadow: var(--shadow-hairline); overflow: hidden; }
+
+/* Document thumbnails drawn in CSS (stand-ins for real file previews) */
+.doc { position: relative; background: #fff; border-radius: 4px; box-shadow: 0 0 0 0.5px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.06); overflow: hidden; }
+.doc .ln { height: 3px; border-radius: 2px; background: #E6E4DE; margin-top: 4px; }
+.doc .hd { font-family: var(--display); color: #14304A; letter-spacing: -0.01em; }

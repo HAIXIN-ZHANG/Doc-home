@@ -28,19 +28,19 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '3',
-              rounded: 'lg',
+              rounded: 'control',
               _focusVisible: {
                 outline: '2px solid',
                 outlineColor: 'focus.ring',
                 outlineOffset: '4px',
               },
             })}
-            aria-label="Doc-home home"
+            aria-label="DocHome home"
           >
             <span
               className={css({
                 bg: 'action.primary',
-                rounded: 'lg',
+                rounded: 'control',
                 w: '9',
                 h: '9',
                 display: 'grid',
@@ -50,7 +50,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
             >
               <Image src="/icons/home.svg" width={22} height={22} alt="" unoptimized />
             </span>
-            <span className={css({ textStyle: 'heading' })}>Doc-home</span>
+            <span className={css({ textStyle: 'pageTitle' })}>DocHome</span>
           </Link>
           <span
             className={css({

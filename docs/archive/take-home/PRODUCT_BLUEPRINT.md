@@ -1,8 +1,10 @@
-# Doc-home — product direction
+> **Archived on 8 Dec 2026.** This records the completed take-home.
+
+# DocHome — product direction
 
 This is a high-level direction, not a commitment to build the whole product. The assessment describes a project-detail view with links, documents, photos, videos and custom fields. Broader capabilities below are our proposals and would need user feedback and prioritisation.
 
-The exact take-home scope is defined in [Project assets scope delivery plan](PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md). That document records the delivered seven increments and deferred boundaries; this blueprint is background. Implemented mixed-asset contracts are in [Asset contracts](ASSET_CONTRACTS.md).
+The exact take-home scope is defined in [Project assets scope delivery plan](PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md). That document records the delivered seven increments and deferred boundaries; this blueprint is background. Implemented mixed-asset contracts are in [Asset contracts](../../ASSET_CONTRACTS.md).
 
 ## Product purpose
 

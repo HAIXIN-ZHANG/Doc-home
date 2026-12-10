@@ -1,6 +1,6 @@
 # Mixed asset contracts
 
-Status: all seven increments are implemented. This document describes the delivered data, HTTP and lifecycle contracts; registered migrations define the schema. See [README](../README.md) for setup, [delivery evidence](DELIVERY_VERIFICATION.md) for checks and remaining gaps, and the [delivery plan](PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for increment boundaries.
+Status: all seven increments are implemented. This document describes the delivered data, HTTP and lifecycle contracts; registered migrations define the schema. See [README](../README.md) for setup, [delivery evidence](DELIVERY_VERIFICATION.md) for checks and remaining gaps, and the [archived delivery plan](archive/take-home/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for increment boundaries.
 
 This document supersedes earlier SQLite/local-disk proposals. Keep Next.js/React/Panda, NestJS/TypeORM, PostgreSQL and private S3-compatible storage (Adobe S3Mock locally). No storage replacement, extra service or new dependency is required by this contract.
 
@@ -35,7 +35,7 @@ Common fields: `id`, `projectId`, `type`, `name`, `createdAt` (ISO timestamp).
 
 `GET /projects/:projectId/assets` returns `{ project: { id, name, address }, assets: Asset[] }`, active assets only, newest first with ID as a stable tiebreaker. The UI groups by explicit type, not filename extensions. The existing photo list/upload DTO stays unchanged; the common API adapts it to the above shape.
 
-Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Project association checks are not user authorization. Authentication remains outside this assessment scope.
+Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Project association checks are not user authorization. The local workspace has no authentication.
 
 ## 2. HTTP interface
 
@@ -133,7 +133,7 @@ Upload status returns `uploadId`, `state`, `fileName`, `fileSizeBytes`, `expecte
 
 ## 7. UI completion rules
 
-Use the [Figma design and architecture page](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282). Its frontend area shows the mixed-assets view and upload/recovery states; its database area shows the six business tables. Tokens, components/recipes and responsive references share the same page. This is editable review material, not a runnable prototype; API behavior and data constraints are defined by code and migrations.
+The [original Figma design and architecture page](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) predates the current [Panda theme](../apps/web/panda.config.ts). Its frontend area shows the mixed-assets view and upload/recovery states; its database area shows the six business tables. Tokens, components/recipes and responsive references share the same page. This is editable review material, not a runnable prototype; API behavior and data constraints are defined by code and migrations.
 
 - Project context plus Links/Photos/Videos sections; reuse Panda roles and Button recipe. Keep original-photo behavior working while adding sections.
 - Video: choose → check file → upload → 100% transferred / Finalizing → published card only on READY + available asset. Hiding the inline upload controls retains the task row; explicitly canceling ends a pre-processing session. A task row is not a published asset.

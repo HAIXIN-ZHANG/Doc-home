@@ -1,10 +1,31 @@
 # Delivery verification
 
-Date: 2026-10-20 (Australia/Perth). Scope: Links + Photos + Videos with shared soft deletion.
+## Portfolio verification · 10 December 2026
 
-Evidence below spans multiple revisions. The latest code review reran typechecks, lint and unit/component tests; integration, browser and local build results come from the earlier mixed-asset verification. Documentation-only changes do not constitute another execution of those suites. Hosted CI status is available in [PR #2 checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/2/checks).
+Local macOS run with Node.js 24.14.1, pnpm 10.24.0, Chrome 158 and Playwright 1.64.1. The existing locked workspace dependencies and Docker images were available locally. No hosted CI result is inferred from these checks.
 
-## Latest local code checks
+| Command or check | Result |
+| --- | --- |
+| `pnpm typecheck` and `pnpm lint` | Both apps passed both commands |
+| `pnpm --filter api test` | 157 passed across 12 suites. The 35 integration tests are opt-in and ran separately. |
+| `pnpm --filter web test` | 37 passed across four suites |
+| `VIDEO_TEST_FILE=… pnpm --filter api test:integration` | 20 asset and 15 video cases passed against disposable PostgreSQL 17 and S3Mock 5.2.3 |
+| `pnpm build` | NestJS and the default Next.js Turbopack production build passed on retry |
+| `VIDEO_TEST_FILE=… PORTRAIT_VIDEO_TEST_FILE=… pnpm test:e2e` | All four serial Chrome workflows passed with the production Webpack build and isolated storage |
+| Playwright with axe-core 4.14.0 | Zero reported violations, including contrast, in the populated project at 1440, 834 and 390 px and the interrupted and wrong-file states at 860 px. The automated caption check was inconclusive for the silent clip. |
+| Local Markdown checker and `git diff --check` | All tracked relative links, images and heading fragments resolved. No whitespace errors. |
+
+**Build warning.** Next.js 16.4.2 reported a known security vulnerability and stopped initial builds, including the Webpack build inside E2E. Repeating the commands succeeded with the warning still present. Dependencies were unchanged. Review and upgrade Next.js before exposing this local demo to untrusted traffic.
+
+The [production captures](../README.md#running-app-screenshots) use a separate Compose project seeded with Riverside House. Chrome uploaded the [CC0 inputs](images/CREDITS.md) through the UI. For the [24.81-second recording](images/recovery.gif), Playwright held back part 1 until part 0 was confirmed, then aborted that request. Parts 0 and 2 returned HTTP 201 before reload. The restored session showed 53%. A same-length copy with one changed byte triggered no PUT. Reselecting the original sent only part 1, followed by finalization, publication and native playback.
+
+The [browser regression](../apps/web/e2e/mixed-assets.spec.ts) also preserves the original filename for the altered input and compares resumed PUTs with the missing indices calculated from the API manifest. Its portrait fixture uses a 90-degree track transform on the landscape MP4. Checks included 320 px overflow, desktop and mobile layouts, and video seeking. These are emulated viewports in Chrome, without physical-device or screen-reader testing.
+
+## Historical evidence · 20 October 2026
+
+Evidence below spans multiple revisions. The October code review reran typechecks, lint and unit/component tests; integration, browser and local build results come from the earlier mixed-asset verification. Documentation-only changes do not constitute another execution of those suites. Hosted CI status is available in [PR #2 checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/2/checks).
+
+## October local code checks
 
 Executed after the naming and response-validation changes in `1617e4c`:
 
@@ -33,7 +54,7 @@ Integration coverage includes existing photo/tombstone migration and rollback gu
 
 ## Browser evidence
 
-The automated run used the existing Playwright and Google Chrome installations, headless, at loopback ports 33500/33501. Tests generate real PNG/JPEG fixtures with the existing Sharp dependency. Input videos and generated runner artifacts stay outside Git; the selected documentation screenshots below are committed separately.
+The automated run used the existing Playwright and Google Chrome installations, headless, at loopback ports 33500/33501. Tests generate real PNG/JPEG fixtures with the existing Sharp dependency. Input videos and generated runner artifacts stay outside Git; the October screenshots have since been retired.
 
 | Workflow | Verified behavior |
 | --- | --- |
@@ -66,14 +87,12 @@ One API/worker instance, 20 MiB MP4, bounded merge buffers and finite container 
 
 ## AI assistance
 
-Codex assisted implementation, test scaffolding, review and documentation. The results above record executed checks, not candidate understanding or reviewer sign-off. Personal interview notes remain outside this repository.
+Codex assisted implementation, test scaffolding, review and documentation. The portfolio revision also used Codex for styling, media preparation, browser capture and independent code and visual reviews.
 
 ## History and review boundaries
 
 Feature increments and review fixes remain separate. At the user's request, the feature history was made linear on the existing README-only `main`; earlier histories and retired backup branches were preserved in verified external Git bundles. History normalization retained application file trees and did not itself rerun functional tests. A prior audit checked historical source snapshots with existing dependencies; it was not a frozen reinstall or a full browser/integration/build run for every commit.
 
-## Current mixed-asset screenshots
+## October mixed-asset screenshots
 
-Captured the already-running localhost:3000 page on 2026-10-20 at 1440px desktop, 834px tablet and 390px mobile widths. Each full-page image includes the link list, all three existing photo cards and the complete native video card, including playback controls and the delete action. The captures preserve the current sample records; “PR closed” is a user-created link name. The visible Next.js development indicator is retained. No sample records were added or deleted for the screenshots.
-
-[Desktop](images/mixed-assets-desktop.jpg) · [Tablet](images/mixed-assets-tablet.jpg) · [Mobile](images/mixed-assets-mobile.jpg). These are visual evidence, not a new execution of the integration/E2E suite.
+The October captures used a development server and manually added records. They were removed because the video source could not be verified. The browser results above describe the historical run.

@@ -34,7 +34,7 @@ export function ProjectAssetsPage({
         aria-labelledby="project-name"
         className={css({ display: 'flex', flexDirection: 'column', gap: '2', minW: '0' })}
       >
-        <p className={css({ fontSize: 'xs', letterSpacing: '0.08em', color: 'fg.muted' })}>
+        <p className={css({ textStyle: 'caption', fontWeight: 'semibold', color: 'action.primary' })}>
           {project.id === DEMO_PROJECT_ID ? 'DEMO PROJECT' : 'PROJECT'}
         </p>
         <h1 id="project-name" className={css({ textStyle: 'pageTitle', overflowWrap: 'anywhere' })}>
@@ -76,7 +76,8 @@ export function ProjectAssetsPage({
               bg: 'bg.surface',
               borderWidth: '1px',
               borderColor: 'border',
-              rounded: 'xl',
+              rounded: 'row',
+              boxShadow: 'surface',
               p: { mobile: '6', tablet: '12' },
               display: 'flex',
               flexDirection: 'column',

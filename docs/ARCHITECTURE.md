@@ -1,6 +1,6 @@
 # Architecture and UI foundations
 
-The design is sized for one take-home project: a small modular API and one coherent project view. The important boundaries are explicit in code; there is no generic service/repository hierarchy or new infrastructure to operate.
+One Next.js view brings together project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
 
 ## System overview
 
@@ -45,15 +45,13 @@ Browser response types are runtime-validated, not simply cast from `response.jso
 
 ## Design system
 
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) is the single **Doc-home · Design and architecture** page, organized into five areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. The original photo layouts are retained within the responsive area, alongside the current mixed-assets view and upload/recovery states in the frontend area. The separate old page has been removed.
-
-Short English Design notes explain intent, module ownership and trade-offs for reviewers and AI-assisted development. They supplement the code and this document; they do not establish runtime behavior or replace validation.
+The [original Figma reference](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) records the workspace layout and upload states. The current theme uses Inter, neutral surfaces and evergreen controls from the product palette in [reference v2](design/reference-v2/src/tokens.css). The separate [broker concept](design/) remains unbuilt.
 
 [Panda configuration](../apps/web/panda.config.ts) is the source for semantic colors, typography, responsive names and component recipes.
 
 | Layer | Examples / rule |
 | --- | --- |
-| Primitive tokens | Brand colors, Inter font, preset spacing/radius scale |
+| Primitive tokens | Brand colors, Inter font, spacing, control and row radii, surface shadows |
 | Semantic roles | `bg.surface`, `bg.canvas`, `bg.media`, `bg.accentSubtle`, `fg.muted`, `action.primary`, `status.danger`, `focus.ring` |
 | Typography | `pageTitle`, `heading`, `body`, `small`, `label` |
 | Recipes | `button`, `textInput`, `assetSection`; runtime variants have their small necessary styles emitted |
@@ -146,7 +144,7 @@ erDiagram
 
 | Decision | Reason and trade-off |
 | --- | --- |
-| 20 MiB, 5 MiB parts, two browser workers | Bounded assessment upload protocol; not a long-video scalability claim |
+| 20 MiB, 5 MiB parts, two browser workers | Limits memory use during transfer and assembly |
 | Four active/reserved sessions, four receiving requests | Bounds admission and byte buffering for one API instance; temporary reservation is not S3 free capacity |
 | PostgreSQL session/manifest | Progress and queued work survive process restart; in-memory flags are not a durable queue |
 | Row locks around registration/state transitions | A late part cannot undo cancel/complete; browser byte reception and S3 writes happen outside SQL locks |
@@ -170,4 +168,4 @@ Soft deletion sets its first timestamp once and retains completed metadata, orig
 
 ## What verification proves
 
-Unit/component tests cover parsing, request boundaries and state/UI outcomes. Disposable PostgreSQL/S3Mock tests exercise real HTTP/SQL/bytes with selected failure injection. Chrome E2E covers the complete mixed-asset flows and responsive layouts. [Delivery evidence](DELIVERY_VERIFICATION.md) records counts, commands and remaining gaps. This is separate from real AWS, other browsers, high-load behavior, user authorization or candidate understanding of AI-assisted work.
+Unit/component tests cover parsing, request boundaries and state/UI outcomes. Disposable PostgreSQL/S3Mock tests exercise real HTTP/SQL/bytes with selected failure injection. Chrome E2E covers the complete mixed-asset flows and responsive layouts. [Delivery evidence](DELIVERY_VERIFICATION.md) records counts, commands and remaining gaps. This is separate from real AWS, other browsers, high-load behavior, user authorization.
