@@ -1,3 +1,7 @@
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { OwnerController } from './auth/owner.controller.js';
+import { OwnerGuard, Sessions } from './auth/owner.js';
 import { VideosModule } from './videos/videos.module.js';
 import { AssetsModule } from './assets/assets.module.js';
 import { AssetsController } from './assets/assets.controller.js';
@@ -14,6 +18,7 @@ import { StorageModule } from './storage/storage.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env', validate: validateEnvironment }),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 8 }]),
     DatabaseModule,
     ProjectsModule,
     PhotosModule,
@@ -21,7 +26,7 @@ import { StorageModule } from './storage/storage.module.js';
     StorageModule,
     VideosModule,
   ],
-  controllers: [AppController, AssetsController],
-  providers: [HealthService],
+  controllers: [AppController, AssetsController, OwnerController],
+  providers: [HealthService, Sessions, { provide: APP_GUARD, useClass: OwnerGuard }],
 })
 export class AppModule {}

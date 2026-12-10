@@ -35,7 +35,11 @@ Common fields: `id`, `projectId`, `type`, `name`, `createdAt` (ISO timestamp).
 
 `GET /projects/:projectId/assets` returns `{ project: { id, name, address }, assets: Asset[] }`, active assets only, newest first with ID as a stable tiebreaker. The UI groups by explicit type, not filename extensions. The existing photo list/upload DTO stays unchanged; the common API adapts it to the above shape.
 
-Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Project association checks are not user authorization. The local workspace has no authentication.
+Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Owner sessions protect all project routes.
+
+## Owner sessions
+
+`POST /auth/login` accepts JSON with email and password. Success sets the signed HttpOnly SameSite=Lax cookie for twelve hours and returns 204. Invalid credentials return 401. The ninth attempt within a minute returns 429. `POST /auth/logout` invalidates the session and returns 204. Public health checks use `GET /health`.
 
 ## 2. HTTP interface
 
@@ -142,7 +146,7 @@ The [original Figma design and architecture page](https://www.figma.com/design/8
 - Native video controls, no autoplay, playsInline, a 16:9 container with contain for portrait/landscape. The API validates a single HTTP byte range and streams the requested bytes through the storage SDK; unsatisfiable or multiple ranges return 416. Show a clear playback error independently of storage availability.
 - Keyboard/focus behavior and responsive controls need verification; the upload form is inline, with native link/photo delete confirmation and inline video delete confirmation. Keep one-column mobile layout and controls at least 44px tall; preserve existing 20px mobile and 32px tablet/desktop page padding unless a measured layout issue requires a change.
 
-No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, auth, documents, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
+No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, documents, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
 
 ## 8. Acceptance gates
 

@@ -11,7 +11,13 @@ test.beforeAll(async()=>{
   for(const file of [landscape,portrait]) {expect(path.isAbsolute(file)).toBe(true);expect((await stat(file)).size).toBeGreaterThan(0);expect((await stat(file)).size).toBeLessThanOrEqual(20*1024*1024);}
   expect((await stat(landscape)).size).toBeGreaterThan(5*1024*1024); // Exercise more than one part.
 });
-test.beforeEach(async({page})=>{errors=[];consoleErrors=[];page.on('console',message=>{if(message.type()==='error') consoleErrors.push(message.text());});page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());});
+async function signIn(page: Page) {
+  const response = await page.request.post('/api/auth/login', {
+    data: { email: process.env.OWNER_EMAIL, password: process.env.E2E_OWNER_PASSWORD },
+  });
+  expect(response.status()).toBe(204);
+}
+test.beforeEach(async({page})=>{await signIn(page);errors=[];consoleErrors=[];page.on('console',message=>{if(message.type()==='error') consoleErrors.push(message.text());});page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());});
 test.afterEach(async({page},info)=>{
   await page.screenshot({path:info.outputPath('screen.png'),fullPage:true});
   expect(errors).toEqual([]);expect(await page.locator('nextjs-portal').count()).toBe(0);

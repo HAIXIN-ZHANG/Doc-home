@@ -96,3 +96,11 @@ Feature increments and review fixes remain separate. At the user's request, the 
 ## October mixed-asset screenshots
 
 The October captures used a development server and manually added records. They were removed because the video source could not be verified. The browser results above describe the historical run.
+
+## V2 local checks · 10 December 2026
+
+Each row covers `pnpm typecheck`, `pnpm lint`, `pnpm --filter api test`, `pnpm --filter web test`, `pnpm build`, `pnpm --filter api test:integration` and `pnpm test:e2e`. Integration and browser runs used disposable Docker storage and synthetic local landscape and portrait MP4 inputs. Next.js 16.4.2 issued a security advisory during initial builds. Retrying the affected commands succeeded with the advisory outstanding.
+
+| Task | API unit | Web | Integration | Chrome | Typecheck, lint, build |
+| --- | --- | --- | --- | --- | --- |
+| Owner sessions | 161 | 37 | 35 | 5 | Passed |

@@ -1,3 +1,4 @@
+import { OwnerSessions1792627200002 } from './migrations/1792627200002-owner-sessions.js';
 import type { DataSourceOptions } from 'typeorm';
 
 import { Asset } from '../assets/asset.entity.js';
@@ -25,6 +26,7 @@ export function createDatabaseOptions(databaseUrl: unknown): DataSourceOptions {
       NormalizeAssetsAndLinks1792540800000,
       AddVideoUploads1792627200000,
       PublishVideos1792627200001,
+      OwnerSessions1792627200002,
     ],
     synchronize: false,
     migrationsRun: false,

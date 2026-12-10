@@ -53,6 +53,10 @@ for ((i=0;i<60;i++)); do
 done
 if [[ "$ready" != true ]]; then printf 'Disposable storage services did not become ready.\n' >&2; exit 1; fi
 pnpm --filter api build
+export OWNER_EMAIL=owner@example.org
+export E2E_OWNER_PASSWORD="$(node -p "require('crypto').randomBytes(16).toString('hex')")"
+export OWNER_PASSWORD_HASH="$(echo "$E2E_OWNER_PASSWORD" | node apps/api/dist/auth/owner-hash.js)"
+export SESSION_SECRET="$(node -p "require('crypto').randomBytes(32).toString('hex')")"
 (
   cd apps/api
   node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js

@@ -24,6 +24,10 @@ flowchart LR
 
 Both apps run locally; Compose runs only PostgreSQL and S3Mock. The browser does not access the database or object storage directly. The worker runs inside the API process, using persisted upload state; it is not a separate service or a production queue. The current deployment model is one API instance.
 
+## Owner authentication
+
+A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. The login endpoint limits guesses per IP and checks the configured scrypt digest. Logout deletes the row before clearing the cookie.
+
 ## Frontend ownership
 
 `features/project-assets` owns project composition, the QueryClient boundary and the initial server read. It fetches the mixed list once, validates the response and adapts photo metadata to the existing photo view contract. Each creation feature owns its input, mutation and recovery behavior. The public `/projects/:projectId/photos` URL remains compatible.

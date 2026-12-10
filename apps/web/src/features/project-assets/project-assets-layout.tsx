@@ -1,3 +1,4 @@
+import { Logout } from './logout';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -61,6 +62,7 @@ export function ProjectAssetsLayout({ children }: { children: ReactNode }) {
           >
             Project workspace
           </span>
+          <Logout />
         </div>
       </header>
       <main

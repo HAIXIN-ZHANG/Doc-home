@@ -42,7 +42,7 @@ The screens were generated from [build.mjs](docs/design/reference-v2/src/build.m
 These ideas are unbuilt and outside the portfolio scope.
 
 - Generalise upload rules per file type.
-- Authenticate users before granting project access.
+- Add a second factor for the owner.
 - Scan uploads for malware before publication.
 - Deploy the workspace with persistent storage.
 
@@ -96,6 +96,13 @@ Requirements: Node.js >=24, pnpm 10.24.0 and Docker. From the repository root:
 pnpm install --frozen-lockfile
 # First setup only; keep an existing local environment file.
 test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+# In zsh, supply the owner password via stdin without placing it in shell history.
+read -rs 'password?Owner password: '
+printf '%s' "$password" | pnpm --filter api owner:hash
+unset password
+# Set OWNER_EMAIL and paste the printed hash into OWNER_PASSWORD_HASH in apps/api/.env.
+# Generate SESSION_SECRET locally and copy it into the same file.
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
 docker compose up -d --wait db object-storage
 pnpm --filter api migration:run
 pnpm --filter api seed
@@ -181,7 +188,7 @@ The public page URL remains `/projects/:projectId/photos` for compatibility; its
 
 ## HTTP API
 
-Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Project association checks are not user authorization; authentication is outside this scope.
+Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Sign in at `/login`. Owner routes require a signed, expiring session cookie. See [session details](docs/ASSET_CONTRACTS.md#owner-sessions).
 
 | Method / path | Behavior |
 | --- | --- |
@@ -232,4 +239,4 @@ Both runners create disposable storage, preserve normal volumes and remove only 
 
 ## Deliberate limits
 
-One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.
+One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. Single owner. No malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.
