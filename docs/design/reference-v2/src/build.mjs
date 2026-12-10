@@ -404,5 +404,5 @@ const files = {
   '04b-mobile-review': page('Mobile · Review', clientScreenMiddle(), 390, 844),
   '04c-mobile-book': page('Mobile · Book', clientScreenBooking(), 390, 844),
 };
-for (const [name, html] of Object.entries(files)) fs.writeFileSync(path.join(out, `${name}.html`), html);
+for (const [name, html] of Object.entries(files)) fs.writeFileSync(path.join(out, `${name}.html`), html.replace(/[ \t]+$/gm, ''));
 console.log('wrote', Object.keys(files).length, 'files to', out);
