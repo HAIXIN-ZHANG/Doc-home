@@ -2,6 +2,15 @@ import { defineConfig } from '@pandacss/dev';
 import basePreset from '@pandacss/preset-base';
 import pandaPreset from '@pandacss/preset-panda';
 
+// Keep disabled colors in the same cascade layer as each visual variant.
+const disabledButton = {
+  bg: 'bg.subtle',
+  color: 'fg.muted',
+  borderColor: 'border',
+  boxShadow: 'none',
+  cursor: 'not-allowed',
+} as const;
+
 export default defineConfig({
   presets: [basePreset, pandaPreset],
   preflight: true,
@@ -175,13 +184,6 @@ export default defineConfig({
               outlineColor: 'focus.ring',
               outlineOffset: '2px',
             },
-            _disabled: {
-              bg: 'bg.subtle',
-              color: 'fg.muted',
-              borderColor: 'border',
-              boxShadow: 'none',
-              cursor: 'not-allowed',
-            },
           },
           variants: {
             visual: {
@@ -189,6 +191,7 @@ export default defineConfig({
                 bg: 'action.primary',
                 color: 'fg.onAccent',
                 borderColor: 'action.primary',
+                _disabled: disabledButton,
                 '&:not(:disabled):hover': { bg: 'action.primaryHover' },
               },
               secondary: {
@@ -196,12 +199,14 @@ export default defineConfig({
                 color: 'action.primary',
                 borderColor: 'border',
                 boxShadow: 'surface',
+                _disabled: disabledButton,
                 '&:not(:disabled):hover': { bg: 'bg.accentSubtle', boxShadow: 'raised' },
               },
               danger: {
                 bg: 'transparent',
                 color: 'status.danger',
                 borderColor: 'transparent',
+                _disabled: disabledButton,
                 '&:not(:disabled):hover': { bg: 'status.dangerSoft' },
               },
             },
