@@ -1,16 +1,20 @@
 # DocHome
 
-DocHome keeps project links, photos and videos together and lets you finish an interrupted MP4 upload after a refresh without resending confirmed parts.
+DocHome is a project media workspace built with Next.js and NestJS that resumes interrupted MP4 uploads and verifies every byte before publishing.
 
-[Walk through upload recovery](#recovery-walkthrough) · [Run locally](#start-locally) · [Recreate the demo](#recreate-the-demo)
+[Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
+
+<a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
+
+**25 seconds in Chrome.** Parts 0 and 2 survived a reload. A different file of the same size was rejected. Only part 1 was sent on resume. [Still frame](docs/images/recovery-poster.png) · [Repeat the walkthrough](#recovery-walkthrough).
 
 ## What this project demonstrates
 
-- **Resuming the right file.** The [browser](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file before sending missing parts. The [API](apps/api/src/videos/uploads.service.ts) verifies the assembled bytes against the original SHA-256 digest before publication.
-- **Surviving a lost database reply.** A successful commit can look like a failure to the caller. The [integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate that failure and check that the original survives without a duplicate asset.
-- **Restartable processing.** A [worker](apps/api/src/videos/video-worker.ts) scans persisted upload state so pending work can continue after the API restarts.
-- **Runtime validation.** The [photo upload pipe](apps/api/src/photos/photo-upload.pipe.ts) enforces the size limit and inspects file signatures before storage.
-- **Test coverage.** [CI](.github/workflows/ci.yml) checks affected apps. The local [browser suite](apps/web/e2e/mixed-assets.spec.ts) interrupts an upload, tries a different file and checks recovery.
+- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/videos/video-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
+- **Safe recovery after a lost commit reply.** [Integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate a successful SQL commit that looks like a failure and check for one intact publication.
+- **Durable processing.** The [worker](apps/api/src/videos/video-worker.ts) scans PostgreSQL for unfinished work after a restart.
+- **Runtime validation.** The [API](apps/api/src/photos/photo-upload.pipe.ts) inspects photo signatures. The [web client](apps/web/src/features/project-assets/project-assets-types.ts) checks asset types and project IDs.
+- **Verification.** [CI](.github/workflows/ci.yml) checks affected apps. The local [Chrome suite](apps/web/e2e/mixed-assets.spec.ts) compares resumed requests with the server’s missing parts.
 
 ## Architecture
 
@@ -22,14 +26,14 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-The [verification record](docs/DELIVERY_VERIFICATION.md) separates unit and component results from integration and browser runs.
+Local checks passed for 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, build retries and a Next.js security warning.
 
 ## Design exploration
 
 These screens explore a different, unbuilt product direction where a broker arranges material into a page to share with a client. The running workspace appears in [Running app screenshots](#running-app-screenshots).
 
-[![Merchant arranging a client page](docs/design/reference-v2/png/01-merchant-editor.png)](docs/design/reference-v2/png/01-merchant-editor.png)
-[![Client reviewing the page and choosing an appointment](docs/design/reference-v2/png/04-mobile-client.png)](docs/design/reference-v2/png/04-mobile-client.png)
+<a href="docs/design/reference-v2/png/01-merchant-editor.png"><img src="docs/design/reference-v2/png/01-merchant-editor.png" width="46%" alt="Unbuilt merchant editor"></a>
+<a href="docs/design/reference-v2/png/04-mobile-client.png"><img src="docs/design/reference-v2/png/04-mobile-client.png" width="46%" alt="Unbuilt client journey on mobile"></a>
 
 The screens were generated from [build.mjs](docs/design/reference-v2/src/build.mjs) and [tokens.css](docs/design/reference-v2/src/tokens.css). See the [design notes and rendering instructions](docs/design/).
 
@@ -42,12 +46,22 @@ These ideas are unbuilt and outside the portfolio scope.
 - Scan uploads for malware before publication.
 - Deploy the workspace with persistent storage.
 
+## Running app screenshots
+
+Riverside House is a fictional project. These full-page Chrome captures use the production build and [CC0 construction media](docs/images/CREDITS.md). Select a view to inspect it at full size.
+
+| [Desktop · 1440 px](docs/images/mixed-assets-desktop.jpg) | [Tablet · 834 px](docs/images/mixed-assets-tablet.jpg) | [Mobile · 390 px](docs/images/mixed-assets-mobile.jpg) |
+| --- | --- | --- |
+| <img src="docs/images/mixed-assets-desktop.jpg" width="400" alt="Desktop workspace with a three-column photo gallery"> | <img src="docs/images/mixed-assets-tablet.jpg" width="216" alt="Tablet workspace with two photo columns"> | <img src="docs/images/mixed-assets-mobile.jpg" width="84" alt="Mobile workspace with stacked cards"> |
+
 ## Recovery walkthrough
+
+The recording covers the interruption and recovery. This longer manual exercise also checks persistence, playback and deletion.
 
 | Time | Action | What to watch |
 | --- | --- | --- |
 | 0–15s | Open Riverside House and add a reference link and a photo. | Both survive a refresh. |
-| 15–35s | Block the request matching `*/uploads/*/parts/1` in browser developer tools and upload a 12 MiB MP4. | At least one part can be acknowledged before recovery. |
+| 15–35s | Block the request matching `*/uploads/*/parts/1` in browser developer tools and upload an MP4 over 10 MiB and up to 20 MiB. | At least one part can be acknowledged before recovery. |
 | 35–55s | Remove the block, refresh, choose **Resume upload** and select a different MP4. | The file check rejects the replacement. |
 | 55–75s | Reselect the original and inspect the part requests. | Confirmed parts are reused. Publication follows server verification. |
 | 75–90s | Play, seek, confirm deletion and refresh. | The video disappears. Soft deletion retains the original object. |
@@ -127,7 +141,7 @@ The native player supports play/pause/seek, no autoplay and portrait/landscape c
 The [seed](apps/api/src/database/seed.ts) inserts only Riverside House at 24 Sample Street, Perth WA. Running it again preserves edits and assets. Use a fresh local database for an empty project. Add the following records through the UI.
 
 1. Add **Riverside site plan** with the illustrative URL `https://example.org/riverside/site-plan`.
-2. Download the three JPEGs in [media credits](docs/images/CREDITS.md). Use the listed local names and upload them in table order. Choose a smaller JPEG rendition if an original exceeds 5 MiB.
+2. Download the three JPEGs in [media credits](docs/images/CREDITS.md). Use the listed local names and upload them in table order. For the captured sizes, auto-orient each original, resize to 1920 px wide and export as JPEG at quality 90 with Sharp. Each file must be at most 5 MiB.
 3. Save the linked excavator WebM outside the repository as `earthworks.webm`. With an existing FFmpeg installation that supports H.264, prepare a silent multipart sample in that directory.
 
 ```sh
@@ -136,7 +150,7 @@ ffmpeg -i earthworks.webm -t 12 -an -vf scale=1280:-2 -c:v libx264 -pix_fmt yuv4
   -movflags +faststart "Riverside earthworks.mp4"
 ```
 
-Check that the MP4 is over 10 MiB and at most 20 MiB, then use it for the [recovery walkthrough](#recovery-walkthrough). The media preparation command is a reproduction recipe and has not been run in this environment.
+Check that the MP4 is over 10 MiB and at most 20 MiB, then use it for the [recovery walkthrough](#recovery-walkthrough). This FFmpeg command is an alternative recipe. The recorded sample used Chrome and macOS avconvert as described in the [credits](docs/images/CREDITS.md).
 
 ## Read the code
 
@@ -196,7 +210,7 @@ pnpm --filter web test
 pnpm build
 ```
 
-Unit/component checks need no Docker or environment file. The recorded local web production build uses `pnpm --filter web exec next build --webpack` because this executor previously restricted Turbopack's port binding; CI retains the normal build. Coverage reports are optional (`test:coverage` in each app) and ignored by Git.
+Unit/component checks need no Docker or environment file. The production screenshots use the default Turbopack build. The E2E runner uses Webpack. Coverage reports are optional (`test:coverage` in each app) and ignored by Git.
 
 For real PostgreSQL/S3Mock checks, have Docker and the existing `postgres:17-alpine` / `adobe/s3mock:5.2.3` images available:
 
@@ -214,7 +228,7 @@ pnpm test:e2e
 
 Both runners create disposable storage, preserve normal volumes and remove only their own containers. E2E builds/starts both apps, creates PNG/JPEG fixtures and prints an external screenshot/log directory. Input videos and generated test artifacts stay outside Git; selected documentation screenshots are committed separately. Neither runner installs dependencies or pulls images. Test ports default to 33500/33501; override `E2E_WEB_PORT`/`E2E_API_PORT` if occupied.
 
-[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only push diffs skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
+[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only pushes with a comparison base skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
 
 ## Deliberate limits
 
