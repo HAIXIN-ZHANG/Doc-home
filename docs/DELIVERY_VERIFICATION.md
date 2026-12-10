@@ -104,5 +104,5 @@ Each row covers `pnpm typecheck`, `pnpm lint`, `pnpm --filter api test`, `pnpm -
 | Task | API unit | Web | Integration | Chrome | Typecheck, lint, build |
 | --- | --- | --- | --- | --- | --- |
 | Owner sessions | 161 | 37 | 35 | 5 | Passed |
-
 | Upload policies | 168 | 37 | 35 | 5 | Passed |
+| Collection API | 175 | 37 | 36 | 5 | Passed |

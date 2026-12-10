@@ -133,6 +133,10 @@ Compose does **not** read `apps/api/.env`. If changing PostgreSQL credentials, u
 
 Docker runs storage only; web/API run with pnpm. `docker compose down` retains named volumes; **`down -v` deletes database and file data**. Schema synchronization/startup migrations are disabled. Apply pending migrations before starting an existing installation; `migration:revert` undoes one migration and may be refused to protect retained data. S3Mock does not enforce AWS IAM.
 
+## Collection requests
+
+The owner can save a project checklist, send or regenerate a private link, review each submitted file and revoke access. Each item has its own file count, size and type limits. See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
+
 ## Try the workflows
 
 - **Links:** add an HTTP/HTTPS URL with an optional name. Blank names display the complete URL. Links open safely in a new tab; the API does not fetch the destination.

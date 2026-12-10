@@ -1,5 +1,7 @@
 import { OwnerSessions1792627200002 } from './migrations/1792627200002-owner-sessions.js';
 import { UploadPolicy1792627200003 } from './migrations/1792627200003-upload-policy.js';
+import { Collections1792627200004 } from './migrations/1792627200004-collections.js';
+import { CollectionItem, CollectionRequest, Submission, AccessEvent } from '../collections/entities.js';
 import type { DataSourceOptions } from 'typeorm';
 
 import { Asset } from '../assets/asset.entity.js';
@@ -20,7 +22,7 @@ export function createDatabaseOptions(databaseUrl: unknown): DataSourceOptions {
   return {
     type: 'postgres',
     url: validateDatabaseUrl(databaseUrl),
-    entities: [Project, Asset, FileDetail, LinkDetail, VideoUpload, UploadPart],
+    entities: [Project, Asset, FileDetail, LinkDetail, VideoUpload, UploadPart, CollectionRequest, CollectionItem, Submission, AccessEvent],
     migrations: [
       CreateProjectsAndPhotos1792368000000,
       AddPhotoSoftDelete1792454400001,
@@ -29,6 +31,7 @@ export function createDatabaseOptions(databaseUrl: unknown): DataSourceOptions {
       PublishVideos1792627200001,
       OwnerSessions1792627200002,
       UploadPolicy1792627200003,
+      Collections1792627200004,
     ],
     synchronize: false,
     migrationsRun: false,

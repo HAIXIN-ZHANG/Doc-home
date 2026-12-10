@@ -1,3 +1,5 @@
+import { CollectionsController } from './collections/collections.controller.js';
+import { CollectionsService } from './collections/collections.service.js';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { OwnerController } from './auth/owner.controller.js';
@@ -26,7 +28,7 @@ import { StorageModule } from './storage/storage.module.js';
     StorageModule,
     VideosModule,
   ],
-  controllers: [AppController, AssetsController, OwnerController],
-  providers: [HealthService, Sessions, { provide: APP_GUARD, useClass: OwnerGuard }],
+  controllers: [AppController, AssetsController, OwnerController, CollectionsController],
+  providers: [HealthService, Sessions, CollectionsService, { provide: APP_GUARD, useClass: OwnerGuard }],
 })
 export class AppModule {}

@@ -85,6 +85,20 @@ Current signature detection is not full image decoding or malware scanning. Addi
 
 Store originals; retain existing bounded read-time previews. No stored/generated thumbnail pipeline or transform cache. Photo previews preserve the original ratio; videos use a native player with a 16:9 contain layout and no generated poster; links use an external-link indicator. Shared `AssetSection` owns heading/count/description structure. Each feature owns creation, preview and deletion feedback, using shared controls where appropriate.
 
+## Collection requests
+
+Owner sessions protect these endpoints. Requests use UUIDs. The draft body contains title, expiresInDays (1–365) and 1–50 ordered items. Each item has title, instructions, allowedTypes (PDF, JPEG or PNG MIME strings), maxFiles (1–10), maxBytes (1–20971520), required and sensitive.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /projects/:projectId/requests` | Request summaries with accepted and total counts |
+| `POST /projects/:projectId/requests` or `PATCH /projects/:projectId/requests/:id` | Create or replace a draft and return its id |
+| `GET /requests/:id` | Ordered items and active submission metadata |
+| `POST /requests/:id/send` | Optional six-digit code in JSON. Returns a one-time path. Repeating rotates the link and replaces the code setting. |
+| `POST /requests/:id/items/:item/review` | Action accept or send_back with submissionId, or waive. A return requires a reason. |
+| `POST /requests/:id/revoke` | Invalidate the link and remove code access |
+| `GET /requests/:id/files/:file` | Owner-only, logged inline download |
+
 ## Upload policies
 
 The engine checks a PDF header and EOF marker within the last 1024 bytes. JPEG and PNG require matching signatures and successful decoding. Sharp re-encodes images without metadata. All policies share the 20 MiB upper bound and 5 MiB part size.
