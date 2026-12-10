@@ -2,7 +2,7 @@
 
 DocHome keeps project links, photos and videos together and lets you finish an interrupted MP4 upload after a refresh without resending confirmed parts.
 
-[Walk through upload recovery](#recovery-walkthrough) · [Run locally](#start-locally) · [See the running app](#running-app-screenshots)
+[Walk through upload recovery](#recovery-walkthrough) · [Run locally](#start-locally) · [Recreate the demo](#recreate-the-demo)
 
 ## What this project demonstrates
 
@@ -122,13 +122,21 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 The native player supports play/pause/seek, no autoplay and portrait/landscape containment. READY confirms publication, not compatibility with every MP4 codec.
 
-## Running app screenshots
+## Recreate the demo
 
-Full-page captures of the local development app with sample data, including Links, Photos and Videos. These show rendered layouts, not additional functional-test results.
+The [seed](apps/api/src/database/seed.ts) inserts only Riverside House at 24 Sample Street, Perth WA. Running it again preserves edits and assets. Use a fresh local database for an empty project. Add the following records through the UI.
 
-| Desktop · 1440px | Tablet · 834px | Mobile · 390px |
-| --- | --- | --- |
-| [Full screenshot](docs/images/mixed-assets-desktop.jpg) | [Full screenshot](docs/images/mixed-assets-tablet.jpg) | [Full screenshot](docs/images/mixed-assets-mobile.jpg) |
+1. Add **Riverside site plan** with the illustrative URL `https://example.org/riverside/site-plan`.
+2. Download the three JPEGs in [media credits](docs/images/CREDITS.md). Use the listed local names and upload them in table order. Choose a smaller JPEG rendition if an original exceeds 5 MiB.
+3. Save the linked excavator WebM outside the repository as `earthworks.webm`. With an existing FFmpeg installation that supports H.264, prepare a silent multipart sample in that directory.
+
+```sh
+ffmpeg -i earthworks.webm -t 12 -an -vf scale=1280:-2 -c:v libx264 -pix_fmt yuv420p \
+  -b:v 8M -minrate 8M -maxrate 8M -bufsize 16M -x264-params nal-hrd=cbr \
+  -movflags +faststart "Riverside earthworks.mp4"
+```
+
+Check that the MP4 is over 10 MiB and at most 20 MiB, then use it for the [recovery walkthrough](#recovery-walkthrough). The media preparation command is a reproduction recipe and has not been run in this environment.
 
 ## Read the code
 
@@ -151,9 +159,7 @@ apps/api/src/
   http/                  Request IDs/logging and sanitized error responses
 ```
 
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) brings tokens, components/recipes, responsive layouts, frontend behavior and backend/database design onto one review page. The original photo layouts are included as responsive references; the separate old page has been removed.
-
-Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence. The archived [take-home delivery plan](docs/archive/take-home/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) records the seven original commit boundaries.
+Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence.
 
 Entities live with their owning business modules; `database/` owns database setup and migrations.
 
@@ -212,4 +218,4 @@ Both runners create disposable storage, preserve normal volumes and remove only 
 
 ## Deliberate limits
 
-One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. These are assessment boundaries, not production guarantees.
+One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.

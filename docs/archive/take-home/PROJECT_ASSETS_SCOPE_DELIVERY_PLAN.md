@@ -58,29 +58,7 @@ Preserve old photo DTOs/routes during the common-model migration. Never regenera
 
 The parameter values, HTTP results, lifecycle transitions and uncertainty handling are specified in [Asset contracts](../../ASSET_CONTRACTS.md). Do not silently substitute a different state model in implementation drafts.
 
-## Design reference
-
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282)
-
-One page, **DocHome · Design and architecture**, contains five review areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. It includes editable variables and component specimens, the mixed-assets view, upload/recovery and deletion references, and the six-table database model. Short English Design notes explain intent and boundaries. Original photo layouts are retained in the responsive area; the separate old page has been removed. This is review material, not a runnable prototype or an automatically synchronized component library.
-
-Keep Inter, existing Panda semantic roles, preset spacing/radii and Button recipe. Shared `AssetSection` handles heading/count/description structure; `LinksSection`, photo components and `VideosSection` own their type-specific forms, previews and deletion feedback. Reuse the current 20px mobile and 32px tablet/desktop page padding; the earlier 24px design suggestion is superseded to avoid unnecessary layout churn. Mobile is one column, tablet two photo columns, desktop three; uploads and viewers must fit narrow screens.
-
-Current running-app captures include all three asset types: [Desktop](../../images/mixed-assets-desktop.jpg) · [Tablet](../../images/mixed-assets-tablet.jpg) · [Mobile](../../images/mixed-assets-mobile.jpg). Use these for the delivered UI; the photo-only captures below record an earlier checkpoint.
-
-### Historical photo-only screenshots
-
-Figma references and running-app screenshots are separate evidence. The app captures show local sample uploads, not photos created by the seed. List order is newest first, so it differs from the illustrative Figma order.
-
-| View | Figma design | Running app |
-| --- | --- | --- |
-| Desktop (1440px) | [Design](../../images/photo-management-desktop.png) | [Implementation](../../images/app-desktop.png) |
-| Tablet (834px) | [Design](../../images/photo-management-tablet.png) | [Implementation](../../images/app-tablet.png) |
-| Mobile (390px) | [Design](../../images/photo-management-mobile.png) | [Implementation](../../images/app-mobile.png) |
-
-[Empty-state design](../../images/photo-management-empty.png). Sample construction photos are illustrative project records, not customer evidence: [site overview — Dhaniel Hartono](https://unsplash.com/photos/PCDK46BCeh4), [site progress — shraga kopstein](https://unsplash.com/photos/7ypbeAK9t4E), [roof framing — Avel Chuklanov](https://unsplash.com/photos/IB0VA6VdqBw), via Unsplash. These are JPG examples; PDF/DOC support remains outside this slice.
-
-Historical increment 3 evidence: [390px layout with long URL](../../images/links-mobile.png); 320px had no horizontal overflow. Native confirmation automation was blocked at that checkpoint; increment 7 subsequently verified confirmed link/photo/video deletion in Chrome.
+The original design and development captures have been retired. See the [demo sources](../../images/CREDITS.md).
 
 ## Verification and completion
 

@@ -2,9 +2,9 @@
 
 Date: 2026-10-20 (Australia/Perth). Scope: Links + Photos + Videos with shared soft deletion.
 
-Evidence below spans multiple revisions. The latest code review reran typechecks, lint and unit/component tests; integration, browser and local build results come from the earlier mixed-asset verification. Documentation-only changes do not constitute another execution of those suites. Hosted CI status is available in [PR #2 checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/2/checks).
+Evidence below spans multiple revisions. The October code review reran typechecks, lint and unit/component tests; integration, browser and local build results come from the earlier mixed-asset verification. Documentation-only changes do not constitute another execution of those suites. Hosted CI status is available in [PR #2 checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/2/checks).
 
-## Latest local code checks
+## October local code checks
 
 Executed after the naming and response-validation changes in `1617e4c`:
 
@@ -72,8 +72,6 @@ Codex assisted implementation, test scaffolding, review and documentation. The r
 
 Feature increments and review fixes remain separate. At the user's request, the feature history was made linear on the existing README-only `main`; earlier histories and retired backup branches were preserved in verified external Git bundles. History normalization retained application file trees and did not itself rerun functional tests. A prior audit checked historical source snapshots with existing dependencies; it was not a frozen reinstall or a full browser/integration/build run for every commit.
 
-## Current mixed-asset screenshots
+## October mixed-asset screenshots
 
-Captured the already-running localhost:3000 page on 2026-10-20 at 1440px desktop, 834px tablet and 390px mobile widths. Each full-page image includes the link list, all three existing photo cards and the complete native video card, including playback controls and the delete action. The captures preserve the current sample records; “PR closed” is a user-created link name. The visible Next.js development indicator is retained. No sample records were added or deleted for the screenshots.
-
-[Desktop](images/mixed-assets-desktop.jpg) · [Tablet](images/mixed-assets-tablet.jpg) · [Mobile](images/mixed-assets-mobile.jpg). These are visual evidence, not a new execution of the integration/E2E suite.
+The October captures used a development server and manually added records. They were removed because the video source could not be verified. The browser results above describe the historical run.
