@@ -1,16 +1,12 @@
-# DocHome · Project media workspace
+# DocHome
 
-Riverside House brings reference links, site photos and walkthrough videos into one project view. The most interesting case is a video upload interrupted halfway through. After a refresh, the user can reselect the original MP4 and send only the missing parts.
+The take-home scope and delivery record are kept in [`docs/archive/take-home/`](docs/archive/take-home/).
 
 [Run locally](#start-locally) · [Recovery walkthrough](#recovery-walkthrough) · [System architecture](docs/ARCHITECTURE.md#system-overview) · [Verification record](docs/DELIVERY_VERIFICATION.md)
 
 [![Riverside House with links, photos and video in the desktop workspace](docs/images/mixed-assets-desktop.jpg)](docs/images/mixed-assets-desktop.jpg)
 
-## Delivery decision · 2026-12-03
-
-The [seven planned increments](docs/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for the Sync Technologies take-home are complete. Preserve this single-project implementation as a full-stack engineering case study. Keep the larger product blueprint on hold. A renovation journal would need evidence of repeated use before expanding the scope.
-
-**Next session:** run the [integration and browser checks](#check-the-project) with disposable storage and non-sensitive MP4s. Record the revision and results, then capture the walkthrough below. Review a v1.0.0 tag once the checks pass and the recording is linked. The local demo has a single API instance, a 20 MiB video limit and no authentication.
+Everything from here down describes the implemented foundation.
 
 ## Recovery walkthrough
 
@@ -123,7 +119,7 @@ apps/api/src/
 
 [Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) brings tokens, components/recipes, responsive layouts, frontend behavior and backend/database design onto one review page. The original photo layouts are included as responsive references; the separate old page has been removed.
 
-Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence. The [delivery plan](docs/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) records the seven original commit boundaries; [product blueprint](docs/PRODUCT_BLUEPRINT.md) is future direction.
+Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence. The archived [take-home delivery plan](docs/archive/take-home/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) records the seven original commit boundaries.
 
 Entities live with their owning business modules; `database/` owns database setup and migrations.
 

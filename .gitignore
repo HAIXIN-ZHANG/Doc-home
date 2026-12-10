@@ -25,3 +25,7 @@ postgres-data/
 **/build/
 *.log
 *.pem
+
+# Local design research and tooling
+docs/archive/exploration/
+.impeccable/

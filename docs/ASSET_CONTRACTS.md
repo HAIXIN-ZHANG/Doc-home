@@ -1,6 +1,6 @@
 # Mixed asset contracts
 
-Status: all seven increments are implemented. This document describes the delivered data, HTTP and lifecycle contracts; registered migrations define the schema. See [README](../README.md) for setup, [delivery evidence](DELIVERY_VERIFICATION.md) for checks and remaining gaps, and the [delivery plan](PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for increment boundaries.
+Status: all seven increments are implemented. This document describes the delivered data, HTTP and lifecycle contracts; registered migrations define the schema. See [README](../README.md) for setup, [delivery evidence](DELIVERY_VERIFICATION.md) for checks and remaining gaps, and the [archived delivery plan](archive/take-home/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for increment boundaries.
 
 This document supersedes earlier SQLite/local-disk proposals. Keep Next.js/React/Panda, NestJS/TypeORM, PostgreSQL and private S3-compatible storage (Adobe S3Mock locally). No storage replacement, extra service or new dependency is required by this contract.
 
