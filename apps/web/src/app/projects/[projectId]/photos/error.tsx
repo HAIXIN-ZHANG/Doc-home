@@ -14,7 +14,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <ProjectAssetsLayout>
       <h1 className={css({ textStyle: 'pageTitle' })}>We couldn’t load the project assets</h1>
-      <p role="alert" className={css({ color: 'fg.muted' })}>
+      <p role="alert" className={css({ color: 'status.danger' })}>
         The request failed. Please try again.
       </p>
       <div>

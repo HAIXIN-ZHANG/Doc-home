@@ -39,11 +39,12 @@ export function AssetSection({
               {title}
             </h2>
             <span
-              aria-label={`${count} ${title.toLowerCase()}`}
               className={css({
-                bg: 'border',
-                color: 'fg.muted',
-                textStyle: 'label',
+                bg: 'bg.accentSubtle',
+                color: 'status.success',
+                textStyle: 'caption',
+                fontWeight: 'semibold',
+                fontVariantNumeric: 'tabular-nums',
                 minW: '8',
                 h: '7',
                 px: '2',
@@ -52,7 +53,7 @@ export function AssetSection({
                 placeItems: 'center',
               })}
             >
-              {count}
+              {count}<span className={css({ srOnly: true })}> {title.toLowerCase()}</span>
             </span>
           </div>
           {action}

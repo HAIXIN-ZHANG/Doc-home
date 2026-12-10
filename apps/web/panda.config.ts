@@ -16,18 +16,21 @@ export default defineConfig({
     },
     extend: {
       tokens: {
-        colors: {
-          brand: {
-            primary: { value: '#0f766e' },
-            hover: { value: '#115e59' },
-            soft: { value: '#f0fdfa' },
-          },
-        },
+        // Product UI values from docs/design/reference-v2/src/tokens.css.
         fonts: {
-          sans: { value: "'Inter Variable', ui-sans-serif, system-ui, sans-serif" },
+          sans: { value: "'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
         },
-        fontSizes: {
-          title: { value: '2rem' },
+        radii: {
+          control: { value: '10px' },
+          row: { value: '14px' },
+        },
+        shadows: {
+          surface: {
+            value: '0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.10)',
+          },
+          raised: {
+            value: '0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.10)',
+          },
         },
         sizes: {
           // Includes 32px side padding: the usable desktop content is 1152px.
@@ -37,53 +40,70 @@ export default defineConfig({
       semanticTokens: {
         colors: {
           bg: {
-            canvas: { value: '{colors.slate.50}' },
+            canvas: { value: '#F5F5F7' },
             surface: { value: '{colors.white}' },
-            subtle: { value: '{colors.slate.100}' },
-            accentSubtle: { value: '{colors.brand.soft}' },
+            subtle: { value: '#EDEDF0' },
+            accentSubtle: { value: '#E6EEE9' },
             media: { value: '{colors.black}' },
           },
           fg: {
-            DEFAULT: { value: '{colors.slate.900}' },
-            muted: { value: '{colors.slate.600}' },
+            DEFAULT: { value: '#1D1D1F' },
+            muted: { value: '#515154' },
             onAccent: { value: '{colors.white}' },
           },
           border: {
-            DEFAULT: { value: '{colors.slate.200}' },
+            DEFAULT: { value: '#E3E3E8' },
+            control: { value: '#8A8A8E' },
           },
           action: {
-            primary: { value: '{colors.brand.primary}' },
-            primaryHover: { value: '{colors.brand.hover}' },
+            primary: { value: '#1F4A3D' },
+            primaryHover: { value: '#183C31' },
           },
           status: {
-            success: { value: '{colors.green.800}' },
-            danger: { value: '{colors.red.700}' },
+            success: { value: '#2D5848' },
+            warning: { value: '#7A4E00' },
+            warningSoft: { value: '#FBF2DF' },
+            danger: { value: '#A8321F' },
             dangerSoft: { value: '{colors.red.50}' },
           },
           focus: {
-            ring: { value: '{colors.brand.primary}' },
+            ring: { value: '#0071E3' },
           },
         },
       },
       textStyles: {
         pageTitle: {
           value: {
-            fontSize: { mobile: '2xl', tablet: 'title' },
-            lineHeight: { mobile: '2rem', tablet: '2.5rem' },
+            fontSize: '1.25rem',
+            lineHeight: '1.625rem',
+            letterSpacing: '-0.018em',
             fontWeight: 'semibold',
           },
         },
         heading: {
-          value: { fontSize: '2xl', lineHeight: '2rem', fontWeight: 'semibold' },
+          value: {
+            fontSize: '0.9375rem',
+            lineHeight: '1.25rem',
+            letterSpacing: '-0.012em',
+            fontWeight: 'semibold',
+          },
         },
         body: {
-          value: { fontSize: 'md', lineHeight: '1.5rem' },
+          value: { fontSize: '0.875rem', lineHeight: '1.25rem', letterSpacing: '-0.006em' },
         },
         small: {
-          value: { fontSize: 'sm', lineHeight: '1.25rem' },
+          value: { fontSize: '0.8125rem', lineHeight: '1.125rem', letterSpacing: '-0.003em' },
+        },
+        caption: {
+          value: { fontSize: '0.75rem', lineHeight: '1rem', letterSpacing: '0' },
         },
         label: {
-          value: { fontSize: 'sm', lineHeight: '1.25rem', fontWeight: 'semibold' },
+          value: {
+            fontSize: '0.8125rem',
+            lineHeight: '1.125rem',
+            letterSpacing: '-0.003em',
+            fontWeight: 'medium',
+          },
         },
       },
       recipes: {
@@ -99,7 +119,8 @@ export default defineConfig({
                 bg: 'bg.surface',
                 borderWidth: '1px',
                 borderColor: 'border',
-                rounded: 'xl',
+                rounded: 'row',
+                boxShadow: 'surface',
                 p: { mobile: '4', tablet: '6' },
               },
               plain: { gap: { mobile: '6', desktop: '8' } },
@@ -117,8 +138,11 @@ export default defineConfig({
             px: '3',
             py: '2',
             borderWidth: '1px',
-            borderColor: 'border',
-            rounded: 'lg',
+            borderColor: 'border.control',
+            rounded: 'control',
+            fontWeight: 'normal',
+            fontSize: { mobile: '1rem', tablet: '0.875rem' },
+            _placeholder: { color: 'fg.muted' },
             _focusVisible: {
               outline: '2px solid',
               outlineColor: 'focus.ring',
@@ -142,7 +166,7 @@ export default defineConfig({
             py: '3',
             borderWidth: '1px',
             borderStyle: 'solid',
-            borderRadius: 'lg',
+            borderRadius: 'control',
             textStyle: 'label',
             cursor: 'pointer',
             textDecoration: 'none',
@@ -151,7 +175,13 @@ export default defineConfig({
               outlineColor: 'focus.ring',
               outlineOffset: '2px',
             },
-            _disabled: { opacity: 0.45, cursor: 'not-allowed' },
+            _disabled: {
+              bg: 'bg.subtle',
+              color: 'fg.muted',
+              borderColor: 'border',
+              boxShadow: 'none',
+              cursor: 'not-allowed',
+            },
           },
           variants: {
             visual: {
@@ -163,9 +193,10 @@ export default defineConfig({
               },
               secondary: {
                 bg: 'bg.surface',
-                color: 'fg',
+                color: 'action.primary',
                 borderColor: 'border',
-                '&:not(:disabled):hover': { bg: 'bg.subtle' },
+                boxShadow: 'surface',
+                '&:not(:disabled):hover': { bg: 'bg.accentSubtle', boxShadow: 'raised' },
               },
               danger: {
                 bg: 'transparent',

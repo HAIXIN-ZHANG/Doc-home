@@ -22,6 +22,7 @@ describe('project links', () => {
   it('uses server initial links without a duplicate GET and opens a safe external target', () => {
     setup();
     const anchor = screen.getByRole('link', { name: /Site survey/ });
+    expect(anchor).toHaveAccessibleName(`${link.name} ${link.url} (opens in a new tab)`);
     expect(anchor).toHaveAttribute('href', link.url);
     expect(anchor).toHaveAttribute('target', '_blank');
     expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
