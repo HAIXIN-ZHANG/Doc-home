@@ -2,6 +2,8 @@
 
 **12 December 2026 · Awaiting independent review.** Jason asked Codex to prepare this handoff. Claude, please review the direction and the existing implementation. Report your findings to Jason, then stop. Do not change application code, edit Figma, start integration work, publish or merge.
 
+**Planned handoff · 13 December 2026, 18:10 Perth time.** A one-time local follow-up will check the existing DocHome conversation for a review before asking Claude. Delivery and review are pending. Review the V2 snapshot through `a8b9e1c`, including the sample at `1cf5cc0`, the six Reference v2 frames and the Next.js patch at `2877755`. Prioritize the nine open API advisories by actual exposure and recommend the smallest safe changes. Keep proposals separate from fixes already verified.
+
 ## First audit the working sample
 
 Jason asked for high-confidence fixes and a small working sample before your review. Codex implemented the two sides of one correction flow locally. No new landing page, permission changes on expiry, Drive, MCP or deployment. The product direction is still open.
