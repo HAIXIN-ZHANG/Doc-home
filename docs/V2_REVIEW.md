@@ -2,7 +2,13 @@
 
 **12 December 2026 · Awaiting independent review.** Jason asked Codex to prepare this handoff. Claude, please review the direction and the existing implementation. Report your findings to Jason, then stop. Do not change application code, edit Figma, start integration work, publish or merge.
 
-**Planned handoff · 13 December 2026, 18:10 Perth time.** A one-time local follow-up will check the existing DocHome conversation for a review before asking Claude. Delivery and review are pending. Review the V2 snapshot through `a8b9e1c`, including the sample at `1cf5cc0`, the six Reference v2 frames and the Next.js patch at `2877755`. Prioritize the nine open API advisories by actual exposure and recommend the smallest safe changes. Keep proposals separate from fixes already verified.
+## 12 月 13 日交接给 Claude 的 prompt
+
+> Claude，请对 DocHome V2 做一次独立二审。请在 `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` 的 `v2/collect-drive-mcp` 分支阅读 `docs/V2_REVIEW.md` 和 `docs/ROADMAP.md`，审查截至 `a8b9e1c` 的成果。
+>
+> 先判断这个项目能否在 90 秒内讲清楚简历故事，再评估工作室自用价值。对照 Figma Reference v2 首行的 6 张样稿和实际界面，检查 `1cf5cc0` 的文件退回、补交、版本和下载权限。核对 Next.js 补丁 `2877755` 的验证结果，并按实际影响为后端尚未解决的 9 条依赖公告排优先级。
+>
+> 请用中文给出独立判断、证据、最小修复建议和需要 Jason 决定的问题，区分已经验证的功能与设计提案。只评审，不修改代码、依赖或 Figma，不推进集成、不发布、不合并。
 
 ## First audit the working sample
 
