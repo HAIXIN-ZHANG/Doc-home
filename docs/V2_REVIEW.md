@@ -2,13 +2,22 @@
 
 **12 December 2026 · Awaiting independent review.** Jason asked Codex to prepare this handoff. Claude, please review the direction and the existing implementation. Report your findings to Jason, then stop. Do not change application code, edit Figma, start integration work, publish or merge.
 
+## First audit the working sample
+
+Jason asked for high-confidence fixes and a small working sample before your review. Codex implemented the two sides of one correction flow locally. No new landing page, design-file changes, permission changes on expiry, Drive, MCP or deployment. The product direction is still open.
+
+1. From either local checkout, run `git diff 76d4d1c..1cf5cc0 -- apps scripts`. Use the V2 checkout below to inspect code and evidence. The original project folder still points at the portfolio branch.
+2. Follow the [walkthrough](../README.md#website-launch-walkthrough) and compare [mobile before](images/revisions/studio-client.png), [mobile after one correction](images/revisions/studio-partial.png) and [the owner’s view](images/revisions/studio-owner.png). Check that file 1 still needs changes, file 2 v2 shows its original feedback and only file 3 can be downloaded from the approved list at that moment.
+3. Audit [admission](../apps/api/src/collections/public.controller.ts), [publication and downloads](../apps/api/src/collections/collections.service.ts), the [migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) and [browser tests](../apps/web/e2e/review.spec.ts). Try two concurrent replacements, stale links, interrupted uploads, optional work, a later waiver and an old approved download URL. Check whether a file number without a filename is clear enough on a shared link. Older overwritten feedback is unrecoverable.
+4. Review the [latest test results](DELIVERY_VERIFICATION.md) separately from the older checkpoint below. Flag any missing evidence. The Next.js warning remains unresolved. Give a verdict on the implemented sample separately from the wider proposal.
+
 ## Decision requested
 
 Should DocHome become a website content handoff tool for independent developers, keep the broker collection scenario, or stay a smaller upload reliability showcase? Recommend one, explain the strongest argument against it and identify the smallest useful next step. Challenge the proposed roadmap where appropriate.
 
 The primary goal is a credible personal project for a résumé and technical interview. A secondary goal is eventual use in Jason's own studio. Customer demand and time savings are unverified. The proposal remains open.
 
-## Read these in order
+## Then assess the proposed direction
 
 1. Open the local V2 checkout below. Read [the roadmap](ROADMAP.md) and compare the [desktop concept](design/studio-concept/desktop.png) and [client concept](design/studio-concept/mobile.png) with the [original Figma editor](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2952) and [client flow](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4458). The new images are simulations. The sales presentation frames are earlier exploration.
 2. Review the proposal in `git diff 8b4c734..0387914 -- README.md docs`. The roadmap identifies six stages and eight proposed screens. Check the gap between S4 and C3, including feedback, versions, missing states and the identity of the sender. Decide which screens can be omitted.
@@ -31,14 +40,15 @@ Codex should record Claude's actual feedback and Jason's decisions below, separa
 | --- | --- | --- |
 | Codex baseline | Implementation through `45c5c3f`, checkpoint `8b4c734` | Recorded |
 | Codex proposal | Roadmap and two concept captures at `0387914` | Ready for review |
-| Claude second review | Awaiting a response | Pending |
+| Codex working sample | `1cf5cc0` with UI captures, contracts and verification | Ready for audit |
+| Claude second review | No receipt or findings recorded. The previous delivery attempt encountered the weekly usage limit. | Pending |
 | Jason's direction and Codex follow-up | No decisions recorded yet | Pending |
 
 ## Original implementation checkpoint · 10 December 2026
 
 ## Local checkout
 
-Open `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` on `v2/collect-drive-mcp`. The original project folder is on `portfolio/wrap-up`. The implementation is local. Compare the two pinned commits so later documentation changes do not affect the review.
+Open `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` on `v2/collect-drive-mcp`. The original project folder is on `portfolio/wrap-up`. The implementation is local. The older comparison below covers the baseline only. Use the separate range at the top for the new sample.
 
 ```sh
 git diff --stat 7d42bcc..45c5c3f
@@ -56,6 +66,6 @@ Start with [the V2 brief](V2_COLLECT_DRIVE_MCP.md), [API contracts](ASSET_CONTRA
 
 ## Evidence and restart
 
-The latest local checks passed with 176 API unit, 39 web, 36 integration and 7 Chrome tests, plus typecheck, lint and build. Mobile coverage used browser viewports. The Chrome review loop used images. A separate local PDF preview check used a generated fixture. Use fictional data only.
+At the 10 December checkpoint, local checks passed with 176 API unit, 39 web, 36 integration and 7 Chrome tests, plus typecheck, lint and build. Mobile coverage used browser viewports. The Chrome review loop used images. A separate local PDF preview check used a generated fixture. Use fictional data only.
 
 Google setup was deferred. Wait for the owner to confirm the Google Cloud steps in the brief before task 6. Keep credentials out of Git and chat. Continue in order with Drive, MCP, documentation, verification and recording, then a draft PR. Live Google calls belong only to the manual task 9 check. Stop after task 10 without merging.
