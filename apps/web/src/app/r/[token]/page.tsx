@@ -10,7 +10,7 @@ import type { PublicItem } from '@/features/collections/public-upload';
 import { css } from '../../../../styled-system/css';
 
 type Checklist = { owner: string; project: string } & (
-  { locked: true } | { locked: false; title: string; items: PublicItem[] }
+  { locked: true } | { locked: false; expiresAt: string; title: string; items: PublicItem[] }
 );
 const card = css({
   display: 'grid',
@@ -55,7 +55,8 @@ function Checklist({ token }: { token: string }) {
     (item) => item.status === 'sent_back' || (item.required && item.status === 'pending'),
   );
   const covered = required.filter((item) => !['pending', 'sent_back'].includes(item.status)).length;
-  const returned = items.some((item) => item.status === 'sent_back');
+  const returned = items.reduce((count, item) => count + item.returns.length, 0);
+  const hasApproved = items.some((item) => item.files.some((file) => file.status === 'accepted'));
   const reviewing = items.some((item) => item.status === 'uploaded');
   const resolved = items.some((item) => item.status === 'accepted' || item.status === 'waived');
   const ordered = [...items].sort(
@@ -87,6 +88,14 @@ function Checklist({ token }: { token: string }) {
               )}
               {copy.requestFrom}
               <strong>{data.owner}</strong>
+              {!data.locked && (
+                <span className={css({ display: 'block', mt: '1' })}>
+                  {copy.due}
+                  <time dateTime={data.expiresAt}>
+                    {new Date(data.expiresAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </time>
+                </span>
+              )}
             </p>
           </header>
           {data.locked ? (
@@ -124,7 +133,7 @@ function Checklist({ token }: { token: string }) {
               <section role="status" className={css({ display: 'grid', gap: '2', py: '2' })}>
                 <h2 className={css({ textStyle: 'heading', color: 'action.primary' })}>
                   {returned
-                    ? copy.returned
+                    ? copy.corrections(returned)
                     : remaining.length
                       ? copy.remaining(remaining.length)
                       : reviewing
@@ -146,6 +155,7 @@ function Checklist({ token }: { token: string }) {
                     </p>
                   </>
                 )}
+                {returned > 0 && hasApproved && <p>{copy.keepApproved}</p>}
                 {!remaining.length && (
                   <p>{reviewing ? copy.note : resolved ? copy.acceptedNote : copy.optionalNote}</p>
                 )}
@@ -159,19 +169,11 @@ function Checklist({ token }: { token: string }) {
                     {item.required ? copy.required : copy.optional} · {copy.status[item.status]}
                   </p>
                   {item.instructions && <p>{item.instructions}</p>}
-                  {item.reason && (
-                    <p
-                      role="alert"
-                      className={css({
-                        bg: 'status.warningSoft',
-                        color: 'status.warning',
-                        p: '3',
-                        rounded: 'control',
-                      })}
-                    >
-                      {copy.replace} · {item.reason}
+                  {item.status !== 'waived' && item.files.map((file) => (
+                    <p key={file.slot} className={css({ textStyle: 'small', color: 'fg.muted' })}>
+                      {copy.version(file.slot, file.version)} · {file.status === 'accepted' ? copy.status.accepted : copy.waiting}
                     </p>
-                  )}
+                  ))}
                   {!['waived', 'accepted'].includes(item.status) && (
                     <p className={css({ textStyle: 'small', color: 'fg.muted' })}>
                       {copy.rules(
@@ -182,7 +184,25 @@ function Checklist({ token }: { token: string }) {
                       )}
                     </p>
                   )}
-                  {item.count < item.maxFiles && !['waived', 'accepted'].includes(item.status) && (
+                  {item.returns.map((file) => (
+                    <div key={file.id} role="group" aria-label={copy.version(file.slot, file.version)}
+                      className={css({ display: 'grid', gap: '2', minW: '0',
+                        '& + &': { pt: '3', borderTopWidth: '1px', borderColor: 'border' },
+                      })}>
+                      <div role="alert" className={css({
+                        bg: 'status.warningSoft', color: 'status.warning', p: '3', rounded: 'control',
+                        display: 'grid', gap: '1',
+                      })}>
+                        <strong>{copy.version(file.slot, file.version)} · {copy.replace}</strong>
+                        <p>{file.reason}</p>
+                      </div>
+                      <p className={css({ textStyle: 'small', color: 'fg.muted' })}>
+                        {copy.replaceNext(file.version + 1)}
+                      </p>
+                      <PublicUpload item={item} replacement={file} base={base} refresh={refresh} />
+                    </div>
+                  ))}
+                  {!item.returns.length && item.count < item.maxFiles && !['waived', 'accepted'].includes(item.status) && (
                     <PublicUpload item={item} base={base} refresh={refresh} />
                   )}
                 </section>

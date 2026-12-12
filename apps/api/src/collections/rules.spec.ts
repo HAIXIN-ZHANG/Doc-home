@@ -30,6 +30,21 @@ describe('collection rules', () => {
       { required: true, status: 'waived' }, { required: true, status: 'accepted' },
     ])).toEqual({ total: 6, accepted: 1, waived: 1, awaitingReview: 1, outstanding: 2, complete: false });
   });
+  it('retains both decisions when two submissions need different corrections', () => {
+    const item = Object.assign(new CollectionItem(), { status: 'uploaded', required: true });
+    const files = ['a','b'].map(id => Object.assign(new Submission(), { id, status: 'received' }));
+    review(item, files, { action: 'send_back', submissionId: 'a', reason: 'Uncrop the portrait' });
+    review(item, files, { action: 'send_back', submissionId: 'b', reason: 'Use a light background' });
+    expect(files).toMatchObject([{ returnReason: 'Uncrop the portrait' }, { returnReason: 'Use a light background' }]);
+    expect(progress([item]).complete).toBe(false);
+  });
+
+  it('keeps two required portraits distinct and an optional review visible after coverage', () => {
+    const first = { required: true, status: 'accepted' } as const;
+    expect(progress([first, { required: true, status: 'pending' }])).toMatchObject({ complete: false, outstanding: 1 });
+    expect(progress([first, { required: false, status: 'uploaded' }])).toMatchObject({ complete: true, awaitingReview: 1 });
+  });
+
   it('requires review of each active file and reopens on a return', () => {
     const item = Object.assign(new CollectionItem(), { status: 'uploaded', required: true });
     const files = ['a','b'].map(id => Object.assign(new Submission(), { id, status: 'received' }));

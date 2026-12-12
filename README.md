@@ -4,6 +4,21 @@ DocHome is a local Next.js and NestJS showcase for collecting and reviewing fict
 
 [Roadmap](docs/ROADMAP.md) · [Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
 
+## Website launch walkthrough
+
+DocHome helps a developer collect website assets, request a specific correction and know which version is ready to use.
+
+[Two returns on mobile](docs/images/revisions/studio-client.png) · [One correction remaining](docs/images/revisions/studio-partial.png) · [Owner review](docs/images/revisions/studio-owner.png)
+
+1. **0–20 s** — As the developer, create a *Website launch* request for Riverside House. Add *Homepage illustrations*, allow up to three PNGs and share the private link. Use one required item per deliverable if each is mandatory.
+2. **20–40 s** — In a separate mobile browser, upload three fictional illustrations named `dawn.png`, `dusk.png` and `river.png`. Accept the river. Ask for more space above the hills in the first file and a lighter palette in the second.
+3. **40–60 s** — On the phone, replace file 2 with `coast.png`. Show that file 1 still needs a correction and file 3 is still approved.
+4. **60–90 s** — As the developer, refresh the request. Compare file 2 v2 with the feedback on v1 and accept it. Expand **Approved files** to download the two current approvals. The outstanding correction stays visible.
+
+The [browser test](apps/web/e2e/review.spec.ts) uses original synthetic landscape illustrations generated locally by the [runner](scripts/run-mixed-assets-e2e.sh) for this project. They may be reused in its demo, screenshots and portfolio. These are real local UI captures. The [design concepts](docs/design/studio-concept/) show a proposed direction.
+
+## Upload recovery
+
 <a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
 
 **25 seconds in Chrome.** Parts 0 and 2 survived a reload. A different file of the same size was rejected. Only part 1 was sent on resume. [Still frame](docs/images/recovery-poster.png) · [Repeat the walkthrough](#recovery-walkthrough).

@@ -92,6 +92,10 @@ export function RequestBuilder({ draft, save }: { draft?: Detail; save: (input: 
           <TextInput name="days" type="number" min={1} max={365} defaultValue={days} required />
         </label>
       </div>
+      <p className={css({ textStyle: 'small', color: 'fg.muted' })}>
+        Add one required item per deliverable. For two required portraits, create two items.
+        Maximum files only limits how many files each item can hold.
+      </p>
       {items.map(({ key, rule }, index) => (
         <fieldset
           key={key}

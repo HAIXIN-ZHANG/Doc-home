@@ -48,7 +48,7 @@ export class UploadsService {
   async createUpload(
     projectId: string,
     dto: { fileName: string; fileSizeBytes: number; expectedSha256: string; mimeType: string },
-    document?: { itemId: string; rules: UploadRules; authorize: (manager: EntityManager) => Promise<void> },
+    document?: { itemId: string; replacesId?: string; rules: UploadRules; authorize: (manager: EntityManager) => Promise<void> },
   ): Promise<UploadStatusResponse> {
     checkRules(document?.rules ?? videoPolicy, dto.mimeType, dto.fileSizeBytes);
     return this.database.transaction(async (manager) => {
@@ -74,6 +74,7 @@ export class UploadsService {
           projectId,
           name: dto.fileName.trim(),
           itemId: document?.itemId ?? null,
+          replacesId: document?.replacesId ?? null,
           mimeType: dto.mimeType,
           sizeBytes: dto.fileSizeBytes,
           sha256: dto.expectedSha256,

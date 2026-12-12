@@ -154,7 +154,11 @@ Only the SHA-256 digest of a link token is persisted. A successful access-code c
 
 ## Collection requests
 
-Requests own ordered items. Accepted, received and superseded submissions keep a unique upload reference. Owner decisions and publication lock the request row before reading current item state. Review and access events are persisted in PostgreSQL. A request completes when every required item is accepted or waived. A return reopens the request until the replacement arrives and is reviewed.
+Requests own ordered items. Accepted, received and superseded submissions keep a unique upload reference. Owner decisions and publication lock the request row before reading current item state. Review and access events are persisted in PostgreSQL. Required coverage and review work are separate. Completion requires all required items accepted or waived, with no outstanding return. An optional replacement may still be pending review after required coverage is met.
+
+The [file revisions migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) assigns separate slots to historical submissions, all at v1. It uses the latest return event to associate the one surviving reason on each returned item. Previously overwritten feedback cannot be recovered. Back up before migrating. Downgrade refuses to drop persisted return history or replacement sessions.
+
+New uploads bind to one returned submission at admission. A partial unique index prevents duplicate active sessions for the same target. Publication rechecks the target under the request lock, inserts the next version and marks its predecessor superseded in one transaction. An unrelated session cannot consume a reserved replacement slot. No original bytes are discarded.
 
 ## Shared upload engine
 

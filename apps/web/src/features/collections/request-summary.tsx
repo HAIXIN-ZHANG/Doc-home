@@ -7,7 +7,8 @@ const labels = { draft: 'Draft', sent: 'Sent', complete: 'Complete', revoked: 'R
 
 export function RequestSummary({ request, detail = false }: { request: Summary; detail?: boolean }) {
   const { title, status, total, accepted, waived, outstanding, awaitingReview } = request;
-  const optional = total - awaitingReview - outstanding - accepted - waived;
+  const optional = request.optionalPending;
+  const hasQueue = status === 'complete' && awaitingReview > 0;
   const counts = [
     awaitingReview && awaitingReview + ' to review',
     outstanding && outstanding + ' awaiting upload',
@@ -25,7 +26,7 @@ export function RequestSummary({ request, detail = false }: { request: Summary; 
         <span className={detail ? css({ textStyle: 'pageTitle' }) : heading}>{title}</span>
         <span
           className={
-            status === 'complete'
+            status === 'complete' && !hasQueue
               ? css({
                   textStyle: 'label',
                   color: 'status.success',
@@ -37,7 +38,7 @@ export function RequestSummary({ request, detail = false }: { request: Summary; 
               : muted
           }
         >
-          {labels[status]}
+          {hasQueue ? 'Required items covered · Review pending' : labels[status]}
         </span>
       </Title>
       <span className={muted}>

@@ -63,7 +63,7 @@ export function Requests({ projectId }: { projectId: string }) {
   function close(revoked = false) {
     // Show the last confirmed decision while the list refresh is in flight.
     if (detail) {
-      const { id, title, status, expiresAt, total, accepted, waived, outstanding, awaitingReview } =
+      const { id, title, status, expiresAt, total, accepted, waived, outstanding, awaitingReview, optionalPending } =
         detail;
       const summary: Summary = {
         id,
@@ -74,6 +74,7 @@ export function Requests({ projectId }: { projectId: string }) {
         waived,
         outstanding,
         awaitingReview,
+        optionalPending,
         status: revoked ? 'revoked' : status,
       };
       client.setQueryData<Summary[]>(queryKey, (rows) => {
@@ -259,7 +260,10 @@ export function Requests({ projectId }: { projectId: string }) {
             {list.data?.length === 0 && (
               <p className={muted}>No requests yet. Create a checklist to get started.</p>
             )}
-            {list.data?.map((request) => (
+            {list.data?.slice().sort((a, b) =>
+              Number(b.status !== 'revoked' && b.awaitingReview > 0) -
+              Number(a.status !== 'revoked' && a.awaitingReview > 0)
+            ).map((request) => (
               <button
                 key={request.id}
                 type="button"

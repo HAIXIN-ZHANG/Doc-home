@@ -121,3 +121,76 @@ test('owner builds, shares, returns and accepts a replacement from an independen
     await phone.close();
   }
 });
+
+test('two returns can be replaced out of order without losing approval or feedback', async ({ page, browser }) => {
+  const api = page.request;
+  const login = await api.post('/api/auth/login', {
+    data: { email: process.env.OWNER_EMAIL, password: process.env.E2E_OWNER_PASSWORD },
+  });
+  expect(login.status()).toBe(204);
+  const draft = await api.post('/api/projects/39f7c890-a5aa-4a74-8a3a-7fba28ac58b6/requests', {
+    data: { title: 'Website launch', expiresInDays: 7, items: [{
+      title: 'Homepage illustrations', instructions: 'Send landscape artwork for the homepage.',
+      required: true, sensitive: false, maxFiles: 3, maxBytes: 2000000, allowedTypes: ['image/png'],
+    }] },
+  });
+  const request = '/api/requests/' + (await draft.json()).id;
+  const link = (await (await api.post(request + '/send', { data: {} })).json()).path;
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await phone.goto(link);
+    for (const [index, name] of ['dawn', 'dusk', 'river'].entries()) {
+      await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, name + '.png'));
+      await phone.getByRole('button', { name: 'Upload file' }).click();
+      await expect(phone.getByText('File ' + (index + 1) + ' · v1 · Awaiting review')).toBeVisible();
+    }
+    const item = (await (await api.get(request)).json()).items[0];
+    const [first, second, third] = item.files;
+    const review = request + '/items/' + item.id + '/review';
+    const approved = (id: string) => request + '/files/' + id + '/approved';
+    expect((await api.get(approved(first.id))).status()).toBe(404);
+    await api.post(review, { data: { action: 'accept', submissionId: third.id } });
+    await api.post(review, { data: { action: 'send_back', submissionId: first.id, reason: 'Leave more space above the hills.' } });
+    await api.post(review, { data: { action: 'send_back', submissionId: second.id, reason: 'Use the lighter coastal palette.' } });
+    await phone.reload();
+    const target = phone.getByRole('group', { name: 'File 2 · v1' });
+    await expect(target).toContainText('Use the lighter coastal palette.');
+    await expect(phone.getByText('File 3 · v1 · Accepted')).toBeVisible();
+    await phone.screenshot({ path: test.info().outputPath('studio-client.png'), fullPage: true });
+    await target.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, 'coast.png'));
+    await target.getByRole('button', { name: 'Upload file' }).click();
+    await expect(phone.getByText('File 2 · v2 · Awaiting review')).toBeVisible();
+    await expect(phone.getByText('Leave more space above the hills.')).toBeVisible();
+    await expect(target).toHaveCount(0);
+    await expect(phone.getByRole('button', { name: 'Replace file 1' })).toBeVisible();
+    await phone.screenshot({ path: test.info().outputPath('studio-partial.png'), fullPage: true });
+    await phone.setViewportSize({ width: 320, height: 720 });
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const publicPath = '/api/public/' + link.split('/').pop();
+    const visible = await (await phone.request.get(publicPath)).text();
+    expect(visible).not.toMatch(/coast.png|river.png|storageKey|sha256|supersededBy|returnReason|previousReason/);
+    const stale = await phone.request.post(publicPath + '/items/' + item.id + '/uploads', {
+      data: { replacesId: second.id, fileName: 'stale.png', fileSizeBytes: 10, mimeType: 'image/png', expectedSha256: 'a'.repeat(64) },
+    });
+    expect(stale.status()).toBe(409);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Website launch' }).click();
+    const section = page.getByRole('region', { name: 'Requests' });
+    await section.getByText('Approved files · 1').click();
+    await expect(section.getByRole('link', { name: 'Download river.png' })).toBeVisible();
+    await expect(section.getByRole('link', { name: /Download/ })).toHaveCount(1);
+    await expect(section.getByText(/File 2 · v2 · Replacement/)).toBeVisible();
+    await expect(section.getByText('Use the lighter coastal palette.')).toBeVisible();
+    await expect(section.getByText(/1 to review · 1 awaiting upload/)).toBeVisible();
+    await section.screenshot({ path: test.info().outputPath('studio-owner.png') });
+    await section.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(section.getByText('Approved files · 2')).toBeVisible();
+    expect((await api.get(approved(second.id))).status()).toBe(404);
+    expect((await phone.request.get(approved(third.id))).status()).toBe(401);
+    expect((await api.get(approved(third.id))).headers()['content-disposition']).toContain('attachment');
+    await api.post(review, { data: { action: 'send_back', submissionId: third.id, reason: 'New palette' } });
+    expect((await api.get(approved(third.id))).status()).toBe(404);
+  } finally {
+    await phone.close();
+  }
+});

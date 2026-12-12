@@ -4,9 +4,13 @@
 
 Build a portfolio project that a small studio could eventually use to collect website materials. The first success is a credible, repeatable demo. Actual use by a studio remains a hypothesis.
 
-**Current checkpoint** — [Claude second review](V2_REVIEW.md) requested. The proposed direction is open for challenge. Record the review and the owner's decision before beginning redesign work.
+**12 December update** — Jason asked Codex to implement well-understood fixes and build representative screens before [Claude’s independent audit](V2_REVIEW.md). The audit follows the work. Keep the overall product direction open.
 
-**First design exercise if the direction is accepted** — Draw the studio’s review screen and the client’s replacement screen for the same rejected portrait. Validate that the two people see the right file, reason and next action before building more screens.
+**Implemented sample** — See [two corrections on mobile](images/revisions/studio-client.png), [one remaining correction](images/revisions/studio-partial.png) and [owner review](images/revisions/studio-owner.png). These are captures from the running app for parts of C3 and S4. The sample uses three illustrations to test out-of-order replacement on one item. It preserves the existing project navigation.
+
+- [x] Keep independent feedback and versions, show previous feedback beside a replacement and download only current approvals from the approved list.
+- [x] Count pending reviews independently of required coverage. Explain how to request two separate deliverables.
+- [ ] Ask Claude to challenge the workflow, migration, privacy and scope using the runnable example. Hold the new home screen, full Figma flow, expiry policy and upload refactor for that decision. Drive and MCP remain deferred.
 
 ## The story to prove
 
@@ -46,7 +50,7 @@ Six reference screens exist across Merchant and Client. The studio workflow has 
 
 ### 1. Prove one story
 
-- [ ] Write a one-sentence pitch, a list of fictional assets and a 60–90 second walkthrough. Pick one project and two roles, studio owner and uploader.
+- [x] Write a one-sentence pitch, a list of fictional assets and a [60–90 second walkthrough](../README.md#website-launch-walkthrough). Pick one project and two roles, studio owner and uploader.
 - [ ] Use the same names, files and review decisions in the seed, screenshots, tests and README. Describe who sent the link separately from who owns the website.
 - [ ] Compare one rehearsal with a shared folder and a checklist. Record where DocHome avoids a follow-up or prevents a wrong version from being used. Record any extra work it creates.
 
@@ -75,7 +79,7 @@ Keep the original Figma pages intact. Use a separate studio flow with eight prop
 
 ### 3. Fix the collection rules and isolate the upload engine
 
-Start with failing cases in [rules tests](../apps/api/src/collections/rules.spec.ts) and [collection integration tests](../apps/api/src/collections/collections.integration.spec.ts). The following changes are proposed behavior.
+Start with failing cases in [rules tests](../apps/api/src/collections/rules.spec.ts) and [collection integration tests](../apps/api/src/collections/collections.integration.spec.ts). The table records the original risks and targets. The checkpoint above lists the subset already implemented.
 
 | Current risk | Target rule and regression check |
 | --- | --- |
@@ -93,7 +97,7 @@ Use additive migrations and backfill existing rows. Preserve original storage ke
 
 - [ ] Replace the hard-coded [demo landing route](../apps/web/src/app/page.tsx) with the studio inbox. Keep the original media workspace reachable from its project.
 - [ ] Rework [owner screens](../apps/web/src/features/collections/requests.tsx) and the [mobile checklist](../apps/web/src/app/r/%5Btoken%5D/page.tsx) in small slices. Preserve drafts while switching views and keep link secrets out of caches and logs.
-- [ ] Show an approved-only handoff with downloads of current versions. Exclude rejected, superseded and pending files. Defer ZIP generation and client MP4 support until the basic flow is useful.
+- [x] Show an approved-only handoff with downloads of current versions. Exclude rejected, superseded and pending files. Defer ZIP generation and client MP4 support until the basic flow is useful.
 
 **Exit** — Two independent browser sessions complete the story, including a reload mid-transfer and a replacement. Verify only missing parts are resent. Test keyboard navigation, axe and narrow layouts. Capture the actual build and a short walkthrough. This is the first résumé-ready milestone for the studio story.
 

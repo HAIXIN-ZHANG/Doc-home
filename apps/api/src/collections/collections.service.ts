@@ -8,7 +8,7 @@ import type { Publication } from '../uploads/policy.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 import { AccessEvent, CollectionItem, CollectionRequest, Submission } from './entities.js';
 import type { RequestInput, ReviewInput } from './request.dto.js';
-import { assertOpen, issueLink, progress, review } from './rules.js';
+import { assertOpen, issueLink, openReturns, progress, review, revision } from './rules.js';
 
 @Injectable()
 export class CollectionsService {
@@ -74,9 +74,21 @@ export class CollectionsService {
   async list(projectId: string) {
     const requests = await this.db.manager.find(CollectionRequest, { where: { projectId }, order: { createdAt: 'DESC' } });
     const items = await this.db.manager.findBy(CollectionItem, { requestId: In(requests.map(row => row.id)) });
+    const mixed = await this.db.manager.find(Submission, {
+      where: { itemId: In(items.filter(item => item.status === 'sent_back').map(item => item.id)), status: 'received' },
+      select: ['itemId'],
+    });
+    const pending = new Set(mixed.map(file => file.itemId));
     return requests.map(({ id, title, status, expiresAt }) => ({
-      id, title, status, expiresAt, ...progress(items.filter(item => item.requestId === id)),
+      id, title, status, expiresAt, ...this.summary(items.filter(item => item.requestId === id), pending),
     }));
+  }
+
+  private summary(items: CollectionItem[], pending: Set<string>) {
+    // A single item can require action from both the reviewer and the client.
+    const mixed = items.filter(item => item.status === 'sent_back' && pending.has(item.id)).length;
+    const optionalPending = items.filter(item => !item.required && item.status === 'pending').length;
+    return { ...progress(items, mixed), optionalPending };
   }
 
   async detail(id: string) {
@@ -85,12 +97,21 @@ export class CollectionsService {
     if (!request) throw new NotFoundException();
     const items = await manager.find(CollectionItem, { where: { requestId: id }, order: { position: 'ASC' } });
     const files = await manager.find(Submission, {
-      where: { itemId: In(items.map(item => item.id)), status: Not('replaced') },
-      select: ['id', 'itemId', 'name', 'mime', 'sizeBytes', 'status', 'acceptedAt'], order: { createdAt: 'ASC' },
+      where: { itemId: In(items.map(item => item.id)) },
+      select: ['id', 'itemId', 'name', 'mime', 'sizeBytes', 'status', 'acceptedAt', 'slot', 'version', 'returnReason', 'supersededBy'],
+      order: { slot: 'ASC', version: 'ASC' },
     });
+    const pending = new Set(files.filter(file => file.status === 'received').map(file => file.itemId));
     return { id, projectId: request.projectId, title: request.title, status: request.status,
-      expiresAt: request.expiresAt, hasCode: !!request.codeHash, ...progress(items),
-      items: items.map(item => ({ ...item, files: files.filter(file => file.itemId === item.id) })) };
+      expiresAt: request.expiresAt, hasCode: !!request.codeHash, ...this.summary(items, pending),
+      items: items.map(item => {
+        const history = files.filter(file => file.itemId === item.id);
+        const feedback = new Map(history.filter(file => file.supersededBy)
+          .map(file => [file.supersededBy, file.returnReason]));
+        const active = history.filter(file => file.status !== 'replaced')
+          .map(file => ({ ...file, previousReason: feedback.get(file.id) ?? null }));
+        return { ...item, files: active, returns: item.status === 'sent_back' ? openReturns(history) : [] };
+      }) };
   }
 
   async review(requestId: string, itemId: string, input: ReviewInput) {
@@ -111,9 +132,13 @@ export class CollectionsService {
     return this.detail(requestId);
   }
 
-  async download(requestId: string, id: string) {
-    const file = await this.db.manager.findOneBy(Submission, { id, status: Not('replaced') });
-    if (!file || !await this.db.manager.existsBy(CollectionItem, { id: file.itemId, requestId }))
+  async download(requestId: string, id: string, approvedOnly = false) {
+    const file = await this.db.manager.findOneBy(Submission, {
+      id, status: approvedOnly ? 'accepted' : Not('replaced'),
+    });
+    if (!file || !await this.db.manager.existsBy(CollectionItem, {
+      id: file.itemId, requestId, ...(approvedOnly ? { status: Not('waived') } : {}),
+    }))
       throw new NotFoundException();
     await this.db.manager.insert(AccessEvent, { actor: 'owner', action: 'download', targetId: id, requestId });
     const bytes = await this.storage.readObjectBuffer(file.storageKey, file.sizeBytes);
@@ -128,17 +153,26 @@ export class CollectionsService {
     const request = await this.lock(manager, parent.requestId);
     assertOpen(request);
     const item = await manager.findOneByOrFail(CollectionItem, { id: itemId });
-    const count = await manager.countBy(Submission, { itemId, status: Not('replaced') });
-    if (upload.projectId !== request.projectId || count >= item.maxFiles ||
+    const history = await manager.findBy(Submission, { itemId });
+    const count = history.filter(file => file.status !== 'replaced').length;
+    const outstanding = openReturns(history);
+    // A session started before a return must never silently replace an unrelated file.
+    const { slot, version, previous } = revision(history, upload.replacesId);
+    if (upload.projectId !== request.projectId || count + outstanding.length - Number(!!previous) >= item.maxFiles ||
         ['accepted', 'waived'].includes(item.status)) throw new ConflictException('Item closed');
     checkRules(item, upload.mimeType, upload.sizeBytes);
     checkRules(item, upload.mimeType, sizeBytes);
     const file = await manager.save(manager.create(Submission, {
-      itemId, uploadId: upload.id, name: upload.name, mime: upload.mimeType, sizeBytes,
+      itemId, slot, version, uploadId: upload.id, name: upload.name, mime: upload.mimeType, sizeBytes,
       sha256: digest, storageKey, status: 'received',
     }));
-    item.status = 'uploaded';
-    item.reason = null;
+    if (previous) {
+      previous.supersededBy = file.id;
+      await manager.save(previous);
+    }
+    const remaining = openReturns(history);
+    item.status = remaining.length ? 'sent_back' : 'uploaded';
+    item.reason = remaining[0]?.returnReason ?? null;
     await manager.save(item);
     const items = await manager.findBy(CollectionItem, { requestId: request.id });
     request.status = progress(items).complete ? 'complete' : 'sent';

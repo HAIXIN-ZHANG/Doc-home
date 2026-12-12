@@ -16,11 +16,33 @@ export function RequestReview({
   decide: (id: string, decision: Decision) => void;
 }) {
   const [returning, setReturning] = useState('');
-  const items = [...detail.items].sort(
-    (a, b) => Number(b.status === 'uploaded') - Number(a.status === 'uploaded'),
+  const needsReview = (item: Detail['items'][number]) =>
+    item.status !== 'waived' && item.files.some((file) => file.status === 'received');
+  const items = [...detail.items].sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)));
+  const approved = items.flatMap((item) =>
+    item.status === 'waived' ? [] : item.files
+      .filter((file) => file.status === 'accepted')
+      .map((file) => ({ ...file, title: item.title })),
   );
   return (
     <div>
+      {approved.length > 0 && (
+        <details className={css({ bg: 'bg.accentSubtle', p: '4', rounded: 'row' })}>
+          <summary className={css({ cursor: 'pointer', textStyle: 'label', color: 'action.primary' })}>
+            Approved files · {approved.length}
+          </summary>
+          <ul className={css({ display: 'grid', gap: '3', pt: '3' })}>
+            {approved.map((file) => (
+              <li key={file.id} className={row}>
+                <span>{file.title} · File {file.slot} · v{file.version}</span>
+                <a className={css({ textDecoration: 'underline', color: 'action.primary' })}
+                  href={'/api/requests/' + detail.id + '/files/' + file.id + '/approved'}
+                  download={file.name}>Download {file.name}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {items.map((item) => (
         <section
           key={item.id}
@@ -69,7 +91,7 @@ export function RequestReview({
                     pending: detail.status === 'draft' ? 'Draft' : 'Awaiting upload',
                     uploaded: 'Ready to review',
                     accepted: 'Accepted',
-                    sent_back: 'Replacement requested',
+                    sent_back: needsReview(item) ? 'Review and replacement pending' : 'Replacement requested',
                     waived: 'Waived',
                   }[item.status]
                 }
@@ -82,8 +104,18 @@ export function RequestReview({
             </div>
           </div>
           {item.instructions && <p>{item.instructions}</p>}
-          {item.reason && <p>Requested change · {item.reason}</p>}
-          {item.files.map((file) => {
+          {item.returns.map((file) => (
+            <div key={file.id} className={css({
+              display: 'grid', gap: '1', bg: 'status.warningSoft', color: 'status.warning',
+              px: '4', py: '3', rounded: 'control',
+            })}>
+              <strong>File {file.slot} · v{file.version} · {file.name}</strong>
+              <p>Requested change · {file.returnReason}</p>
+            </div>
+          ))}
+          {item.files.slice().sort((a, b) =>
+            Number(b.status === 'received') - Number(a.status === 'received')
+          ).map((file) => {
             const src = '/api/requests/' + detail.id + '/files/' + file.id;
             return (
               <div
@@ -130,6 +162,11 @@ export function RequestReview({
                   )}
                 </div>
                 <div className={stack}>
+                  <p className={muted}>
+                    File {file.slot} · v{file.version}
+                    {file.version > 1 && ' · Replacement'}
+                    {file.status === 'received' && item.status !== 'waived' && ' · Ready to review'}
+                  </p>
                   <a
                     className={css({
                       color: 'action.primary',
@@ -143,6 +180,14 @@ export function RequestReview({
                   >
                     {file.name} ↗
                   </a>
+                  {file.previousReason && file.status === 'received' && (
+                    <div className={css({
+                      display: 'grid', gap: '1', borderLeftWidth: '3px', borderColor: 'action.primary', pl: '3',
+                    })}>
+                      <span className={muted}>Your feedback on v{file.version - 1}</span>
+                      <p>{file.previousReason}</p>
+                    </div>
+                  )}
                   <div className={row}>
                     {file.status === 'accepted' && item.status !== 'accepted' && (
                       <strong>Accepted</strong>

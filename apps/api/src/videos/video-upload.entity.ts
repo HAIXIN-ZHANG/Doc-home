@@ -14,6 +14,9 @@ export class VideoUpload {
   @Column({ name: 'item_id', type: 'uuid', nullable: true })
   itemId!: string | null;
 
+  @Column({ name: 'replaces_id', type: 'uuid', nullable: true })
+  replacesId!: string | null;
+
   @Column({ name: 'mime_type', type: 'text', default: 'video/mp4' })
   mimeType!: string;
 

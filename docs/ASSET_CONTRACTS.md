@@ -98,14 +98,17 @@ Owner sessions protect these endpoints. Requests use UUIDs. The draft body conta
 | `POST /requests/:id/items/:item/review` | Action accept or send_back with submissionId, or waive. A return requires a reason. |
 | `POST /requests/:id/revoke` | Invalidate the link and remove code access |
 | `GET /requests/:id/files/:file` | Owner-only, logged inline download |
+| `GET /requests/:id/files/:file/approved` | Owner-only, logged attachment. Rechecks acceptance and item membership on each call. Pending, returned, superseded or waived files return 404. |
 
-Summary and detail counts are per item. `awaitingReview` counts uploaded items. `outstanding` counts missing required items and any returned item, including optional returns. Remaining optional pending items do not block completion. Waived items are counted separately from accepted items.
+Summary and detail counts are per item. An item represents one deliverable. Two mandatory deliverables need two required items. `maxFiles` is an upper bound. `awaitingReview` counts items with at least one received file to review, including items that also have an open return. `optionalPending` counts untouched optional items directly because the other counts can overlap. `outstanding` counts missing required items and any returned item, including optional returns. Remaining optional pending items do not block completion. Waived items are counted separately from accepted items.
 
-The owner UI submits item order as array order and converts MiB to integer bytes. The send response reveals the path once. The path remains usable until rotation, revocation or expiry. Previews use the inline file route with the owner session. PDF viewers open at page 1. A returned file drops out of active detail and the uploader sees the reason until replacement.
+The owner UI submits item order as array order and converts MiB to integer bytes. The send response reveals the path once. The path remains usable until rotation, revocation or expiry. Previews use the inline file route with the owner session. PDF viewers open at page 1. Returned files move from `files` to `returns` until replaced or waived. Each file has a stable item-local `slot` and a `version` starting at 1. The owner sees `previousReason` on a replacement. The legacy item reason is a single summary. Render `returns` for every outstanding correction.
 
 ## Public checklist
 
 `GET /public/:token` returns owner and project labels, then item rules and counts once unlocked. `POST /public/:token/unlock` accepts a six-digit code, limited to six attempts per minute. Other public handlers allow 180 requests per minute per IP per handler. Under `/public/:token/items/:item/uploads`, POST creates a session, GET or DELETE on `/:id` reads or cancels it, PUT to `/:id/parts/:part` confirms binary bytes and POST to `/:id/complete` queues validation. The client uses the same digest and part protocol as video.
+
+The unlocked checklist includes expiry, active file numbers, versions and review states. Only outstanding corrections include a target ID and feedback. It omits file names, download links and digests. To replace one file, send its `replacesId` in the upload creation body. The target must be an unresolved return on this item. Missing, stale, duplicate active or foreign targets while replacing return 409. The browser keys resumable replacements by item and target. Ordinary uploads omit this property.
 
 ## Upload policies
 

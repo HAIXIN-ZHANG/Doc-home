@@ -34,6 +34,10 @@ export class Submission {
   @PrimaryGeneratedColumn('uuid') id!: string;
   @Column('uuid') itemId!: string;
   @Column('uuid') uploadId!: string;
+  @Column('integer') slot!: number;
+  @Column('integer') version!: number;
+  @Column('text', { nullable: true }) returnReason!: string | null;
+  @Column('uuid', { nullable: true }) supersededBy!: string | null;
   @Column('text') name!: string;
   @Column('text') mime!: string;
   @Column('integer') sizeBytes!: number;

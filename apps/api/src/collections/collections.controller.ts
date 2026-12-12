@@ -46,14 +46,24 @@ export class CollectionsController {
     return this.collections.review(id, item, input);
   }
 
+  @Get('requests/:id/files/:file/approved')
+  async approved(@Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string,
+    @Res({ passthrough: true }) response: Response) {
+    return this.serve(id, file, response, true);
+  }
+
   @Get('requests/:id/files/:file')
   async download(@Param('id', ParseUUIDPipe) id: string, @Param('file', ParseUUIDPipe) file: string,
     @Res({ passthrough: true }) response: Response) {
-    const { bytes, name, mime } = await this.collections.download(id, file);
+    return this.serve(id, file, response, false);
+  }
+
+  private async serve(id: string, file: string, response: Response, approved: boolean) {
+    const { bytes, name, mime } = await this.collections.download(id, file, approved);
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Content-Security-Policy', "sandbox");
     return new StreamableFile(bytes, { type: mime, length: bytes.length,
-      disposition: "inline; filename*=UTF-8''" + encodeURIComponent(name) });
+      disposition: (approved ? 'attachment' : 'inline') + "; filename*=UTF-8''" + encodeURIComponent(name) });
   }
 }

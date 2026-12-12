@@ -18,7 +18,8 @@ export type PublicItem = {
   maxBytes: number;
   allowedTypes: (keyof typeof copy.types)[];
   status: keyof typeof copy.status;
-  reason: string | null;
+  files: { slot: number; version: number; status: 'accepted' | 'received' }[];
+  returns: { id: string; slot: number; version: number; reason: string }[];
 };
 
 export async function readJson<T>(url: string, options: RequestInit = {}) {
@@ -29,15 +30,19 @@ export async function readJson<T>(url: string, options: RequestInit = {}) {
 
 export function PublicUpload({
   item,
+  replacement,
   base,
   refresh,
 }: {
   item: PublicItem;
+  replacement?: PublicItem['returns'][number];
   base: string;
   refresh: () => Promise<void>;
 }) {
+  const replacesId = replacement?.id;
+  const choose = replacement ? copy.replaceFile(replacement.slot) : copy.choose;
   const url = base + '/items/' + item.id + '/uploads';
-  const key = 'dochome:submission:' + item.id;
+  const key = 'dochome:submission:' + item.id + (replacesId ? ':' + replacesId : '');
   const [file, setFile] = useState<File>();
   const [task, setTask] = useState<UploadStatus>();
   const [notice, setNotice] = useState('');
@@ -77,6 +82,11 @@ export function PublicUpload({
       await action();
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
+      if (code === '409' && !localStorage.getItem(key)) {
+        setNotice(copy.stale);
+        await refresh();
+        return;
+      }
       if (code === '401') {
         await refresh();
         return;
@@ -116,6 +126,7 @@ export function PublicUpload({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              replacesId,
               fileName: file.name,
               fileSizeBytes: file.size,
               mimeType: file.type,
@@ -157,7 +168,7 @@ export function PublicUpload({
         hidden
         ref={input}
         type="file"
-        aria-label={copy.choose}
+        aria-label={choose}
         accept={item.allowedTypes.join(',')}
         onChange={(e) => select(e.currentTarget)}
       />
@@ -167,7 +178,7 @@ export function PublicUpload({
           visual={file || task ? 'secondary' : 'primary'}
           onClick={() => input.current?.click()}
         >
-          {copy.choose}
+          {choose}
         </Button>
         {item.allowedTypes.includes('image/jpeg') && (
           <>

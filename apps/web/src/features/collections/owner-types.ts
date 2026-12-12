@@ -17,14 +17,17 @@ export type Summary = {
   accepted: number;
   waived: number;
   awaitingReview: number;
+  optionalPending: number;
   outstanding: number;
   total: number;
   expiresAt: string;
 };
-export type Submission = { id: string; name: string; mime: string; status: 'received' | 'accepted' };
+type FileVersion = { id: string; name: string; slot: number; version: number };
+export type Submission = FileVersion & { previousReason: string | null; mime: string; status: 'received' | 'accepted' };
+type ReturnedFile = FileVersion & { returnReason: string };
 export type Detail = Summary & {
   hasCode: boolean;
-  items: (Rule & { id: string; status: string; reason: string | null; files: Submission[] })[];
+  items: (Rule & { id: string; status: string; reason: string | null; files: Submission[]; returns: ReturnedFile[] })[];
 };
 export type Decision =
   | { action: 'waive' }

@@ -67,6 +67,21 @@ import path from 'node:path';
 const image=sharp({create:{width:48,height:32,channels:3,background:'#0f766e'}});
 await image.clone().png().toFile(path.join(process.env.E2E_OUTPUT_DIR,'test.png'));
 await image.clone().jpeg().toFile(path.join(process.env.E2E_OUTPUT_DIR,'test.jpg'));
+// Original synthetic artwork for the fictional studio walkthrough.
+for (const [name,sky,sun,water] of [
+  ['river','#f4dfbe','#d98253','#31685f'],
+  ['dusk','#c2d6de','#ffe8b7','#254259'],
+  ['dawn','#f0dac7','#f7ac67','#385968'],
+  ['coast','#c9e3e1','#fdf1cd','#30797b'],
+]) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320">
+    <rect width="800" height="320" fill="${sky}"/><circle cx="570" cy="134" r="74" fill="${sun}"/>
+    <path fill="${water}" opacity=".46" d="M0 188L157 84L379 208L458 177L610 204L800 92V320H0Z"/>
+    <path fill="${water}" d="M0 127Q198 206 323 214T800 156V320H0Z"/>
+    <path fill="${sky}" d="M300 217Q690 225 465 251T723 320H393Q235 272 427 250T300 217"/>
+  </svg>`;
+  await sharp(Buffer.from(svg)).png().toFile(path.join(process.env.E2E_OUTPUT_DIR,name+'.png'));
+}
 JS
 )
 node apps/api/dist/main.js > "$E2E_OUTPUT_DIR/api.log" 2>&1 & api_pid=$!

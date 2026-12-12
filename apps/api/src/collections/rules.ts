@@ -21,15 +21,28 @@ export async function verifyCode(hash: string | null, code?: string) {
     throw new UnauthorizedException('Enter a valid access code');
 }
 
-export function progress(items: Pick<CollectionItem, 'status' | 'required'>[]) {
+export function progress(items: Pick<CollectionItem, 'status' | 'required'>[], mixedReviews = 0) {
   const accepted = items.filter(item => item.status === 'accepted').length;
   const complete = items.every(item => item.status !== 'sent_back' &&
     (!item.required || item.status === 'accepted' || item.status === 'waived'));
   const waived = items.filter(item => item.status === 'waived').length;
-  const awaitingReview = items.filter(item => item.status === 'uploaded').length;
+  const awaitingReview = mixedReviews + items.filter(item => item.status === 'uploaded').length;
   const outstanding = items.filter(item => item.status === 'sent_back' ||
     (item.required && item.status === 'pending')).length;
   return { accepted, waived, awaitingReview, outstanding, total: items.length, complete };
+}
+
+export function openReturns(files: Submission[]) {
+  return files.filter(file => file.status === 'replaced' && file.returnReason && !file.supersededBy);
+}
+
+export function revision(files: Submission[], replacesId?: string | null) {
+  if (!replacesId) {
+    return { slot: files.reduce((max, file) => Math.max(max, file.slot), 0) + 1, version: 1 };
+  }
+  const previous = openReturns(files).find(file => file.id === replacesId);
+  if (!previous) throw new ConflictException('This file is no longer awaiting replacement.');
+  return { slot: previous.slot, version: previous.version + 1, previous };
 }
 
 export function review(item: CollectionItem, files: Submission[], input: ReviewInput) {
@@ -44,8 +57,9 @@ export function review(item: CollectionItem, files: Submission[], input: ReviewI
   if (input.action === 'send_back') {
     if (!input.reason?.trim()) throw new BadRequestException('Explain what needs to change');
     file.status = 'replaced';
+    file.returnReason = input.reason.trim();
     item.status = 'sent_back';
-    item.reason = input.reason.trim();
+    item.reason = file.returnReason;
     return file;
   }
   if (file.status !== 'received') throw new ConflictException('File already reviewed');

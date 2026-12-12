@@ -2,6 +2,7 @@ import { expect, it, jest } from '@jest/globals';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RequestBuilder } from './request-builder';
+import { RequestSummary } from './request-summary';
 import { RequestReview } from './request-review';
 import type { Detail } from './owner-types';
 
@@ -44,6 +45,7 @@ it('previews page one and sends only the chosen decision with a required reason'
     accepted: 0,
     waived: 0,
     awaitingReview: 1,
+    optionalPending: 0,
     outstanding: 0,
     total: 1,
     hasCode: false,
@@ -60,7 +62,8 @@ it('previews page one and sends only the chosen decision with a required reason'
         maxBytes: 1024,
         maxFiles: 1,
         allowedTypes: ['application/pdf'],
-        files: [{ id: 'file', name: 'Site.pdf', mime: 'application/pdf', status: 'received' }],
+        returns: [],
+        files: [{ previousReason: null, slot: 1, version: 1, id: 'file', name: 'Site.pdf', mime: 'application/pdf', status: 'received' }],
       },
     ],
   };
@@ -80,4 +83,13 @@ it('previews page one and sends only the chosen decision with a required reason'
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'accept', submissionId: 'file' });
   await user.click(screen.getByText('Waive item'));
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'waive' });
+});
+
+it('distinguishes required coverage from pending optional review', () => {
+  render(<RequestSummary request={{
+    id: 'request', title: 'Website', status: 'complete', accepted: 1, waived: 0, awaitingReview: 1,
+    optionalPending: 0, outstanding: 0, total: 2, expiresAt: '2030-01-01',
+  }} />);
+  expect(screen.getByText(/Required items covered · Review pending/)).toBeVisible();
+  expect(screen.queryByText('Complete')).not.toBeInTheDocument();
 });

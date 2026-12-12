@@ -88,7 +88,7 @@ test('mobile checklist enforces codes and resumes only the missing PDF part', as
   await button('Refresh checklist').click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('Include the final page');
   await audit(page, 'returned');
-  await choose.setInputFiles({ ...pdf, name: 'updated.pdf', buffer: Buffer.from('%PDF-1.7\nUpdated\n%%EOF') });
+  await page.getByLabel('Replace file 1', { exact: true }).setInputFiles({ ...pdf, name: 'updated.pdf', buffer: Buffer.from('%PDF-1.7\nUpdated\n%%EOF') });
   await button('Upload file').click();
   await expect(page.getByText('Files submitted')).toBeVisible();
   await audit(page, 'done');

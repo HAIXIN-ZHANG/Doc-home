@@ -1,5 +1,20 @@
 # Delivery verification
 
+## Per-file replacement sample · 12 December 2026
+
+Local V2 checkout, Node 24.14.1, pnpm 10.24.0. No dependency installation, live integration or changes to regular storage.
+
+| Check | Observed result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint` | Both apps passed |
+| `pnpm --filter api test:unit`, `pnpm --filter web test` | 178 API and 40 web passed |
+| `pnpm --filter api test:integration` with a synthetic MP4 | 20 asset, 15 video and 3 collection tests passed against disposable PostgreSQL and S3Mock. Includes legacy feedback backfill, rollback protection and out-of-order replacement. |
+| `pnpm test:e2e` with two local synthetic MP4s | Nest build, Panda and Next production Webpack build, 8 Chrome tests passed. Includes mobile checklist axe checks, 320 and 390 px viewports, two independent browser sessions, stale targets and owner-only approved downloads. |
+
+[Client](images/revisions/studio-client.png) · [After one replacement](images/revisions/studio-partial.png) · [Reviewer](images/revisions/studio-owner.png). The two MP4s were generated locally using AVFoundation, with a padding box for multipart transfer, and kept outside Git. No real customer media was used. See the [demo and artwork provenance](../README.md#website-launch-walkthrough).
+
+Next.js 16.4.2 stopped the first production build with a security advisory. A repeated local build succeeded. The dependency remains unchanged and needs review before deployment. These checks cover local Chrome only. They do not establish device, hosted CI, deployment or user validation.
+
 ## Portfolio verification · 10 December 2026
 
 Local macOS run with Node.js 24.14.1, pnpm 10.24.0, Chrome 158 and Playwright 1.64.1. The existing locked workspace dependencies and Docker images were available locally. No hosted CI result is inferred from these checks.
