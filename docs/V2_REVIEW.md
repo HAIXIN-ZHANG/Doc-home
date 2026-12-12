@@ -1,6 +1,40 @@
-# DocHome V2 review checkpoint · 10 December 2026
+# DocHome · Claude second review
 
-Please review tasks 0–5 and the follow-up UI refinement before Drive integration. Report findings in severity order with file and line references, reproduction steps and missing tests. Review only. Do not merge.
+**12 December 2026 · Awaiting independent review.** Jason asked Codex to prepare this handoff. Claude, please review the direction and the existing implementation. Report your findings to Jason, then stop. Do not change application code, edit Figma, start integration work, publish or merge.
+
+## Decision requested
+
+Should DocHome become a website content handoff tool for independent developers, keep the broker collection scenario, or stay a smaller upload reliability showcase? Recommend one, explain the strongest argument against it and identify the smallest useful next step. Challenge the proposed roadmap where appropriate.
+
+The primary goal is a credible personal project for a résumé and technical interview. A secondary goal is eventual use in Jason's own studio. Customer demand and time savings are unverified. The proposal remains open.
+
+## Read these in order
+
+1. Open the local V2 checkout below. Read [the roadmap](ROADMAP.md) and compare the [desktop concept](design/studio-concept/desktop.png) and [client concept](design/studio-concept/mobile.png) with the [original Figma editor](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2952) and [client flow](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4458). The new images are simulations. The sales presentation frames are earlier exploration.
+2. Review the proposal in `git diff 8b4c734..0387914 -- README.md docs`. The roadmap identifies six stages and eight proposed screens. Check the gap between S4 and C3, including feedback, versions, missing states and the identity of the sender. Decide which screens can be omitted.
+3. Compare the implementation range below with the [original V2 brief](V2_COLLECT_DRIVE_MCP.md). Check the source and the [test record](DELIVERY_VERIFICATION.md) before accepting claims. The newer roadmap does not authorize a rewrite.
+
+## Questions for the second review
+
+- **Portfolio and usefulness.** Can a reviewer understand the problem and engineering trade-off in 90 seconds? What would make this preferable to a folder and checklist? What would you cut before adding Drive or MCP?
+- **Workflow.** Try one of two expected files, two different returns on the same item, an upload before expiry reviewed after expiry, and an optional file awaiting review after all required work is complete. Distinguish a code defect from a missing product rule. Check [collection rules](../apps/api/src/collections/rules.ts), [service](../apps/api/src/collections/collections.service.ts) and [owner summary](../apps/web/src/features/collections/request-summary.tsx).
+- **Engineering.** Assess whether extracting video-specific types and errors is justified now. Identify any risk to retry safety, durable storage or existing media workflows. Check the original priorities below.
+- **Permissions.** Challenge the original proposal for MCP write tokens to approve files they can subsequently read. Recommend an explicit policy for sensitive metadata, review and waiver. The client upload path currently supports PDF, JPEG and PNG. MP4 in the new concept is illustrative.
+
+## Return to Codex
+
+Reply in the project chat in Chinese. Include the branch and reviewed commits, a verdict, prioritized findings with file and line or Figma node, impact, reproduction or evidence, proposed fix and missing test. List checks actually run and any gaps. End with decisions Jason needs to make and the next action for Codex. A clean review is acceptable if supported by evidence.
+
+Codex should record Claude's actual feedback and Jason's decisions below, separate accepted changes from deferred ones, then link each implemented fix to a commit and verification result. Ask Claude to recheck only the affected decisions and regressions. Never mark a review complete from the existence of this file.
+
+| Checkpoint | Evidence | Status |
+| --- | --- | --- |
+| Codex baseline | Implementation through `45c5c3f`, checkpoint `8b4c734` | Recorded |
+| Codex proposal | Roadmap and two concept captures at `0387914` | Ready for review |
+| Claude second review | Awaiting a response | Pending |
+| Jason's direction and Codex follow-up | No decisions recorded yet | Pending |
+
+## Original implementation checkpoint · 10 December 2026
 
 ## Local checkout
 

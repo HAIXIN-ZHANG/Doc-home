@@ -4,7 +4,9 @@
 
 Build a portfolio project that a small studio could eventually use to collect website materials. The first success is a credible, repeatable demo. Actual use by a studio remains a hypothesis.
 
-**Next action** — Draw the studio’s review screen and the client’s replacement screen for the same rejected portrait. Validate that the two people see the right file, reason and next action before building more screens.
+**Current checkpoint** — [Claude second review](V2_REVIEW.md) requested. The proposed direction is open for challenge. Record the review and the owner's decision before beginning redesign work.
+
+**First design exercise if the direction is accepted** — Draw the studio’s review screen and the client’s replacement screen for the same rejected portrait. Validate that the two people see the right file, reason and next action before building more screens.
 
 ## The story to prove
 
