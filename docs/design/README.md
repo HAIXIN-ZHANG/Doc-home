@@ -1,5 +1,9 @@
 # Design exploration
 
+The [studio roadmap](../ROADMAP.md) proposes a new collection workflow. Its [desktop](studio-concept/desktop.png) and [mobile](studio-concept/mobile.png) images are Chrome captures of a standalone HTML simulation created with Codex for DocHome on 12 December 2026. The examples use fictional names, original interface markup and inline icons. They contain no third-party photography or client documents and can be reused for this project's documentation. They do not depict a connected application or completed Figma screens.
+
+## Earlier broker presentation concept
+
 This study explored how a broker could arrange guides, videos and booking links into a branded page for a client. The concept was never built. The [running project media workspace](../../README.md#running-app-screenshots) has a different interface.
 
 Start with the [merchant editor](reference-v2/png/01-merchant-editor.png) and the [three mobile moments](reference-v2/png/04-mobile-client.png). The [picker](reference-v2/png/02-asset-picker.png) and [sharing popover](reference-v2/png/03-quick-share.png) show how source permissions could affect sharing.

@@ -2,7 +2,7 @@
 
 DocHome is a local Next.js and NestJS showcase for collecting and reviewing fictional files alongside project links, photos and videos. Use synthetic data only. Google Drive and MCP are pending.
 
-[Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
+[Roadmap](docs/ROADMAP.md) · [Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
 
 <a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
 
@@ -39,12 +39,7 @@ The screens were generated from [build.mjs](docs/design/reference-v2/src/build.m
 
 ## What I would build next
 
-These ideas are unbuilt and outside the portfolio scope.
-
-- Generalise upload rules per file type.
-- Add a second factor for the owner.
-- Scan uploads for malware before publication.
-- Deploy the workspace with persistent storage.
+The [roadmap](docs/ROADMAP.md) proposes a studio workflow for requesting, reviewing and handing off website materials. It tracks design gaps, collection rules, planned integrations and the evidence needed for a portfolio demo. The studio mockups are separate from the running app below.
 
 ## Running app screenshots
 
