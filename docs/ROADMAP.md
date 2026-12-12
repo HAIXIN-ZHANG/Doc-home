@@ -33,18 +33,24 @@ The six stages below are planning milestones. They do not renumber the original 
 
 ## Figma coverage
 
-Checked the [Doc-home file](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home) on 12 December. Its **Reference v2** is a sales presentation concept. The code branch **v2/collect-drive-mcp** implements collection. The two share visual choices and have different workflows.
+On 12 December the existing **Reference v2** boards gained six editable frames. The original presentation examples remain in the second row. Start with [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600). These are proposed layouts for the working sample. The current build still uses the original project page and its own checklist styling.
+
+| Step | Desktop · 1440 × 900 | Mobile · 390 × 844 |
+| --- | --- | --- |
+| Return | [S4.1 · Request a lighter palette](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3387) | [C3.1 · Two files need corrections](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-603) |
+| Replace file 2 first | [S4.2 · Compare v2 with feedback on v1](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3508) | [C3.2 · File 1 remains outstanding](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-664) |
+| After both revisions are approved | [S4.3 · Download current versions](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3624) | [C4 · Approval receipt](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-717) |
 
 | Figma page | What exists | What to carry forward |
 | --- | --- | --- |
 | [00 Cover](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=437-2) | Visual Sales Workspace pitch | Preserve as design history. Create a separate cover for the studio story. |
 | [01 Foundations](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=435-266) and [02 Components](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=435-267) | Tokens, typography, controls, themes and component examples | Keep evergreen controls, neutral studio surfaces and the navy/sand client example. Check against [Panda](../apps/web/panda.config.ts). |
-| [03 Merchant](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2947) | Editor, asset picker, sharing panel | Reuse the compact rows, focused editor and client preview. Replace the sales content picker with request and review actions. |
-| [04 Client](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4458) | Arrival, preparation checklist, booking | Keep sender identity and mobile hierarchy. Draw actual submission, recovery and replacement. |
+| [03 Merchant](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2947) | Three review states and the earlier editor, asset picker and sharing panel | Reuse the compact rows, focused editor and client preview. Replace the sales content picker with request and review actions. |
+| [04 Client](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4458) | Two replacement states and a receipt above the earlier arrival, checklist and booking views | Keep sender identity and mobile hierarchy. Add initial submission and interrupted transfer recovery. |
 | [05 States](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=435-270) and [06 Scenario B](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=435-271) | Both pages are empty | Draw the main flow’s failure states first. A second scenario can wait. |
 | [99 Archive](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) | Original take-home board | Preserve the engineering history. |
 
-Six reference screens exist across Merchant and Client. The studio workflow has no complete set of production screens in this file. [Earlier design notes](design/README.md) also list three open visual issues. Recheck them only for components reused in the new flow.
+The six new states cover S4, C3 and C4. S1–S3, C1–C2, failure states and prototype connections remain open. [Earlier design notes](design/README.md) also list three open visual issues. Recheck them only for components reused in the new flow.
 
 ## Six stages
 
@@ -58,7 +64,7 @@ Six reference screens exist across Merchant and Client. The studio workflow has 
 
 ### 2. Finish the design before rebuilding the UI
 
-Keep the original Figma pages intact. Use a separate studio flow with eight proposed screens. Start with S4 and C3.
+Continue in the existing Reference v2 boards. Keep the earlier exploration below the new frames. The eight screen families are listed below.
 
 | ID | Screen | Must communicate |
 | --- | --- | --- |

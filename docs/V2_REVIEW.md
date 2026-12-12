@@ -4,12 +4,17 @@
 
 ## First audit the working sample
 
-Jason asked for high-confidence fixes and a small working sample before your review. Codex implemented the two sides of one correction flow locally. No new landing page, design-file changes, permission changes on expiry, Drive, MCP or deployment. The product direction is still open.
+Jason asked for high-confidence fixes and a small working sample before your review. Codex implemented the two sides of one correction flow locally. No new landing page, permission changes on expiry, Drive, MCP or deployment. The product direction is still open.
 
 1. From either local checkout, run `git diff 76d4d1c..1cf5cc0 -- apps scripts`. Use the V2 checkout below to inspect code and evidence. The original project folder still points at the portfolio branch.
 2. Follow the [walkthrough](../README.md#website-launch-walkthrough) and compare [mobile before](images/revisions/studio-client.png), [mobile after one correction](images/revisions/studio-partial.png) and [the owner’s view](images/revisions/studio-owner.png). Check that file 1 still needs changes, file 2 v2 shows its original feedback and only file 3 can be downloaded from the approved list at that moment.
 3. Audit [admission](../apps/api/src/collections/public.controller.ts), [publication and downloads](../apps/api/src/collections/collections.service.ts), the [migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) and [browser tests](../apps/web/e2e/review.spec.ts). Try two concurrent replacements, stale links, interrupted uploads, optional work, a later waiver and an old approved download URL. Check whether a file number without a filename is clear enough on a shared link. Older overwritten feedback is unrecoverable.
 4. Review the [latest test results](DELIVERY_VERIFICATION.md) separately from the older checkpoint below. Flag any missing evidence. The V2 Next.js patch is verified. Review the separate API dependency findings before any deployment. Give a verdict on the implemented sample separately from the wider proposal.
+
+## Latest follow-up for audit
+
+- Compare the first rows of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) with the actual browser captures. The proposed sidebar, mobile branding and approval meter are design choices for review. The earlier presentation designs are still below. Assess whether a client can identify each return by number and whether approval counts can be confused with required-item completion.
+- The local Next.js fix is `2877755`. Check the targeted dependency diff and the [production build record](DELIVERY_VERIFICATION.md). The nine open API dependency findings are separate from the seven Next.js advisories resolved by this change.
 
 ## Decision requested
 
@@ -19,7 +24,7 @@ The primary goal is a credible personal project for a résumé and technical int
 
 ## Then assess the proposed direction
 
-1. Open the local V2 checkout below. Read [the roadmap](ROADMAP.md) and compare the [desktop concept](design/studio-concept/desktop.png) and [client concept](design/studio-concept/mobile.png) with the [original Figma editor](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2952) and [client flow](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4458). The new images are simulations. The sales presentation frames are earlier exploration.
+1. Open the local V2 checkout below. Read [the roadmap](ROADMAP.md) and compare the [desktop concept](design/studio-concept/desktop.png) and [client concept](design/studio-concept/mobile.png) with the [original Figma editor](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2952) and [client flow](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4460). The new images are simulations. The sales presentation frames are earlier exploration.
 2. Review the proposal in `git diff 8b4c734..0387914 -- README.md docs`. The roadmap identifies six stages and eight proposed screens. Check the gap between S4 and C3, including feedback, versions, missing states and the identity of the sender. Decide which screens can be omitted.
 3. Compare the implementation range below with the [original V2 brief](V2_COLLECT_DRIVE_MCP.md). Check the source and the [test record](DELIVERY_VERIFICATION.md) before accepting claims. The newer roadmap does not authorize a rewrite.
 
