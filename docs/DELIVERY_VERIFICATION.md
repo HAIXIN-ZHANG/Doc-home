@@ -1,5 +1,13 @@
 # Delivery verification
 
+## Next.js security patch · 12 December 2026
+
+On the local V2 branch, `next` and `eslint-config-next` moved from 16.4.2 to 16.4.6. The npm bulk advisory query returned seven moderate advisories for 16.4.2 and none for the installed Next.js 16.4.6. The affected ranges end at 16.4.4. The advisories describe [cache isolation](https://github.com/advisories/GHSA-mfr8-8qww-v76h), [nested caches](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8), [binary cache keys](https://github.com/advisories/GHSA-rhh4-g77r-r9qj), [fallback shells](https://github.com/advisories/GHSA-vvgp-ww4w-46vf), [SVG handling](https://github.com/advisories/GHSA-7qx7-33qx-rqx2), [Edge cookies](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2) and [forwarded responses](https://github.com/advisories/GHSA-pc58-hwjq-p385). A package match alone does not establish exploitation in this app.
+
+The frozen offline install, typecheck, lint, 178 API unit tests, 40 web tests, 38 disposable integration tests and 8 Chrome workflows passed. Both `pnpm build` (Turbopack) and the Webpack production build in `pnpm test:e2e` succeeded on the first run after upgrading, without the earlier security stop. The historical logs below describe earlier revisions.
+
+**Separate API follow-up** — `pnpm audit --prod` still listed nine advisories across the Nest Express adapter and TypeORM dependency paths, including one critical, four high and four moderate. Review body-parser, multer, minimatch, glob and cross-spawn before deployment. Check upstream compatibility before changing major versions. This patch leaves those dependencies unchanged.
+
 ## Per-file replacement sample · 12 December 2026
 
 Local V2 checkout, Node 24.14.1, pnpm 10.24.0. No dependency installation, live integration or changes to regular storage.
@@ -13,7 +21,7 @@ Local V2 checkout, Node 24.14.1, pnpm 10.24.0. No dependency installation, live 
 
 [Client](images/revisions/studio-client.png) · [After one replacement](images/revisions/studio-partial.png) · [Reviewer](images/revisions/studio-owner.png). The two MP4s were generated locally using AVFoundation, with a padding box for multipart transfer, and kept outside Git. No real customer media was used. See the [demo and artwork provenance](../README.md#website-launch-walkthrough).
 
-Next.js 16.4.2 stopped the first production build with a security advisory. A repeated local build succeeded. The dependency remains unchanged and needs review before deployment. These checks cover local Chrome only. They do not establish device, hosted CI, deployment or user validation.
+Next.js 16.4.2 stopped the first production build with a security advisory. A repeated local build succeeded. The later V2 patch above supersedes this warning. These checks cover local Chrome only. They do not establish device, hosted CI, deployment or user validation.
 
 ## Portfolio verification · 10 December 2026
 
@@ -128,4 +136,4 @@ Chrome exercised a coded link at 390 px, a 320 px layout check, keyboard navigat
 
 ### Collection UI refinement · 10 December 2026
 
-The same seven commands above passed with 176 API unit tests, 39 web tests, 36 integration cases and 7 Chrome workflows. After fixing a stale draft label, typecheck, lint, the web suite, build and Chrome ran again. A held list response verified that the latest confirmed summary appears immediately. Chrome checked project navigation targets, link controls, review and waiver counts, a 320 px owner view, a 390 px replacement and acceptance flow, and restored transfer progress at 95%. These are browser viewport checks, not physical device tests. The Next.js security advisory remains open.
+The same seven commands above passed with 176 API unit tests, 39 web tests, 36 integration cases and 7 Chrome workflows. After fixing a stale draft label, typecheck, lint, the web suite, build and Chrome ran again. A held list response verified that the latest confirmed summary appears immediately. Chrome checked project navigation targets, link controls, review and waiver counts, a 320 px owner view, a 390 px replacement and acceptance flow, and restored transfer progress at 95%. These are browser viewport checks, not physical device tests. The later V2 patch above resolves the earlier Next.js warning.

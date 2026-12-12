@@ -9,7 +9,7 @@ Jason asked for high-confidence fixes and a small working sample before your rev
 1. From either local checkout, run `git diff 76d4d1c..1cf5cc0 -- apps scripts`. Use the V2 checkout below to inspect code and evidence. The original project folder still points at the portfolio branch.
 2. Follow the [walkthrough](../README.md#website-launch-walkthrough) and compare [mobile before](images/revisions/studio-client.png), [mobile after one correction](images/revisions/studio-partial.png) and [the owner’s view](images/revisions/studio-owner.png). Check that file 1 still needs changes, file 2 v2 shows its original feedback and only file 3 can be downloaded from the approved list at that moment.
 3. Audit [admission](../apps/api/src/collections/public.controller.ts), [publication and downloads](../apps/api/src/collections/collections.service.ts), the [migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) and [browser tests](../apps/web/e2e/review.spec.ts). Try two concurrent replacements, stale links, interrupted uploads, optional work, a later waiver and an old approved download URL. Check whether a file number without a filename is clear enough on a shared link. Older overwritten feedback is unrecoverable.
-4. Review the [latest test results](DELIVERY_VERIFICATION.md) separately from the older checkpoint below. Flag any missing evidence. The Next.js warning remains unresolved. Give a verdict on the implemented sample separately from the wider proposal.
+4. Review the [latest test results](DELIVERY_VERIFICATION.md) separately from the older checkpoint below. Flag any missing evidence. The V2 Next.js patch is verified. Review the separate API dependency findings before any deployment. Give a verdict on the implemented sample separately from the wider proposal.
 
 ## Decision requested
 
@@ -62,7 +62,7 @@ Start with [the V2 brief](V2_COLLECT_DRIVE_MCP.md), [API contracts](ASSET_CONTRA
 1. Check owner session revocation, public link rotation, access-code limits and isolation between requests, items and uploads. Verify that public responses and logs do not leak credentials or file contents.
 2. Check interrupted uploads, digest and file validation, worker retries, uncertain database commits and concurrent review. Confirm that original project media still works.
 3. Check that the owner sees pending reviews, waivers and returns accurately, including optional items and multiple files. Verify the distinction between upload progress, submission and acceptance on mobile. Check keyboard sorting and the list state during slow refreshes.
-4. Assess the unresolved Next.js 16.4.2 security advisory before any deployment. A successful retry did not fix it.
+4. Check the later Next.js 16.4.6 verification and separate API audit findings in the delivery record.
 
 ## Evidence and restart
 

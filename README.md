@@ -41,7 +41,7 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-The original portfolio checks covered 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. See [V2 checks](docs/DELIVERY_VERIFICATION.md#v2-local-checks--10-december-2026) for subsequent runs. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, build retries and a Next.js security warning.
+The original portfolio checks covered 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. See [V2 checks](docs/DELIVERY_VERIFICATION.md#v2-local-checks--10-december-2026) for subsequent runs. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, the verified Next.js 16.4.6 patch and separate open API dependency advisories.
 
 ## Design exploration
 
