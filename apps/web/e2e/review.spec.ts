@@ -129,8 +129,9 @@ test('two returns can be replaced out of order without losing approval or feedba
     data: { email: process.env.OWNER_EMAIL, password: process.env.E2E_OWNER_PASSWORD },
   });
   expect(login.status()).toBe(204);
+  const title = 'Riverside House · Maya Chen';
   const draft = await api.post('/api/projects/39f7c890-a5aa-4a74-8a3a-7fba28ac58b6/requests', {
-    data: { title: 'Website launch', expiresInDays: 7, items: [{
+    data: { title, expiresInDays: 7, items: [{
       title: 'Homepage illustrations', instructions: 'Send landscape artwork for the homepage.',
       required: true, sensitive: false, maxFiles: 3, maxBytes: 2000000, allowedTypes: ['image/png'],
     }] },
@@ -140,6 +141,8 @@ test('two returns can be replaced out of order without losing approval or feedba
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await phone.goto(link);
+    await expect(phone.getByRole('heading', { name: title })).toBeVisible();
+    await expect(phone.getByText('Northbank Studio')).toBeVisible();
     for (const [index, name] of ['dawn', 'dusk', 'river'].entries()) {
       await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, name + '.png'));
       await phone.getByRole('button', { name: 'Upload file' }).click();
@@ -173,7 +176,6 @@ test('two returns can be replaced out of order without losing approval or feedba
     for (const name of ['coast.png', 'river.png', 'dawn.png']) {
       await expect(phone.getByTitle(name)).toBeVisible();
     }
-    await expect(phone.getByText('Northbank Studio')).toBeVisible();
     await expect(phone.locator('time[datetime]')).toHaveCount(4);
     await expect(phone.getByRole('img')).toHaveCount(0);
     await expect(phone.getByText(/of 3 received/)).toHaveCount(0);
@@ -182,7 +184,7 @@ test('two returns can be replaced out of order without losing approval or feedba
     });
     expect(stale.status()).toBe(409);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Website launch' }).click();
+    await page.getByRole('button', { name: title }).click();
     const section = page.getByRole('region', { name: 'Requests' });
     await section.getByText('Approved files · 1').click();
     await expect(section.getByRole('link', { name: 'Download river.png' })).toBeVisible();

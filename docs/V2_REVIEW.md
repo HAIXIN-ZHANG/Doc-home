@@ -1,48 +1,33 @@
-# DocHome V2 review and fixes
+# DocHome V2 review record
 
-**13 December 2026** — Claude completed the second review through `a8b9e1c`. Jason accepted all five recommendations. The base `v2/collect-drive-mcp` includes two later handoff commits through `fd4b596`. The implementation is on `fix/v2-review`. Claude rechecked `fd4b596...b23c2d7` (`f7a9351`, `2657c75`, `f81a53b`, `b23c2d7`) and passed all eight earlier items with no regressions.
+Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. Jason accepted five decisions. Claude rechecked `fd4b596...b23c2d7` and verified all eight original findings with no regressions. The two later fixes in `5c5f3d8` have separate local evidence.
 
-## Follow-up to the recheck
+| Finding | Decision | Fix commit | Test evidence |
+| --- | --- | --- | --- |
+| P1-a · Definite rejection retried like a lost commit | Fail closed items, revoked requests and stale targets immediately. Reconcile uncertain commits. | `2657c75`, `f81a53b` | One attempt and one object write per rejection. Lost-reply tests preserve publication. |
+| P1-b · Worker delay and expiry blocked valid work | Use first completion time. Keep owner review available after expiry or revocation. | `2657c75`, `f81a53b` | Late worker, exact deadline, retry and revoked review cases. |
+| P2-a · Waiver hid approvals | Resolve pending reviews first. Preserve approved downloads. | `2657c75`, `f81a53b` | HTTP 409 while pending, then approved PDF retrieval after waiver. |
+| P2-b · Ambiguous counts | Separate files from items. Measure required items only. | `f81a53b` | Client header and owner summary component tests. |
+| P2-c · Unclear file identity | Show the original name and time within the request. | `2657c75`, `f81a53b` | Public response field and isolation tests, mobile version checks. |
+| P3 · Upload limit looked like progress | Mark an accepted item complete. | `f81a53b` | Component and Chrome cases with unused capacity. |
+| Concurrent replacement | Admit one session per target. | `2657c75` | Two parallel admissions yielded 201 and 409. |
+| Request parsers | Override body-parser and multer. | `f7a9351` | Frozen install passed. Production audit fell from nine to seven. |
+| Follow-up P2 · Incorrect closed-link message | Allow scoped status after expiry for on-time completion only. | `5c5f3d8` | Processing and ready receipts in Chrome. API denies late, revoked, locked, mismatched and write requests. |
+| Follow-up P3-a · File rule failure appeared as item closure | Return `FILE_REJECTED` and ask for another file. | `5c5f3d8` | FAILED after one attempt with the public code and message. |
 
-The single commit immediately following `b23c2d7`, “Keep on-time upload receipts readable after expiry and distinguish file rejection”, covers both findings.
-
-| Finding | Decision and fix | Evidence |
-| --- | --- | --- |
-| P2 · An on-time uploader saw a closed link during polling | Allow only scoped read-only status after expiry. Keep the receipt visible while processing and once ready. | The API checks processing, publication, strict expiry, revocation, ownership, access and denied writes. Chrome follows the receipt across processing and publication. |
-| P3-a · File rules produced a closed-item error | Return `FILE_REJECTED` and tell the uploader to choose another file. | The integration case checks FAILED, one attempt and the public error code and text. |
-
-Follow-up verification passed typecheck, lint, 178 API unit tests, 44 web tests, 50 integration tests, production builds and 9 Chrome workflows. [Initial failures and reruns](DELIVERY_VERIFICATION.md) are recorded separately.
+[Integration cases](../apps/api/src/collections/collections.integration.spec.ts) · [Receipt test](../apps/web/e2e/checklist.spec.ts) · [Verification and CI](DELIVERY_VERIFICATION.md)
 
 ## Jason’s five decisions
 
-1. Keep an upload reliability showcase with the existing return-and-replace flow. Freeze the studio inbox, eight-screen expansion including S1–S3 and C1–C2, landing rewrite and Figma 05/06. Preserve all six Figma frames. If integrations resume, read-only MCP precedes Drive.
-2. Completion before expiry counts even when the worker runs later. Owners may review existing files after expiry and revocation. Revocation blocks new uploads and publication.
-3. Waiver means no further files are needed. Review every pending file first. Existing approvals remain downloadable.
-4. On the client checklist, show a truncated original filename and upload time alongside the file number and version. No public thumbnails.
-5. **Future MCP policy only.** A human approves and waives in the UI. The only permitted future write is `create_request`. Sensitive items expose title, status and counts only. Omit filenames, content and feedback. Label any file content returned to an assistant as **untrusted client input**.
-
-## Findings and evidence
-
-| Claude’s finding | Change | Regression evidence |
-| --- | --- | --- |
-| P1-a · A definite rollback consumed publication retries | `2657c75` records terminal `ITEM_CLOSED`, `REQUEST_CLOSED` and `REPLACEMENT_STALE` failures. Only uncertainty after preparing the commit triggers reconciliation. `f81a53b` explains recovery in the client. | Waive, revoke or supersede between completion and the worker tick. Each case checks one attempt, the code and one object write across repeated ticks. Existing lost-commit tests pass. |
-| P1-b · Expiry and revocation prevented review, and worker delay could reject an on-time upload | `2657c75` persists first completion, compares it strictly before expiry and checks revocation under lock. Review excludes drafts and preserves revocation. `f81a53b` keeps review available. | Delayed publication, completion at expiry, repeated completion, late review, revoked review and denied new upload. |
-| P2-a · Waiver hid approved files | `2657c75` preserves approved downloads and returns 409 while review is pending. `f81a53b` explains why the owner must review first. | Pending waiver conflict, then approve, waive and retrieve the approved PDF. |
-| P2-b · Counts mixed items and files | `f81a53b` labels file totals and measures required items submitted or waived. | React Testing Library checks the client header and owner summary, including multiple files on one item. |
-| P2-c · File numbers alone were ambiguous | `2657c75` projects name and creation time for the current request. `f81a53b` renders them for files and open returns. | Public response shape and foreign request isolation, no storage key or digest. Chrome checks replacement identity. |
-| P3 · Remaining capacity looked like unfinished work | `f81a53b` marks acceptance complete and keeps the file cap as a limit. No acceptance rule change. | Client copy and browser checks with unused capacity. |
-| Missing concurrency test | `2657c75` exercises concurrent upload creation for one `replacesId`. | Exactly one HTTP 201 and one 409. |
-| Two request-facing dependency advisories | `f7a9351` updates only the body-parser and multer overrides and lockfile. | Frozen install and app checks pass. The production audit drops from nine to seven findings. |
-
-[API cases](../apps/api/src/collections/collections.integration.spec.ts) · [Client header](../apps/web/src/features/collections/checklist-header.test.tsx) · [Owner summary](../apps/web/src/features/collections/requests.test.tsx) · [Chrome workflow](../apps/web/e2e/review.spec.ts)
-
-Final local results were 178 API unit, 44 web, 48 integration and 8 Chrome tests passed. Typecheck, lint and production builds passed. See the [verification log](DELIVERY_VERIFICATION.md) for initial failures, the nonzero audit and checks outside scope.
+1. Keep upload reliability and per-file replacement as the portfolio scope. Freeze the [studio expansion](ROADMAP.md). Read-only MCP precedes Drive if work resumes.
+2. Completion strictly before expiry counts. Revocation blocks new uploads and publication. Owners can review existing submissions in both cases.
+3. A waiver means no more files are needed. Pending review blocks it and existing approvals remain downloadable.
+4. Show truncated original filenames and upload times next to file numbers and versions. Omit public thumbnails.
+5. Future MCP writes are limited to `create_request`. Humans approve and waive in the UI. Sensitive items expose only title, status and counts. Label file content returned to an assistant as untrusted client input.
 
 ## Limits and deferred work
 
-- **P3-b.** Definite publication rejections leave bytes at `submissions/<item>/<upload>`. Deletion would be safe after a confirmed rollback but remains deferred. A lost commit acknowledgement still requires reconciliation.
-- **P3-c.** A waiver between completion and publication (about one worker tick) yields `ITEM_CLOSED`. Consider blocking waiver while an item has a PROCESSING session. No waiver changes in this follow-up.
-- A request link and optional code identify a shared request. Anyone with that access can see its displayed filenames and times. There are no individual uploader accounts.
-- [Migration 1792627200006](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) uses attempt start or migration statement time as an upper bound for older processing sessions. An on-time legacy completion can be rejected if the bound falls after expiry. Drain queued document uploads before rollback.
-- Seven TypeORM dependency findings remain open. See [the audit and rationale](DELIVERY_VERIFICATION.md). The [upload naming debt](ARCHITECTURE.md) is documented. No renaming, new screens, Figma edits, integrations or deployment in this change.
-- Earlier checkpoints remain in Git. Tasks 0–5 and UI refinement reached `45c5c3f`, the proposal reached `0387914`, the runnable replacement demo reached `1cf5cc0` and the Next.js patch reached `2877755`. The [roadmap](ROADMAP.md) records the scope freeze.
+- **P3-b** · Definitively rejected publications leave bytes at `submissions/<item>/<upload>`. Deletion is safe after confirmed rollback but deferred. An uncertain commit still requires reconciliation.
+- **P3-c** · A waiver between completion and publication can cause `ITEM_CLOSED` within one worker tick. A future guard could block waiver while an item has a PROCESSING session.
+- **Legacy sessions** · The [migration](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) uses attempt start or migration time as an upper bound. Some older on-time uploads may be rejected.
+- **Security** · Seven [TypeORM dependency advisories](DELIVERY_VERIFICATION.md#production-dependency-audit) remain open. One owner, no MFA or malware scan. A shared link and optional code grant request-level access. Only fictional data in a local demo.

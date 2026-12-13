@@ -1,5 +1,33 @@
 # Delivery verification
 
+## Hosted GitHub Actions · 13 December 2026
+
+The original workflow selected all pushes and only PRs into main. The two stacked PRs initially had push evidence only. Commit `8413715` on the V2 branch adds the other two PR targets. GitHub Actions runs change detection, typecheck, lint, tests and production builds for selected apps. Disposable storage and Chrome remain local.
+
+| Draft | Commit and event | Hosted result |
+| --- | --- | --- |
+| [#6](https://github.com/HAIXIN-ZHANG/Doc-home/pull/6) · portfolio into main | `7d42bcc` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/48518639104) | Detection, API and web passed |
+| [#8](https://github.com/HAIXIN-ZHANG/Doc-home/pull/8) · V2 into portfolio | `8413715` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111261078) and [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111256746) | Detection, API and web passed on both |
+| [#7](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7) · fixes into V2 | `5c5f3d8` · [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111047433) | Detection, API and web passed |
+
+## Final local demo verification · 13 December 2026
+
+Northbank Studio collects homepage illustrations from fictional client Maya Chen for Riverside House. The seed creates the project and describes the participants. The browser fixture creates the named request. The desktop update interrupted the first capture run before Playwright reported results. The two disposable containers were removed and the repeat passed all nine workflows. The [owner](images/revisions/studio-owner.png), [phone](images/revisions/studio-client.png) and [partial replacement](images/revisions/studio-partial.png) images were inspected from that production run.
+
+The following checks ran again after replacing all three captures and updating the documentation. Node 24.14.1 and pnpm 10.24.0 ran against disposable local services.
+
+| Local command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint` | Both apps passed both checks |
+| `pnpm --filter api test:unit` | 178 passed. The unit runner skipped 50 integration cases, all run separately below. |
+| `pnpm --filter web test` | 44 passed |
+| `pnpm --filter api test:integration` | 50 passed across assets (20), videos (15) and collections (15) |
+| `pnpm build` | API and Next.js Turbopack production builds passed |
+| `pnpm test:e2e` | Production Webpack build and all 9 Chrome workflows passed, including axe and narrow viewports |
+| Markdown link check | All 13 tracked Markdown files checked for paths, heading anchors and embedded images. Public HTTPS checks returned 200 for 24 distinct URLs. Four Figma URLs returned 403 anonymously. Authenticated read-only metadata confirmed the file and all three nodes. Hosted run links are verified via GitHub. |
+
+No deployment, live integrations, Figma edits or physical device checks.
+
 ## P2 and P3-a follow-up · 13 December 2026
 
 Local run on `fix/v2-review` after `b23c2d7`, Node 24.14.1, pnpm 10.24.0, disposable PostgreSQL/S3Mock and fictional media.
@@ -34,7 +62,7 @@ Local `fix/v2-review`, application changes through `f81a53b`, Node 24.14.1 and p
 
 **Earlier runs.** The first integration run passed 20 asset and 15 video tests. The collections suite failed before executing because Jest encountered a CommonJS/ESM cycle loading the throttler. Loading the public controller and throttler dynamically in the harness fixed it. The next run passed 20 + 15 + 12 cases. A later first full run passed the frozen install, typecheck and web lint, then stopped at four API lint errors for untyped response access in the new test. Unit, integration, build and browser checks were skipped in that run. After typing the response and adding a rule-change case, the full rerun above passed.
 
-**Capture scope.** The [client](images/revisions/studio-client.png) and [partial replacement](images/revisions/studio-partial.png) captures were refreshed for Northbank Studio. [Owner review](images/revisions/studio-owner.png) keeps the previous run’s date, counts and waiver control. Its project and file names did not change. The video and workspace captures are unchanged. No physical-device checks, live Google or MCP tests, Figma changes or deployment. Hosted CI is separate.
+**Earlier capture scope.** Only the phone images changed in that run. The final production run above supersedes all three captures.
 
 ### Production dependency audit
 
@@ -152,13 +180,9 @@ The runner checks port availability, creates dedicated containers with random st
 
 These E2E tests are opt-in local verification, not part of the current hosted CI. The counts here record local execution. Hosted CI status is reported separately in the pull request checks; cloud deployment and real AWS remain outside these checks.
 
-## Deliberate remaining limits
+## Historical limits · October 2026
 
 One API/worker instance, 20 MiB MP4, bounded merge buffers and finite container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan inventory sweeper. Temporary cleanup retries; soft-deleted originals remain stored. A whole-file hash verifies consistency, not safety or authorization. No full accessibility audit, high-concurrency load test, real AWS or other-browser coverage is claimed.
-
-## AI assistance
-
-Codex assisted implementation, test scaffolding, review and documentation. The portfolio revision also used Codex for styling, media preparation, browser capture and independent code and visual reviews.
 
 ## History and review boundaries
 

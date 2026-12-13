@@ -19,6 +19,10 @@ The [desktop](mixed-assets-desktop.jpg), [tablet](mixed-assets-tablet.jpg) and [
 
 See the [demo instructions](../../README.md#recreate-the-demo). Earlier development captures were retired because the source of the street video could not be verified.
 
+## Website illustrations
+
+The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The three [review captures](../../README.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
+
 ## Repository assets
 
 The seven [design renders](../design/reference-v2/png/) were generated from the project's [HTML generator](../design/reference-v2/src/build.mjs) and [CSS](../design/reference-v2/src/tokens.css). The editor, picker, sharing panel, mobile overview and individual Arrive, Review and Book screens use fictional content and drawn illustrations. See the [font licences](../design/FONT_LICENSES.md).

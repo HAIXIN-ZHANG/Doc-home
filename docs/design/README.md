@@ -6,7 +6,7 @@ Open the first row of [merchant review](https://www.figma.com/design/8C3K9vrJg9z
 
 ## Earlier HTML simulation
 
-The [studio roadmap](../ROADMAP.md) proposes a new collection workflow. Its [desktop](studio-concept/desktop.png) and [mobile](studio-concept/mobile.png) images are Chrome captures of a standalone HTML simulation created with Codex for DocHome on 12 December 2026. The examples use fictional names, original interface markup and inline icons. They contain no third-party photography or client documents and can be reused for this project's documentation. They do not depict a connected application or completed Figma screens.
+The [roadmap](../ROADMAP.md) freezes the wider studio proposal. Its [desktop](studio-concept/desktop.png) and [mobile](studio-concept/mobile.png) images are Chrome captures of a standalone HTML simulation created with Codex for DocHome on 12 December 2026. The examples use fictional names, original interface markup and inline icons. They contain no third-party photography or client documents and can be reused for this project's documentation. They do not depict a connected application or completed Figma screens.
 
 ## Earlier broker presentation concept
 
