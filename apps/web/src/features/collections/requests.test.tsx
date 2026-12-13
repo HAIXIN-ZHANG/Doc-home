@@ -67,7 +67,7 @@ it('previews page one and sends only the chosen decision with a required reason'
       },
     ],
   };
-  render(<RequestReview detail={detail} active decide={decide} />);
+  const { rerender } = render(<RequestReview detail={detail} active decide={decide} />);
   expect(screen.getByTitle('Site.pdf')).toHaveAttribute('src', '/api/requests/req/files/file#page=1');
   await user.click(screen.getByText('Send back'));
   await user.click(screen.getByText('Request replacement'));
@@ -81,7 +81,16 @@ it('previews page one and sends only the chosen decision with a required reason'
   });
   await user.click(screen.getByText('Accept'));
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'accept', submissionId: 'file' });
+  expect(screen.queryByText('Waive item')).not.toBeInTheDocument();
+  expect(screen.getByText(/Review pending files/)).toBeVisible();
+  detail.items[0].status = 'accepted';
+  detail.items[0].files[0].status = 'accepted';
+  rerender(<RequestReview detail={detail} active decide={decide} />);
   await user.click(screen.getByText('Waive item'));
+  detail.items[0].status = 'waived';
+  rerender(<RequestReview detail={detail} active decide={decide} />);
+  await user.click(screen.getByText('Approved files · 1'));
+  expect(screen.getByRole('link', { name: 'Download Site.pdf' })).toBeVisible();
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'waive' });
 });
 
@@ -92,4 +101,14 @@ it('distinguishes required coverage from pending optional review', () => {
   }} />);
   expect(screen.getByText(/Required items covered · Review pending/)).toBeVisible();
   expect(screen.queryByText('Complete')).not.toBeInTheDocument();
+  expect(screen.getByText(/1 item to review · 1 item accepted/)).toBeVisible();
+});
+
+it('counts one item that needs both a review and a replacement without inventing a second item', () => {
+  render(<RequestSummary request={{
+    id: 'request', title: 'Website', status: 'sent', accepted: 0, waived: 0, awaitingReview: 1,
+    optionalPending: 0, outstanding: 1, total: 1, expiresAt: '2030-01-01',
+  }} />);
+  expect(screen.getByText(/1 item to review · 1 item awaiting upload/)).toBeVisible();
+  expect(screen.queryByText(/optional/)).not.toBeInTheDocument();
 });

@@ -1,6 +1,17 @@
 export const copy = {
   loading: 'Loading your checklist…',
   unavailable: 'This link is unavailable. Check the link or ask for a new one.',
+  closed: 'This request is closed or unavailable. Ask the sender for a new link.',
+  itemClosed: 'This item no longer accepts files. Check the updated checklist.',
+  superseded: 'This version has already changed. Check which file still needs replacing.',
+  files: (count: number, status: string) => count + (count === 1 ? ' file ' : ' files ') + status,
+  approved: 'approved',
+  toReplace: 'to replace',
+  toReview: 'awaiting review',
+  uploadedAt: 'Uploaded ',
+  requiredProgress: 'Required items submitted or waived',
+  itemComplete: 'Item complete. No more files needed.',
+  waived: 'No more files needed.',
   refresh: 'Refresh checklist',
   code: 'Six-digit access code',
   unlock: 'Open checklist',
@@ -15,7 +26,7 @@ export const copy = {
   replaceFile: (slot: number) => 'Replace file ' + slot,
   replaceNext: (revision: number) => 'Your next upload will be v' + revision + '.',
   keepApproved: 'Approved files stay unchanged.',
-  corrections: (count: number) => count === 1 ? 'Replacement needed' : count + ' replacements needed',
+  corrections: 'Replacement needed',
   stale: 'This checklist changed. Refresh it before uploading again.',
   choose: 'Choose file',
   camera: 'Take photo',
@@ -34,7 +45,8 @@ export const copy = {
   optionalOnly: 'No files required',
   optionalNote: 'You can still add optional files below.',
   remaining: (n: number) => (n === 1 ? '1 item needs your attention' : n + ' items need your attention'),
-  progressLabel: (n: number, total: number) => 'Required items · ' + n + ' of ' + total,
+  progressLabel: (n: number, total: number) =>
+    'Required items · ' + n + ' of ' + total + ' submitted or waived',
   reselect: 'Select the original file to resume.',
   requestFrom: 'Requested by ',
   uploadProgress: 'Upload progress',
@@ -46,12 +58,12 @@ export const copy = {
     waived: 'Waived',
   },
   types: { 'application/pdf': 'PDF', 'image/jpeg': 'JPEG', 'image/png': 'PNG' },
-  rules: (types: string, size: number, count: number, max: number) =>
+  rules: (types: string, size: number, max: number) =>
     types +
     ' · ' +
     (size >= 1048576 ? Number((size / 1048576).toFixed(2)) + ' MiB' : size + ' bytes') +
     ' per file' +
-    (max > 1 ? ' · ' + count + ' of ' + max + ' received' : ''),
+    (max > 1 ? ' · Up to ' + max + ' files' : ''),
   progress: (percent: number) => percent + '% uploaded',
   empty: 'Choose a file before uploading.',
   retry: 'Check upload status',

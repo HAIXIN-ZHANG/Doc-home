@@ -20,7 +20,7 @@ export function RequestReview({
     item.status !== 'waived' && item.files.some((file) => file.status === 'received');
   const items = [...detail.items].sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)));
   const approved = items.flatMap((item) =>
-    item.status === 'waived' ? [] : item.files
+    item.files
       .filter((file) => file.status === 'accepted')
       .map((file) => ({ ...file, title: item.title })),
   );
@@ -96,7 +96,8 @@ export function RequestReview({
                   }[item.status]
                 }
               </strong>
-              {active && !['accepted', 'waived'].includes(item.status) && (
+              {active && needsReview(item) && <span className={muted}>Review pending files before waiving this item.</span>}
+              {active && item.status !== 'waived' && !needsReview(item) && (
                 <Button visual="secondary" onClick={() => decide(item.id, { action: 'waive' })}>
                   Waive item
                 </Button>
