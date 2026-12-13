@@ -1,5 +1,37 @@
 # Delivery verification
 
+## V2 review fixes · 13 December 2026
+
+Local `fix/v2-review`, application changes through `f81a53b`, Node 24.14.1 and pnpm 10.24.0. The integration and Chrome runners used disposable PostgreSQL and S3Mock, locally generated MP4s and fictional illustrations.
+
+| Check | Result |
+| --- | --- |
+| Override install and `pnpm install --offline --frozen-lockfile --ignore-scripts` | Passed. Lockfile reproduced offline. Install warned about deprecated ESLint, glob and whatwg-encoding. |
+| `pnpm typecheck` | Both apps passed, including earlier individual API and web checks. |
+| `pnpm lint` | Both apps passed on rerun. Initial failure below. |
+| `pnpm --filter api test:unit` | 178 passed. The unit runner skipped all 48 integration cases by design. All ran separately below. |
+| `pnpm --filter web test` | 44 passed, including client progress, acceptance and owner summary coverage. |
+| `pnpm --filter api test:integration` | 48 passed across assets (20), videos (15) and collections (13). Includes rejection without retry, lost commit acknowledgement, expiry, revocation, waiver, request isolation and concurrent replacement. |
+| `pnpm build` | API and Next.js Turbopack production builds passed. |
+| `pnpm test:e2e` | API and Webpack production builds passed. All 8 Chrome workflows passed, including axe checks, narrow viewports, out-of-order revisions and resumed transfers. |
+| `pnpm audit --prod --json` | **Exit 1** across 323 dependencies. Seven findings remain, one critical, two high and four moderate. |
+
+**Earlier runs.** The first integration run passed 20 asset and 15 video tests. The collections suite failed before executing because Jest encountered a CommonJS/ESM cycle loading the throttler. Loading the public controller and throttler dynamically in the harness fixed it. The next run passed 20 + 15 + 12 cases. A later first full run passed the frozen install, typecheck and web lint, then stopped at four API lint errors for untyped response access in the new test. Unit, integration, build and browser checks were skipped in that run. After typing the response and adding a rule-change case, the full rerun above passed.
+
+**Capture scope.** The [client](images/revisions/studio-client.png) and [partial replacement](images/revisions/studio-partial.png) captures were refreshed for Northbank Studio. [Owner review](images/revisions/studio-owner.png) keeps the previous run’s date, counts and waiver control. Its project and file names did not change. The video and workspace captures are unchanged. No physical-device checks, live Google or MCP tests, Figma changes or deployment. Hosted CI is separate.
+
+### Production dependency audit
+
+The overrides resolve body-parser to 2.4.0 ([GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828), request parsing before login) and multer to 2.5.0 ([GHSA-q7qp-rjg7-q26m](https://github.com/advisories/GHSA-q7qp-rjg7-q26m), owner photo uploads). Neither appears in the new audit.
+
+| Remaining via TypeORM | Severity | Advisory |
+| --- | --- | --- |
+| minimatch | 2 moderate | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
+| glob | 2 moderate | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) |
+| cross-spawn | 1 critical, then 2 high | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
+
+These findings remain open by decision. [TypeORM configuration](../apps/api/src/database/database-options.ts) registers entity and migration classes directly. Requests do not supply discovery patterns. The cross-spawn issues concern Windows command handling through glob’s foreground-child dependency. Reassess before deployment, Windows execution or introducing dynamic discovery. The nine findings below describe the earlier revision.
+
 ## Next.js security patch · 12 December 2026
 
 On the local V2 branch, `next` and `eslint-config-next` moved from 16.4.2 to 16.4.6. The npm bulk advisory query returned seven moderate advisories for 16.4.2 and none for the installed Next.js 16.4.6. The affected ranges end at 16.4.4. The advisories describe [cache isolation](https://github.com/advisories/GHSA-mfr8-8qww-v76h), [nested caches](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8), [binary cache keys](https://github.com/advisories/GHSA-rhh4-g77r-r9qj), [fallback shells](https://github.com/advisories/GHSA-vvgp-ww4w-46vf), [SVG handling](https://github.com/advisories/GHSA-7qx7-33qx-rqx2), [Edge cookies](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2) and [forwarded responses](https://github.com/advisories/GHSA-pc58-hwjq-p385). A package match alone does not establish exploitation in this app.

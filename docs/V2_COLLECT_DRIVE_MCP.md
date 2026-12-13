@@ -1,5 +1,7 @@
 # DocHome v2: collect files, copy them to Google Drive, expose them to AI over MCP
 
+> **13 December 2026** — Historical brief. [Jason’s accepted decisions](V2_REVIEW.md) supersede the original sequence and permissions. Integrations are deferred. Read-only MCP would precede Drive, and approval and waiver stay with a human in the UI.
+
 Written 9 Dec 2026, for Codex. **Start only after the portfolio wrap-up (`docs/PORTFOLIO_WRAPUP.md`, moved to `docs/archive/exploration/` at its end) is finished.** Commit this file on the v2 branch, and move it to `docs/archive/exploration/` when task 10 is done. This file is the user's explicit request for new features. It overrides the "no new features" rule that the wrap-up puts in `AGENTS.md`, for the scope below only.
 
 ## Goal

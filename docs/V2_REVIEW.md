@@ -1,84 +1,43 @@
-# DocHome · Claude second review
+# DocHome V2 review and fixes
 
-**12 December 2026 · Awaiting independent review.** Jason asked Codex to prepare this handoff. Claude, please review the direction and the existing implementation. Report your findings to Jason, then stop. Do not change application code, edit Figma, start integration work, publish or merge.
+**13 December 2026** — Claude completed the second review through `a8b9e1c`. Jason accepted all five recommendations. The base `v2/collect-drive-mcp` includes two later handoff commits through `fd4b596`. The implementation is on `fix/v2-review`. A focused recheck is pending.
 
-## 12 月 13 日交接给 Claude 的 prompt
+## 交给 Claude 的复核 prompt
 
-> Claude，请对 DocHome V2 做一次独立二审。请在 `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` 的 `v2/collect-drive-mcp` 分支阅读 `docs/V2_REVIEW.md` 和 `docs/ROADMAP.md`，审查截至 `a8b9e1c` 的成果。
+> Claude，请在 `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` 阅读 AGENTS.md 和 docs/V2_REVIEW.md，查看 `git diff v2/collect-drive-mcp...fix/v2-review`。只复核本轮修复和可能引入的回归。Jason 已确认五项决定，无需重新讨论产品方向。
 >
-> 先判断这个项目能否在 90 秒内讲清楚简历故事，再评估工作室自用价值。对照 Figma Reference v2 首行的 6 张样稿和实际界面，检查 `1cf5cc0` 的文件退回、补交、版本和下载权限。核对 Next.js 补丁 `2877755` 的验证结果，并按实际影响为后端尚未解决的 9 条依赖公告排优先级。
+> 请按下表逐项核对实现和缺失测试。重点看事务回滚与提交回包丢失、完成时间和撤销边界、审核和豁免后的下载、同一目标并发补交、共享链接的字段隔离、文件和必填项计数，以及两个依赖覆盖。结合 docs/DELIVERY_VERIFICATION.md 区分已验证的行为和剩余风险。
 >
-> 请用中文给出独立判断、证据、最小修复建议和需要 Jason 决定的问题，区分已经验证的功能与设计提案。只评审，不修改代码、依赖或 Figma，不推进集成、不发布、不合并。
+> 用中文回复 Jason，列出审到的提交、结论、分级问题、文件与行号、复现证据、最小修复建议和未验证项。若未发现问题，请说明覆盖范围。只读复核，不改代码、依赖或 Figma，不启动集成开发，不发布、不合并。
 
-## First audit the working sample
+## Jason’s five decisions
 
-Jason asked for high-confidence fixes and a small working sample before your review. Codex implemented the two sides of one correction flow locally. No new landing page, permission changes on expiry, Drive, MCP or deployment. The product direction is still open.
+1. Keep an upload reliability showcase with the existing return-and-replace flow. Freeze the studio inbox, eight-screen expansion including S1–S3 and C1–C2, landing rewrite and Figma 05/06. Preserve all six Figma frames. If integrations resume, read-only MCP precedes Drive.
+2. Completion before expiry counts even when the worker runs later. Owners may review existing files after expiry and revocation. Revocation blocks new uploads and publication.
+3. Waiver means no further files are needed. Review every pending file first. Existing approvals remain downloadable.
+4. On the client checklist, show a truncated original filename and upload time alongside the file number and version. No public thumbnails.
+5. **Future MCP policy only.** A human approves and waives in the UI. The only permitted future write is `create_request`. Sensitive items expose title, status and counts only. Omit filenames, content and feedback. Label any file content returned to an assistant as **untrusted client input**.
 
-1. From either local checkout, run `git diff 76d4d1c..1cf5cc0 -- apps scripts`. Use the V2 checkout below to inspect code and evidence. The original project folder still points at the portfolio branch.
-2. Follow the [walkthrough](../README.md#website-launch-walkthrough) and compare [mobile before](images/revisions/studio-client.png), [mobile after one correction](images/revisions/studio-partial.png) and [the owner’s view](images/revisions/studio-owner.png). Check that file 1 still needs changes, file 2 v2 shows its original feedback and only file 3 can be downloaded from the approved list at that moment.
-3. Audit [admission](../apps/api/src/collections/public.controller.ts), [publication and downloads](../apps/api/src/collections/collections.service.ts), the [migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) and [browser tests](../apps/web/e2e/review.spec.ts). Try two concurrent replacements, stale links, interrupted uploads, optional work, a later waiver and an old approved download URL. Check whether a file number without a filename is clear enough on a shared link. Older overwritten feedback is unrecoverable.
-4. Review the [latest test results](DELIVERY_VERIFICATION.md) separately from the older checkpoint below. Flag any missing evidence. The V2 Next.js patch is verified. Review the separate API dependency findings before any deployment. Give a verdict on the implemented sample separately from the wider proposal.
+## Findings and evidence
 
-## Latest follow-up for audit
-
-- Compare the first rows of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) with the actual browser captures. The proposed sidebar, mobile branding and approval meter are design choices for review. The earlier presentation designs are still below. Assess whether a client can identify each return by number and whether approval counts can be confused with required-item completion.
-- The local Next.js fix is `2877755`. Check the targeted dependency diff and the [production build record](DELIVERY_VERIFICATION.md). The nine open API dependency findings are separate from the seven Next.js advisories resolved by this change.
-
-## Decision requested
-
-Should DocHome become a website content handoff tool for independent developers, keep the broker collection scenario, or stay a smaller upload reliability showcase? Recommend one, explain the strongest argument against it and identify the smallest useful next step. Challenge the proposed roadmap where appropriate.
-
-The primary goal is a credible personal project for a résumé and technical interview. A secondary goal is eventual use in Jason's own studio. Customer demand and time savings are unverified. The proposal remains open.
-
-## Then assess the proposed direction
-
-1. Open the local V2 checkout below. Read [the roadmap](ROADMAP.md) and compare the [desktop concept](design/studio-concept/desktop.png) and [client concept](design/studio-concept/mobile.png) with the [original Figma editor](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-2952) and [client flow](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=493-4460). The new images are simulations. The sales presentation frames are earlier exploration.
-2. Review the proposal in `git diff 8b4c734..0387914 -- README.md docs`. The roadmap identifies six stages and eight proposed screens. Check the gap between S4 and C3, including feedback, versions, missing states and the identity of the sender. Decide which screens can be omitted.
-3. Compare the implementation range below with the [original V2 brief](V2_COLLECT_DRIVE_MCP.md). Check the source and the [test record](DELIVERY_VERIFICATION.md) before accepting claims. The newer roadmap does not authorize a rewrite.
-
-## Questions for the second review
-
-- **Portfolio and usefulness.** Can a reviewer understand the problem and engineering trade-off in 90 seconds? What would make this preferable to a folder and checklist? What would you cut before adding Drive or MCP?
-- **Workflow.** Try one of two expected files, two different returns on the same item, an upload before expiry reviewed after expiry, and an optional file awaiting review after all required work is complete. Distinguish a code defect from a missing product rule. Check [collection rules](../apps/api/src/collections/rules.ts), [service](../apps/api/src/collections/collections.service.ts) and [owner summary](../apps/web/src/features/collections/request-summary.tsx).
-- **Engineering.** Assess whether extracting video-specific types and errors is justified now. Identify any risk to retry safety, durable storage or existing media workflows. Check the original priorities below.
-- **Permissions.** Challenge the original proposal for MCP write tokens to approve files they can subsequently read. Recommend an explicit policy for sensitive metadata, review and waiver. The client upload path currently supports PDF, JPEG and PNG. MP4 in the new concept is illustrative.
-
-## Return to Codex
-
-Reply in the project chat in Chinese. Include the branch and reviewed commits, a verdict, prioritized findings with file and line or Figma node, impact, reproduction or evidence, proposed fix and missing test. List checks actually run and any gaps. End with decisions Jason needs to make and the next action for Codex. A clean review is acceptable if supported by evidence.
-
-Codex should record Claude's actual feedback and Jason's decisions below, separate accepted changes from deferred ones, then link each implemented fix to a commit and verification result. Ask Claude to recheck only the affected decisions and regressions. Never mark a review complete from the existence of this file.
-
-| Checkpoint | Evidence | Status |
+| Claude’s finding | Change | Regression evidence |
 | --- | --- | --- |
-| Codex baseline | Implementation through `45c5c3f`, checkpoint `8b4c734` | Recorded |
-| Codex proposal | Roadmap and two concept captures at `0387914` | Ready for review |
-| Codex working sample | `1cf5cc0` with UI captures, contracts and verification | Ready for audit |
-| Claude second review | No receipt or findings recorded. The previous delivery attempt encountered the weekly usage limit. | Pending |
-| Jason's direction and Codex follow-up | No decisions recorded yet | Pending |
+| P1-a · A definite rollback consumed publication retries | `2657c75` records terminal `ITEM_CLOSED`, `REQUEST_CLOSED` and `REPLACEMENT_STALE` failures. Only uncertainty after preparing the commit triggers reconciliation. `f81a53b` explains recovery in the client. | Waive, revoke or supersede between completion and the worker tick. Each case checks one attempt, the code and one object write across repeated ticks. Existing lost-commit tests pass. |
+| P1-b · Expiry and revocation prevented review, and worker delay could reject an on-time upload | `2657c75` persists first completion, compares it strictly before expiry and checks revocation under lock. Review excludes drafts and preserves revocation. `f81a53b` keeps review available. | Delayed publication, completion at expiry, repeated completion, late review, revoked review and denied new upload. |
+| P2-a · Waiver hid approved files | `2657c75` preserves approved downloads and returns 409 while review is pending. `f81a53b` explains why the owner must review first. | Pending waiver conflict, then approve, waive and retrieve the approved PDF. |
+| P2-b · Counts mixed items and files | `f81a53b` labels file totals and measures required items submitted or waived. | React Testing Library checks the client header and owner summary, including multiple files on one item. |
+| P2-c · File numbers alone were ambiguous | `2657c75` projects name and creation time for the current request. `f81a53b` renders them for files and open returns. | Public response shape and foreign request isolation, no storage key or digest. Chrome checks replacement identity. |
+| P3 · Remaining capacity looked like unfinished work | `f81a53b` marks acceptance complete and keeps the file cap as a limit. No acceptance rule change. | Client copy and browser checks with unused capacity. |
+| Missing concurrency test | `2657c75` exercises concurrent upload creation for one `replacesId`. | Exactly one HTTP 201 and one 409. |
+| Two request-facing dependency advisories | `f7a9351` updates only the body-parser and multer overrides and lockfile. | Frozen install and app checks pass. The production audit drops from nine to seven findings. |
 
-## Original implementation checkpoint · 10 December 2026
+[API cases](../apps/api/src/collections/collections.integration.spec.ts) · [Client header](../apps/web/src/features/collections/checklist-header.test.tsx) · [Owner summary](../apps/web/src/features/collections/requests.test.tsx) · [Chrome workflow](../apps/web/e2e/review.spec.ts)
 
-## Local checkout
+Final local results were 178 API unit, 44 web, 48 integration and 8 Chrome tests passed. Typecheck, lint and production builds passed. See the [verification log](DELIVERY_VERIFICATION.md) for initial failures, the nonzero audit and checks outside scope.
 
-Open `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` on `v2/collect-drive-mcp`. The original project folder is on `portfolio/wrap-up`. The implementation is local. The older comparison below covers the baseline only. Use the separate range at the top for the new sample.
+## Limits and deferred work
 
-```sh
-git diff --stat 7d42bcc..45c5c3f
-git diff 7d42bcc..45c5c3f -- apps scripts
-```
-
-Start with [the V2 brief](V2_COLLECT_DRIVE_MCP.md), [API contracts](ASSET_CONTRACTS.md) and [verification evidence](DELIVERY_VERIFICATION.md). The owner requested a UI refinement after task 5. Keep the existing Panda visual style. The older branded page editor in docs/design is an exploration.
-
-## Review priorities
-
-1. Check owner session revocation, public link rotation, access-code limits and isolation between requests, items and uploads. Verify that public responses and logs do not leak credentials or file contents.
-2. Check interrupted uploads, digest and file validation, worker retries, uncertain database commits and concurrent review. Confirm that original project media still works.
-3. Check that the owner sees pending reviews, waivers and returns accurately, including optional items and multiple files. Verify the distinction between upload progress, submission and acceptance on mobile. Check keyboard sorting and the list state during slow refreshes.
-4. Check the later Next.js 16.4.6 verification and separate API audit findings in the delivery record.
-
-## Evidence and restart
-
-At the 10 December checkpoint, local checks passed with 176 API unit, 39 web, 36 integration and 7 Chrome tests, plus typecheck, lint and build. Mobile coverage used browser viewports. The Chrome review loop used images. A separate local PDF preview check used a generated fixture. Use fictional data only.
-
-Google setup was deferred. Wait for the owner to confirm the Google Cloud steps in the brief before task 6. Keep credentials out of Git and chat. Continue in order with Drive, MCP, documentation, verification and recording, then a draft PR. Live Google calls belong only to the manual task 9 check. Stop after task 10 without merging.
+- A request link and optional code identify a shared request. Anyone with that access can see its displayed filenames and times. There are no individual uploader accounts.
+- [Migration 1792627200006](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) uses attempt start or migration statement time as an upper bound for older processing sessions. An on-time legacy completion can be rejected if the bound falls after expiry. Drain queued document uploads before rollback.
+- Seven TypeORM dependency findings remain open. See [the audit and rationale](DELIVERY_VERIFICATION.md). The [upload naming debt](ARCHITECTURE.md) is documented. No renaming, new screens, Figma edits, integrations or deployment in this change.
+- Earlier checkpoints remain in Git. Tasks 0–5 and UI refinement reached `45c5c3f`, the proposal reached `0387914`, the runnable replacement demo reached `1cf5cc0` and the Next.js patch reached `2877755`. The [roadmap](ROADMAP.md) records the scope freeze.
