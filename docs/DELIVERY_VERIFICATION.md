@@ -9,6 +9,9 @@ The original workflow selected all pushes and only PRs into main. The two stacke
 | [#6](https://github.com/HAIXIN-ZHANG/Doc-home/pull/6) · portfolio into main | `7d42bcc` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/48518639104) | Detection, API and web passed |
 | [#8](https://github.com/HAIXIN-ZHANG/Doc-home/pull/8) · V2 into portfolio | `8413715` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111261078) and [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111256746) | Detection, API and web passed on both |
 | [#7](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7) · fixes into V2 | `5c5f3d8` · [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111047433) | Detection, API and web passed |
+| [#7](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7) · demo and review record | `58298d6` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111720349) and [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111716478) | Detection, API and web passed on both |
+
+Runs above are pinned to the revisions tested. The [current PR checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7/checks) include subsequent evidence-only updates. A docs-only push skips both app jobs. A PR run checks the cumulative diff.
 
 ## Final local demo verification · 13 December 2026
 
@@ -24,7 +27,7 @@ The following checks ran again after replacing all three captures and updating t
 | `pnpm --filter api test:integration` | 50 passed across assets (20), videos (15) and collections (15) |
 | `pnpm build` | API and Next.js Turbopack production builds passed |
 | `pnpm test:e2e` | Production Webpack build and all 9 Chrome workflows passed, including axe and narrow viewports |
-| Markdown link check | All 13 tracked Markdown files checked for paths, heading anchors and embedded images. Public HTTPS checks returned 200 for 24 distinct URLs. Four Figma URLs returned 403 anonymously. Authenticated read-only metadata confirmed the file and all three nodes. Hosted run links are verified via GitHub. |
+| Markdown link check | All 13 tracked Markdown files checked for paths, heading anchors and embedded images. All 140 local references resolved. Public HTTPS checks returned 200 for the initial 24 distinct URLs and seven added PR and CI links. Four Figma URLs returned 403 anonymously. Authenticated read-only metadata confirmed the file and all three nodes. The additional #7 run and checks links were also checked via GitHub. |
 
 No deployment, live integrations, Figma edits or physical device checks.
 
