@@ -15,7 +15,7 @@ import { Asset } from '../assets/asset.entity.js';
 import { Project } from '../projects/entities/project.entity.js';
 import { StorageService } from '../storage/storage.service.js';
 import { VideoUpload } from '../videos/video-upload.entity.js';
-import { checkRules } from './policy.js';
+import { checkRules, documentError } from './policy.js';
 import type { UploadPolicy, UploadRules } from './policy.js';
 import { videoPolicy } from '../videos/publication.js';
 import { UploadPart } from '../videos/upload-part.entity.js';
@@ -153,7 +153,7 @@ export class UploadsService {
         ? {
             code: upload.errorCode,
             message:
-              upload.itemId ? 'File validation or processing failed. Choose another file.' :
+              upload.itemId ? documentError(upload.errorCode) :
               upload.errorCode === 'INVALID_VIDEO'
                 ? 'File checksum or MP4 structure is invalid.'
                 : 'Video processing failed. Start a new upload.',
@@ -279,6 +279,8 @@ export class UploadsService {
         )
       )
         throw new ConflictException('All parts must be confirmed first');
+      // Persist the first verified transfer completion, independently of worker retries.
+      item.completedAt = new Date();
       item.state = 'PROCESSING';
       await manager.save(item);
       return item.state;

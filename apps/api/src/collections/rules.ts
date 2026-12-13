@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, GoneException, UnauthorizedException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
+import { PublicationRejected } from '../uploads/policy.js';
 import { matchesPassword } from '../auth/password.js';
 import { sha256 } from '../videos/video-policy.js';
 import type { CollectionItem, CollectionRequest, Submission } from './entities.js';
@@ -41,13 +42,15 @@ export function revision(files: Submission[], replacesId?: string | null) {
     return { slot: files.reduce((max, file) => Math.max(max, file.slot), 0) + 1, version: 1 };
   }
   const previous = openReturns(files).find(file => file.id === replacesId);
-  if (!previous) throw new ConflictException('This file is no longer awaiting replacement.');
+  if (!previous) throw new PublicationRejected('REPLACEMENT_STALE');
   return { slot: previous.slot, version: previous.version + 1, previous };
 }
 
 export function review(item: CollectionItem, files: Submission[], input: ReviewInput) {
   if (item.status === 'waived') throw new ConflictException('Item has been waived');
   if (input.action === 'waive') {
+    if (files.some(file => file.status === 'received'))
+      throw new ConflictException('Review pending files before waiving this item.');
     item.status = 'waived';
     item.reason = null;
     return;

@@ -71,8 +71,10 @@ export class PublicController {
         id: item.id, title: item.title, instructions: item.instructions, required: item.required,
         allowedTypes: item.allowedTypes, maxBytes: item.maxBytes, maxFiles: item.maxFiles,
         status: item.status, reason: item.reason, count: item.files.length,
-        files: item.files.map(({ slot, version, status }) => ({ slot, version, status })),
-        returns: item.returns.map(({ id, slot, version, returnReason }) => ({ id, slot, version, reason: returnReason })),
+        files: item.files.map(({ slot, version, status, name, createdAt }) =>
+          ({ slot, version, status, name, createdAt })),
+        returns: item.returns.map(({ id, slot, version, returnReason, name, createdAt }) =>
+          ({ id, slot, version, name, createdAt, reason: returnReason })),
       })) };
   }
 

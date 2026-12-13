@@ -38,6 +38,9 @@ export class VideoUpload {
   @Column({ name: 'attempt_started_at', type: 'timestamptz', nullable: true })
   attemptStartedAt!: Date | null;
 
+  @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
+  completedAt!: Date | null;
+
   @Column({ name: 'attempt_deadline', type: 'timestamptz', nullable: true })
   attemptDeadline!: Date | null;
 

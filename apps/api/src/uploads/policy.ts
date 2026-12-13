@@ -11,6 +11,24 @@ export interface UploadRules {
   maxBytes: number;
 }
 
+const rejectionMessages = {
+  ITEM_CLOSED: 'This item no longer accepts files. Refresh the checklist.',
+  REQUEST_CLOSED: 'This request is closed. Ask the sender for a new link.',
+  REPLACEMENT_STALE: 'This file has already changed. Refresh the checklist before replacing it.',
+};
+
+export class PublicationRejected extends Error {
+  constructor(readonly code: keyof typeof rejectionMessages) {
+    super(rejectionMessages[code]);
+  }
+}
+
+export function documentError(code: string) {
+  return Object.hasOwn(rejectionMessages, code)
+    ? rejectionMessages[code as keyof typeof rejectionMessages]
+    : 'File validation or processing failed. Choose another file.';
+}
+
 export type Publication = {
   upload: VideoUpload;
   storageKey: string;

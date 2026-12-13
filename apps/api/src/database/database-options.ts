@@ -1,5 +1,6 @@
 import { OwnerSessions1792627200002 } from './migrations/1792627200002-owner-sessions.js';
 import { UploadPolicy1792627200003 } from './migrations/1792627200003-upload-policy.js';
+import { UploadCompletion1792627200006 } from './migrations/1792627200006-upload-completion.js';
 import { FileRevisions1792627200005 } from './migrations/1792627200005-file-revisions.js';
 import { Collections1792627200004 } from './migrations/1792627200004-collections.js';
 import { CollectionItem, CollectionRequest, Submission, AccessEvent } from '../collections/entities.js';
@@ -34,6 +35,7 @@ export function createDatabaseOptions(databaseUrl: unknown): DataSourceOptions {
       UploadPolicy1792627200003,
       Collections1792627200004,
       FileRevisions1792627200005,
+      UploadCompletion1792627200006,
     ],
     synchronize: false,
     migrationsRun: false,

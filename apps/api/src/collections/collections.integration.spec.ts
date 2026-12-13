@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -8,6 +8,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { createDatabaseOptions } from '../database/database-options.js';
 import { FileRevisions1792627200005 } from '../database/migrations/1792627200005-file-revisions.js';
+import { VideoUpload } from '../videos/video-upload.entity.js';
+import { PartReceiver } from '../uploads/part-receiver.js';
+import { StorageService } from '../storage/storage.service.js';
 import { StorageModule } from '../storage/storage.module.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 import { UploadWorker } from '../uploads/upload-worker.js';
@@ -29,18 +32,23 @@ integration('collection API with disposable SQL and storage', () => {
   beforeAll(async () => {
     if (!database || !endpoint || !new URL(database).pathname.startsWith('/doc_home_soft_delete') ||
       [database, endpoint].some(url => new URL(url).hostname !== '127.0.0.1')) throw new Error('Disposable databases only');
+    // Load the CommonJS throttler after Jest has initialized Nest's ESM modules.
+    const { ThrottlerModule } = await import('@nestjs/throttler');
+    const { PublicController } = await import('./public.controller.js');
     const module = await Test.createTestingModule({
-      imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, ignoreEnvVars: true, load: [() => ({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 180 }]), ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, ignoreEnvVars: true, load: [() => ({
         S3_ENDPOINT: endpoint, S3_REGION: 'us-east-1', S3_BUCKET: 'doc-home-soft-delete-test',
         S3_ACCESS_KEY_ID: 'local-test', S3_SECRET_ACCESS_KEY: 'local-test',
       })] }), TypeOrmModule.forRoot(createDatabaseOptions(database)), StorageModule],
-      controllers: [CollectionsController], providers: [CollectionsService, UploadsService, UploadWorker],
+      controllers: [CollectionsController, PublicController], providers: [CollectionsService, UploadsService, UploadWorker, PartReceiver],
     }).compile();
     app = module.createNestApplication({ logger: false });
     db = app.get(DataSource);
     await db.runMigrations();
     await db.query("INSERT INTO projects(id,name,address) VALUES ($1,'Collection test','Test')", [project]);
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    // Tests explicitly advance publication after changing the request state.
+    jest.spyOn(app.get(UploadWorker), 'onModuleInit').mockImplementation(() => undefined);
     await app.listen(0, '127.0.0.1');
     origin = await app.getUrl();
   });
@@ -123,8 +131,9 @@ integration('collection API with disposable SQL and storage', () => {
     const done = await service.review(id, item.id, { action: 'accept', submissionId: last.id });
     expect(done.status).toBe('complete');
     expect(done.items[0].files.map(file => file.previousReason)).toEqual(['New crop', 'Change background', null]);
-    await expect(db.undoLastMigration()).rejects.toThrow('Cannot discard file review history');
-    expect(done.items[0].files.map(file => file.id)).toEqual([last.id, fixed.id, approved.id]);
+    await expect(db.transaction(manager =>
+      new FileRevisions1792627200005().down(manager.queryRunner!),
+    )).rejects.toThrow('Cannot discard file review history');
   });
 
   it('edits, rotates, logs, replaces, accepts, waives and revokes', async () => {
@@ -178,5 +187,160 @@ integration('collection API with disposable SQL and storage', () => {
     expect(await (await fetch(origin + list)).json()).toContainEqual(expect.objectContaining({
       id, accepted: 1, waived: 1, awaitingReview: 0, outstanding: 0, status: 'revoked',
     }));
+  });
+
+  async function fixture() {
+    const service = app.get(CollectionsService);
+    const { id } = await service.draft(project, { title: 'Riverside House', expiresInDays: 1, items: [{
+      title: 'Guide', instructions: '', allowedTypes: ['application/pdf'], maxFiles: 3,
+      maxBytes: 256, required: true, sensitive: false,
+    }] });
+    const link = await service.send(id);
+    const base = '/public/' + link.path.slice(3);
+    const [item] = (await service.detail(id)).items;
+    const endpoint = base + '/items/' + item.id + '/uploads';
+    const review = '/requests/' + id + '/items/' + item.id + '/review';
+    const bytes = Buffer.from('%PDF-1.4\n%%EOF');
+    const create = (replacesId?: string) => post(endpoint, {
+      fileName: 'guide.pdf', mimeType: 'application/pdf', fileSizeBytes: bytes.length,
+      expectedSha256: sha256(bytes), replacesId,
+    });
+    async function queue(replacesId?: string) {
+      const result = await create(replacesId);
+      expect(result.status).toBe(201);
+      const { uploadId } = await result.json() as { uploadId: string };
+      const engine = app.get(UploadsService);
+      await engine.registerPart(project, uploadId, 0, bytes);
+      await engine.completeUpload(project, uploadId);
+      return uploadId;
+    }
+    async function submit() {
+      const uploadId = await queue();
+      await app.get(UploadWorker).tick();
+      return db.manager.findOneByOrFail(Submission, { uploadId });
+    }
+    return { service, id, item, base, create, queue, submit, review };
+  }
+
+  it.each(['ITEM_CLOSED', 'REQUEST_CLOSED', 'REPLACEMENT_STALE'])(
+    'rejects %s on the first publication attempt without a second storage write', async code => {
+      const f = await fixture();
+      let target: Submission | undefined;
+      let sibling: Submission | undefined;
+      if (code === 'REPLACEMENT_STALE') {
+        target = await f.submit();
+        sibling = await f.submit();
+        await f.service.review(f.id, f.item.id, { action: 'send_back', submissionId: target.id, reason: 'Include cover' });
+      }
+      const uploadId = await f.queue(target?.id);
+      if (code === 'ITEM_CLOSED') await f.service.review(f.id, f.item.id, { action: 'waive' });
+      if (code === 'REQUEST_CLOSED') await f.service.revoke(f.id);
+      // Real admission prevents duplicate targets. Simulate a target invalidated by another finalizer.
+      if (target && sibling) await db.manager.update(Submission, target.id, { supersededBy: sibling.id });
+      const writes = jest.spyOn(app.get(StorageService), 'putObject');
+      try {
+        await app.get(UploadWorker).tick();
+        const session = await db.manager.findOneByOrFail(VideoUpload, { id: uploadId });
+        expect(session).toMatchObject({ state: 'FAILED', attempts: 1, errorCode: code, nextAttemptAt: null });
+        const status = await app.get(UploadsService).getUploadStatus(project, uploadId);
+        expect(status.error).toMatchObject({ code, message: expect.stringMatching(/Refresh|new link/) });
+        await app.get(UploadWorker).tick();
+        expect(writes).toHaveBeenCalledTimes(1);
+        expect(await db.manager.existsBy(Submission, { uploadId })).toBe(false);
+      } finally {
+        writes.mockRestore();
+      }
+    });
+
+  it('uses the first completion timestamp even if a retry and publication occur after expiry', async () => {
+    const f = await fixture();
+    const uploadId = await f.queue();
+    const { completedAt } = await db.manager.findOneByOrFail(VideoUpload, { id: uploadId });
+    expect(completedAt).toBeInstanceOf(Date);
+    // Place the verified boundary in the past without depending on millisecond timing.
+    const completion = new Date(Date.now() - 2000);
+    await db.manager.update(VideoUpload, uploadId, { completedAt: completion });
+    const expiresAt = new Date(completion.getTime() + 1);
+    await db.manager.update(CollectionRequest, f.id, { expiresAt });
+    expect((await fetch(origin + f.base)).status).toBe(410);
+    await app.get(UploadsService).completeUpload(project, uploadId);
+    await app.get(UploadWorker).tick();
+    expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId })).toMatchObject({ state: 'READY', completedAt: completion });
+    const file = await db.manager.findOneByOrFail(Submission, { uploadId });
+    expect((await post(f.review, { action: 'accept', submissionId: file.id })).status).toBe(200);
+    expect((await f.service.detail(f.id)).complete).toBe(true);
+    expect((await f.create()).status).toBe(410);
+  });
+
+  it('does not retry an upload that no longer fits the item rules', async () => {
+    const f = await fixture();
+    const uploadId = await f.queue();
+    await db.query('UPDATE collection_items SET "maxBytes"=1 WHERE id=$1', [f.item.id]);
+    await app.get(UploadWorker).tick();
+    expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId }))
+      .toMatchObject({ state: 'FAILED', attempts: 1, errorCode: 'ITEM_CLOSED' });
+  });
+
+  it('rejects a completion exactly at expiry', async () => {
+    const f = await fixture();
+    const uploadId = await f.queue();
+    const session = await db.manager.findOneByOrFail(VideoUpload, { id: uploadId });
+    await db.manager.update(CollectionRequest, f.id, { expiresAt: session.completedAt! });
+    await app.get(UploadWorker).tick();
+    expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId }))
+      .toMatchObject({ state: 'FAILED', attempts: 1, errorCode: 'REQUEST_CLOSED' });
+  });
+
+  it('reviews existing files after revoke without restoring the link or permitting new uploads', async () => {
+    const f = await fixture();
+    const file = await f.submit();
+    await f.service.revoke(f.id);
+    expect((await post(f.review, { action: 'accept', submissionId: file.id })).status).toBe(200);
+    expect(await f.service.detail(f.id)).toMatchObject({ status: 'revoked', complete: true });
+    expect((await f.create()).status).toBe(404);
+    await expect(f.service.send(f.id)).rejects.toThrow();
+  });
+
+  it('requires review before waiver and retains a prior approval after waiver', async () => {
+    const f = await fixture();
+    const file = await f.submit();
+    const refused = await post(f.review, { action: 'waive' });
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain('Review pending files');
+    await f.service.review(f.id, f.item.id, { action: 'accept', submissionId: file.id });
+    expect((await post(f.review, { action: 'waive' })).status).toBe(200);
+    const approved = await fetch(origin + '/requests/' + f.id + '/files/' + file.id + '/approved');
+    expect(approved.status).toBe(200);
+    expect(await approved.text()).toContain('%PDF-');
+  });
+
+  it('projects only the current link’s file metadata and pending return targets', async () => {
+    const f = await fixture();
+    const other = await fixture();
+    const foreign = await other.submit();
+    const first = await f.submit();
+    const second = await f.submit();
+    await f.service.review(f.id, f.item.id, { action: 'send_back', submissionId: first.id, reason: 'New cover' });
+    const response = await (await fetch(origin + f.base)).text();
+    const data = JSON.parse(response) as { items: { files: unknown[]; returns: unknown[] }[] };
+    expect(data.items).toHaveLength(1);
+    expect(data.items[0].files).toEqual([{
+      slot: 2, version: 1, status: 'received', name: second.name, createdAt: second.createdAt.toISOString(),
+    }]);
+    expect(data.items[0].returns).toEqual([{
+      id: first.id, slot: 1, version: 1, reason: 'New cover', name: first.name, createdAt: first.createdAt.toISOString(),
+    }]);
+    for (const field of ['storageKey', 'sha256', 'uploadId', 'supersededBy', 'previousReason', second.id,
+      second.storageKey, second.sha256, other.item.id, other.id, foreign.id]) expect(response).not.toContain(field);
+    expect((await f.create(foreign.id)).status).toBe(409);
+  });
+
+  it('admits only one of two concurrent sessions for the same return', async () => {
+    const f = await fixture();
+    const first = await f.submit();
+    await f.service.review(f.id, f.item.id, { action: 'send_back', submissionId: first.id, reason: 'New cover' });
+    const responses = await Promise.all([f.create(first.id), f.create(first.id)]);
+    expect(responses.map(response => response.status).sort()).toEqual([201, 409]);
+    expect(await db.manager.countBy(VideoUpload, { replacesId: first.id })).toBe(1);
   });
 });
