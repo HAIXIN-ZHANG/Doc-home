@@ -1,14 +1,17 @@
 # DocHome V2 review and fixes
 
-**13 December 2026** — Claude completed the second review through `a8b9e1c`. Jason accepted all five recommendations. The base `v2/collect-drive-mcp` includes two later handoff commits through `fd4b596`. The implementation is on `fix/v2-review`. A focused recheck is pending.
+**13 December 2026** — Claude completed the second review through `a8b9e1c`. Jason accepted all five recommendations. The base `v2/collect-drive-mcp` includes two later handoff commits through `fd4b596`. The implementation is on `fix/v2-review`. Claude rechecked `fd4b596...b23c2d7` (`f7a9351`, `2657c75`, `f81a53b`, `b23c2d7`) and passed all eight earlier items with no regressions.
 
-## 交给 Claude 的复核 prompt
+## Follow-up to the recheck
 
-> Claude，请在 `/Users/haixin/.codex/worktrees/dochome-v2/doc-home` 阅读 AGENTS.md 和 docs/V2_REVIEW.md，查看 `git diff v2/collect-drive-mcp...fix/v2-review`。只复核本轮修复和可能引入的回归。Jason 已确认五项决定，无需重新讨论产品方向。
->
-> 请按下表逐项核对实现和缺失测试。重点看事务回滚与提交回包丢失、完成时间和撤销边界、审核和豁免后的下载、同一目标并发补交、共享链接的字段隔离、文件和必填项计数，以及两个依赖覆盖。结合 docs/DELIVERY_VERIFICATION.md 区分已验证的行为和剩余风险。
->
-> 用中文回复 Jason，列出审到的提交、结论、分级问题、文件与行号、复现证据、最小修复建议和未验证项。若未发现问题，请说明覆盖范围。只读复核，不改代码、依赖或 Figma，不启动集成开发，不发布、不合并。
+The single commit immediately following `b23c2d7`, “Keep on-time upload receipts readable after expiry and distinguish file rejection”, covers both findings.
+
+| Finding | Decision and fix | Evidence |
+| --- | --- | --- |
+| P2 · An on-time uploader saw a closed link during polling | Allow only scoped read-only status after expiry. Keep the receipt visible while processing and once ready. | The API checks processing, publication, strict expiry, revocation, ownership, access and denied writes. Chrome follows the receipt across processing and publication. |
+| P3-a · File rules produced a closed-item error | Return `FILE_REJECTED` and tell the uploader to choose another file. | The integration case checks FAILED, one attempt and the public error code and text. |
+
+Follow-up verification passed typecheck, lint, 178 API unit tests, 44 web tests, 50 integration tests, production builds and 9 Chrome workflows. [Initial failures and reruns](DELIVERY_VERIFICATION.md) are recorded separately.
 
 ## Jason’s five decisions
 
@@ -37,6 +40,8 @@ Final local results were 178 API unit, 44 web, 48 integration and 8 Chrome tests
 
 ## Limits and deferred work
 
+- **P3-b.** Definite publication rejections leave bytes at `submissions/<item>/<upload>`. Deletion would be safe after a confirmed rollback but remains deferred. A lost commit acknowledgement still requires reconciliation.
+- **P3-c.** A waiver between completion and publication (about one worker tick) yields `ITEM_CLOSED`. Consider blocking waiver while an item has a PROCESSING session. No waiver changes in this follow-up.
 - A request link and optional code identify a shared request. Anyone with that access can see its displayed filenames and times. There are no individual uploader accounts.
 - [Migration 1792627200006](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) uses attempt start or migration statement time as an upper bound for older processing sessions. An on-time legacy completion can be rejected if the bound falls after expiry. Drain queued document uploads before rollback.
 - Seven TypeORM dependency findings remain open. See [the audit and rationale](DELIVERY_VERIFICATION.md). The [upload naming debt](ARCHITECTURE.md) is documented. No renaming, new screens, Figma edits, integrations or deployment in this change.

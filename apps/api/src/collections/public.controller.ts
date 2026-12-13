@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, NotFoundException, Param, ParseIntPipe, ParseUUIDPipe, Post, Put, Req, Res, UnauthorizedException, UseGuards, ConflictException, Header } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, NotFoundException, Param, ParseIntPipe, ParseUUIDPipe, Post, Put, Req, Res, UnauthorizedException, UseGuards, ConflictException, Header, GoneException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { IsIn, IsInt, IsUUID, ValidateIf, Matches, Max, MaxLength, Min } from 'class-validator';
@@ -115,8 +115,24 @@ export class PublicController {
 
   @Get('items/:item/uploads/:id') @Header('Cache-Control', 'no-store')
   async status(@Req() req: Request, @Param('item', ParseUUIDPipe) item: string, @Param('id', ParseUUIDPipe) id: string) {
-    const { request } = await this.scope(req, item, id);
-    return this.uploads.getUploadStatus(request.projectId, id);
+    // Only status may outlive the link. Check the full scope together, including
+    // the original completion time, without relaxing lookup() for any writes.
+    const now = new Date();
+    const request = await this.db.manager.createQueryBuilder(CollectionRequest, 'link')
+      .innerJoin(CollectionItem, 'item', 'item.requestId = link.id AND item.id = :item', { item })
+      .innerJoin(VideoUpload, 'upload', 'upload.itemId = item.id AND upload.id = :id', { id })
+      .where('link.tokenHash = :hash', { hash: hashToken(String(req.params.token)) })
+      .andWhere('link.status IN (:...states)', { states: ['sent', 'complete'] })
+      .andWhere('(link.expiresAt > :now OR upload.completedAt < link.expiresAt)', { now })
+      .getOne();
+    if (!request) throw new GoneException('Request is closed or expired');
+    const requestExpired = request.expiresAt <= now;
+    if (!this.unlocked(request, req.headers.cookie)) {
+      if (requestExpired) throw new GoneException('Request is closed or expired');
+      throw new UnauthorizedException();
+    }
+    const status = await this.uploads.getUploadStatus(request.projectId, id);
+    return { ...status, requestExpired };
   }
 
   @Delete('items/:item/uploads/:id')

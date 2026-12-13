@@ -32,7 +32,13 @@ function Checklist({ token }: { token: string }) {
   const base = '/api/public/' + encodeURIComponent(token);
   const [data, setData] = useState<Checklist>();
   const [message, setMessage] = useState('');
-  const refresh = useCallback(async (notice = '') => {
+  const refresh = useCallback(async (notice = '', requestExpired = false) => {
+    // The receipt remains readable after expiry, but the checklist no longer does.
+    if (requestExpired) {
+      setData(undefined);
+      setMessage(notice);
+      return;
+    }
     try {
       setData(await readJson<Checklist>(base));
       setMessage(notice);

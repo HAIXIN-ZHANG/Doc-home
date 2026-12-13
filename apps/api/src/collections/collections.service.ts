@@ -170,7 +170,7 @@ export class CollectionsService {
       checkRules(item, upload.mimeType, sizeBytes);
     } catch (error) {
       // Re-encoded images can exceed an item's byte cap. Retrying cannot change that.
-      if (error instanceof BadRequestException) throw new PublicationRejected('ITEM_CLOSED');
+      if (error instanceof BadRequestException) throw new PublicationRejected('FILE_REJECTED');
       throw error;
     }
     const file = await manager.save(manager.create(Submission, {

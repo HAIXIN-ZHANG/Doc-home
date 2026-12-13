@@ -144,7 +144,7 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 ## Mobile uploads
 
-For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies the project name Riverside House. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review.
+For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies the project name Riverside House. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
 
 ## Collection requests
 

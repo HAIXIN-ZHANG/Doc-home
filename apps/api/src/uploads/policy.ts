@@ -12,6 +12,7 @@ export interface UploadRules {
 }
 
 const rejectionMessages = {
+  FILE_REJECTED: 'File validation or processing failed. Choose another file.',
   ITEM_CLOSED: 'This item no longer accepts files. Refresh the checklist.',
   REQUEST_CLOSED: 'This request is closed. Ask the sender for a new link.',
   REPLACEMENT_STALE: 'This file has already changed. Refresh the checklist before replacing it.',
@@ -26,7 +27,7 @@ export class PublicationRejected extends Error {
 export function documentError(code: string) {
   return Object.hasOwn(rejectionMessages, code)
     ? rejectionMessages[code as keyof typeof rejectionMessages]
-    : 'File validation or processing failed. Choose another file.';
+    : rejectionMessages.FILE_REJECTED;
 }
 
 export type Publication = {

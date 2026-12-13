@@ -2,6 +2,8 @@ export const copy = {
   loading: 'Loading your checklist…',
   unavailable: 'This link is unavailable. Check the link or ask for a new one.',
   closed: 'This request is closed or unavailable. Ask the sender for a new link.',
+  receivedBeforeExpiry: 'Received before the link expired. The sender will review it.',
+  fileRejected: 'File validation or processing failed. Choose another file.',
   itemClosed: 'This item no longer accepts files. Check the updated checklist.',
   superseded: 'This version has already changed. Check which file still needs replacing.',
   files: (count: number, status: string) => count + (count === 1 ? ' file ' : ' files ') + status,

@@ -37,7 +37,7 @@ integration('collection API with disposable SQL and storage', () => {
     const { PublicController } = await import('./public.controller.js');
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 180 }]), ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, ignoreEnvVars: true, load: [() => ({
-        S3_ENDPOINT: endpoint, S3_REGION: 'us-east-1', S3_BUCKET: 'doc-home-soft-delete-test',
+        SESSION_SECRET: randomUUID(), S3_ENDPOINT: endpoint, S3_REGION: 'us-east-1', S3_BUCKET: 'doc-home-soft-delete-test',
         S3_ACCESS_KEY_ID: 'local-test', S3_SECRET_ACCESS_KEY: 'local-test',
       })] }), TypeOrmModule.forRoot(createDatabaseOptions(database)), StorageModule],
       controllers: [CollectionsController, PublicController], providers: [CollectionsService, UploadsService, UploadWorker, PartReceiver],
@@ -219,7 +219,7 @@ integration('collection API with disposable SQL and storage', () => {
       await app.get(UploadWorker).tick();
       return db.manager.findOneByOrFail(Submission, { uploadId });
     }
-    return { service, id, item, base, create, queue, submit, review };
+    return { service, id, item, base, endpoint, create, queue, submit, review };
   }
 
   it.each(['ITEM_CLOSED', 'REQUEST_CLOSED', 'REPLACEMENT_STALE'])(
@@ -262,7 +262,12 @@ integration('collection API with disposable SQL and storage', () => {
     await db.manager.update(VideoUpload, uploadId, { completedAt: completion });
     const expiresAt = new Date(completion.getTime() + 1);
     await db.manager.update(CollectionRequest, f.id, { expiresAt });
+    const url = origin + f.endpoint + '/' + uploadId;
+    expect(await (await fetch(url)).json()).toMatchObject({ state: 'PROCESSING', requestExpired: true });
     expect((await fetch(origin + f.base)).status).toBe(410);
+    expect((await fetch(url + '/parts/0', { method: 'PUT' })).status).toBe(410);
+    expect((await post(f.endpoint + '/' + uploadId + '/complete', {})).status).toBe(410);
+    expect((await fetch(url, { method: 'DELETE' })).status).toBe(410);
     await app.get(UploadsService).completeUpload(project, uploadId);
     await app.get(UploadWorker).tick();
     expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId })).toMatchObject({ state: 'READY', completedAt: completion });
@@ -270,6 +275,28 @@ integration('collection API with disposable SQL and storage', () => {
     expect((await post(f.review, { action: 'accept', submissionId: file.id })).status).toBe(200);
     expect((await f.service.detail(f.id)).complete).toBe(true);
     expect((await f.create()).status).toBe(410);
+    expect(await (await fetch(url)).json()).toMatchObject({ state: 'READY', requestExpired: true });
+    await f.service.revoke(f.id);
+    expect((await fetch(url)).status).toBe(410);
+  });
+
+  it('keeps expired status private to the matching request, item and completed session', async () => {
+    const f = await fixture();
+    const other = await fixture();
+    const foreign = (await other.submit()).uploadId;
+    const local = (await f.submit()).uploadId;
+    const { uploadId } = await (await f.create()).json() as { uploadId: string };
+    const expiresAt = new Date(Date.now() - 1000);
+    await db.manager.update(VideoUpload, [foreign, local], { completedAt: new Date(expiresAt.getTime() - 1) });
+    await db.manager.update(CollectionRequest, f.id, { expiresAt });
+    await app.get(UploadsService).cancelUpload(project, uploadId);
+    await app.get(UploadWorker).tick();
+    for (const path of [f.endpoint + '/' + uploadId, f.endpoint + '/' + foreign,
+      f.base + '/items/' + other.item.id + '/uploads/' + foreign, '/public/invalid/items/' + f.item.id + '/uploads/' + local]) {
+      expect((await fetch(origin + path)).status).toBe(410);
+    }
+    await db.manager.update(CollectionRequest, f.id, { codeHash: 'locked' });
+    expect((await fetch(origin + f.endpoint + '/' + local)).status).toBe(410);
   });
 
   it('does not retry an upload that no longer fits the item rules', async () => {
@@ -278,14 +305,19 @@ integration('collection API with disposable SQL and storage', () => {
     await db.query('UPDATE collection_items SET "maxBytes"=1 WHERE id=$1', [f.item.id]);
     await app.get(UploadWorker).tick();
     expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId }))
-      .toMatchObject({ state: 'FAILED', attempts: 1, errorCode: 'ITEM_CLOSED' });
+      .toMatchObject({ state: 'FAILED', attempts: 1, errorCode: 'FILE_REJECTED' });
+    expect(await (await fetch(origin + f.endpoint + '/' + uploadId)).json()).toMatchObject({
+      error: { code: 'FILE_REJECTED', message: 'File validation or processing failed. Choose another file.' },
+    });
   });
 
-  it('rejects a completion exactly at expiry', async () => {
+  it.each([0, 1])('rejects completion %i ms past the expiry boundary', async (delay) => {
     const f = await fixture();
     const uploadId = await f.queue();
     const session = await db.manager.findOneByOrFail(VideoUpload, { id: uploadId });
-    await db.manager.update(CollectionRequest, f.id, { expiresAt: session.completedAt! });
+    const expiresAt = new Date(session.completedAt!.getTime() - delay);
+    await db.manager.update(CollectionRequest, f.id, { expiresAt });
+    expect((await fetch(origin + f.endpoint + '/' + uploadId)).status).toBe(410);
     await app.get(UploadWorker).tick();
     expect(await db.manager.findOneByOrFail(VideoUpload, { id: uploadId }))
       .toMatchObject({ state: 'FAILED', attempts: 1, errorCode: 'REQUEST_CLOSED' });

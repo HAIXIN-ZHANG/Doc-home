@@ -39,7 +39,7 @@ export function PublicUpload({
   item: PublicItem;
   replacement?: PublicItem['returns'][number];
   base: string;
-  refresh: (message?: string) => Promise<void>;
+  refresh: (message?: string, requestExpired?: boolean) => Promise<void>;
 }) {
   const replacesId = replacement?.id;
   const choose = replacement ? copy.replaceFile(replacement.slot) : copy.choose;
@@ -54,20 +54,25 @@ export function PublicUpload({
   const camera = useRef<HTMLInputElement>(null);
 
   async function check(id: string) {
-    const status = parseUploadStatus(await readJson(url + '/' + id), '');
+    const response = await readJson<{ requestExpired?: boolean }>(url + '/' + id);
+    const status = parseUploadStatus(response, '');
     if (status.uploadId !== id) throw new Error();
     setTask(status);
-    return status;
+    return { ...status, requestExpired: response.requestExpired === true };
   }
 
   async function reconcile(id: string) {
     let status = await check(id);
     for (let tries = 0; status.state === 'PROCESSING' && tries < 65; tries++) {
-      setNotice(copy.finalizing);
+      setNotice(status.requestExpired ? copy.receivedBeforeExpiry : copy.finalizing);
       await new Promise((resolve) => setTimeout(resolve, 1000));
       status = await check(id);
     }
-    if (status.state === 'PROCESSING') throw new Error();
+    if (status.state === 'PROCESSING') {
+      if (!status.requestExpired) throw new Error();
+      setNotice(copy.receivedBeforeExpiry);
+      return setUnknown(true);
+    }
     if (isResumableUpload(status.state)) return;
     localStorage.removeItem(key);
     setFile(undefined);
@@ -77,8 +82,10 @@ export function PublicUpload({
     const message = code === 'ITEM_CLOSED' ? copy.itemClosed
       : code === 'REQUEST_CLOSED' ? copy.closed
       : code === 'REPLACEMENT_STALE' ? copy.superseded
-      : status.state === 'FAILED' ? copy.invalidFile : '';
-    await refresh(message);
+      : code === 'FILE_REJECTED' ? copy.fileRejected
+      : status.state === 'FAILED' ? copy.invalidFile
+      : status.requestExpired && status.state === 'READY' ? copy.receivedBeforeExpiry : '';
+    await refresh(message, status.requestExpired);
   }
 
   async function run(action: () => Promise<void>) {

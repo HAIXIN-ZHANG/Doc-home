@@ -1,5 +1,21 @@
 # Delivery verification
 
+## P2 and P3-a follow-up · 13 December 2026
+
+Local run on `fix/v2-review` after `b23c2d7`, Node 24.14.1, pnpm 10.24.0, disposable PostgreSQL/S3Mock and fictional media.
+
+| Check | Local result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint` | Both apps passed twice, including after narrowing the Chrome assertion. |
+| `pnpm --filter api test:unit`, `pnpm --filter web test` | 178 API and 44 web passed. The 50 integration tests skipped in unit mode ran separately. |
+| `pnpm --filter api test:integration` | First two attempts failed as detailed below. Both subsequent runs passed all 50 cases (20 assets, 15 videos, 15 collections). |
+| `pnpm build` | API and Turbopack web production builds passed. |
+| `pnpm test:e2e` | Both production Webpack builds passed. First run passed 8 of 9 workflows. The new receipt assertion also matched the Next.js route announcer. Scoping it to main fixed the test. All 9 passed on rerun. |
+
+The first integration run passed 20 asset, 15 video and 6 collection cases. Nine collection cases failed. The unfixed API returned 410 for an on-time receipt and 404 for an invalid status token. Leftover sessions then exhausted test capacity (429). The second passed 20 + 15 + 7, with eight collection failures. The locked-link test lacked a session secret and returned 500. A queued fixture then displaced later work because the worker processes one upload per tick. An ephemeral test secret, finishing both fixture submissions and canceling the incomplete fixture removed that interference. No production limits changed.
+
+The Chrome receipt test simulates status transitions at the network boundary. The API tests use actual persisted completion times and worker ticks, including exact expiry, late completion, revocation, foreign sessions and single-attempt file rejection. No physical devices, live integrations or deployment.
+
 ## V2 review fixes · 13 December 2026
 
 Local `fix/v2-review`, application changes through `f81a53b`, Node 24.14.1 and pnpm 10.24.0. The integration and Chrome runners used disposable PostgreSQL and S3Mock, locally generated MP4s and fictional illustrations.
