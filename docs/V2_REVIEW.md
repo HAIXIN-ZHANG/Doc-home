@@ -27,6 +27,9 @@ Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. 
 
 ## Limits and deferred work
 
+- **Receipt visibility** · Only a page opened before link expiry can show the receipt. Refreshing after expiry shows the unavailable message by design.
+- **Receipt test coverage** · The browser E2E test mocks the receipt API. API integration tests exercise the real status endpoint.
+- **Rejection after expiry** · The `FILE_REJECTED` message says “Choose another file,” but the expired link no longer accepts uploads.
 - **P3-b** · Definitively rejected publications leave bytes at `submissions/<item>/<upload>`. Deletion is safe after confirmed rollback but deferred. An uncertain commit still requires reconciliation.
 - **P3-c** · A waiver between completion and publication can cause `ITEM_CLOSED` within one worker tick. A future guard could block waiver while an item has a PROCESSING session.
 - **Legacy sessions** · The [migration](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) uses attempt start or migration time as an upper bound. Some older on-time uploads may be rejected.

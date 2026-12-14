@@ -1,5 +1,19 @@
 # Delivery verification
 
+## PR #7 local verification · 14 December 2026
+
+Tested `fix/v2-review` at `f02b726e2a82a475f4b8d43b299d99ae95cf16d0` with only the three review notes pending. Node 24.14.1 and pnpm 10.24.0 ran the checks below. The integration and browser runners used disposable PostgreSQL and S3Mock containers and synthetic MP4s. Existing volumes were preserved.
+
+| Local command | Result |
+| --- | --- |
+| `pnpm typecheck` | 2 of 2 apps passed |
+| `pnpm lint` | 2 of 2 apps passed |
+| `pnpm --filter api test:unit` | 178 passed in 15 suites. Unit mode skipped 50 integration cases in 3 suites, all run separately below. |
+| `pnpm --filter web test` | 44 passed in 6 suites |
+| `pnpm --filter api test:integration` | 50 passed in 3 suites, covering assets (20), videos (15) and collections (15) |
+| `pnpm build` | 2 of 2 production builds passed, NestJS API and Next.js with Turbopack |
+| `pnpm test:e2e` | 9 of 9 Chrome workflows passed against production builds, including the mocked receipt scenario. The API integration suite covers the real receipt endpoint. |
+
 ## Hosted GitHub Actions · 13 December 2026
 
 The original workflow selected all pushes and only PRs into main. The two stacked PRs initially had push evidence only. Commit `8413715` on the V2 branch adds the other two PR targets. GitHub Actions runs change detection, typecheck, lint, tests and production builds for selected apps. Disposable storage and Chrome remain local.
