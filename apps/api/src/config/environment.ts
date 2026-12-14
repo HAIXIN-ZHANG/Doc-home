@@ -1,6 +1,9 @@
 export interface Environment {
   DATABASE_URL: string;
   PORT: number;
+  OWNER_EMAIL: string;
+  OWNER_PASSWORD_HASH: string;
+  SESSION_SECRET: string;
   S3_ENDPOINT: string;
   S3_REGION: string;
   S3_BUCKET: string;
@@ -47,7 +50,14 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
     throw new Error('Configuration error: S3_BUCKET must be 3–63 lowercase letters, digits or hyphens');
   }
 
+  const secret = required(input, 'SESSION_SECRET');
+  if (secret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters');
+  const hash = required(input, 'OWNER_PASSWORD_HASH');
+  if (!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash)) throw new Error('Invalid OWNER_PASSWORD_HASH');
   return {
+    OWNER_EMAIL: required(input, 'OWNER_EMAIL'),
+    SESSION_SECRET: secret,
+    OWNER_PASSWORD_HASH: hash,
     DATABASE_URL: validateDatabaseUrl(input.DATABASE_URL),
     PORT: port,
     S3_ENDPOINT: url(input, 'S3_ENDPOINT', ['http:', 'https:']),

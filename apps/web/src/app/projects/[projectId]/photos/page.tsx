@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { Requests } from '@/features/collections/requests';
 import { ProjectAssetsQuery } from '@/features/project-assets/project-assets-query';
 import type { ProjectAssets } from '@/features/project-assets/project-assets-types';
 import {
@@ -24,6 +25,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   return (
     <ProjectAssetsQuery
       key={projectId}
+      requests={<Requests projectId={projectId} />}
       initialData={{ project: assets.project, photos: assets.photos }}
       initialLinks={assets.links}
       initialVideos={assets.videos}

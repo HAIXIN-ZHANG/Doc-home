@@ -2,6 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 import { validateDatabaseUrl, validateEnvironment } from './environment.js';
 
 const valid = {
+  OWNER_EMAIL: 'owner@example.org', SESSION_SECRET: 's'.repeat(32),
+  OWNER_PASSWORD_HASH: 'a'.repeat(32) + ':' + 'b'.repeat(128),
   DATABASE_URL: 'postgresql://user:password@localhost:5432/test', PORT: '3001',
   S3_ENDPOINT: 'http://localhost:9090', S3_REGION: 'us-east-1', S3_BUCKET: 'test-assets',
   S3_ACCESS_KEY_ID: 'dummy', S3_SECRET_ACCESS_KEY: 'dummy',

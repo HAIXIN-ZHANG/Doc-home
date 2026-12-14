@@ -1,8 +1,21 @@
 # DocHome
 
-DocHome is a project media workspace built with Next.js and NestJS that resumes interrupted MP4 uploads and verifies every byte before publishing.
+**Which illustration is approved for the website?** Northbank Studio is developing the Riverside House site for Maya Chen. Maya sends three illustrations. Two need revisions, and the second correction arrives first. DocHome keeps the feedback, versions and approval for each file together.
 
-[Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
+[Run locally](#start-locally) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md) · [Scope](docs/ROADMAP.md)
+
+## Website launch walkthrough
+
+1. **Collect.** Northbank Studio shares a private link for *Riverside House · Maya Chen*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
+2. **Return two files.** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](docs/images/revisions/studio-client.png) shows each filename beside its own feedback.
+3. **Replace file 2 first.** Maya uploads `coast.png`. It becomes file 2 v2. [File 1 still needs work](docs/images/revisions/studio-partial.png), and the river stays approved.
+4. **Choose what to publish.** The [developer’s review](docs/images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list.
+
+The [Chrome walkthrough](apps/web/e2e/review.spec.ts) uses a local production build, fictional participants and [original demo artwork](docs/images/CREDITS.md#website-illustrations).
+
+## Upload recovery
+
+The project media workspace supports resumable MP4 uploads. The client checklist accepts PDF, JPEG and PNG.
 
 <a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
 
@@ -10,9 +23,9 @@ DocHome is a project media workspace built with Next.js and NestJS that resumes 
 
 ## What this project demonstrates
 
-- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/videos/video-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
+- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/uploads/upload-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
 - **Safe recovery after a lost commit reply.** [Integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate a successful SQL commit that looks like a failure and check for one intact publication.
-- **Durable processing.** The [worker](apps/api/src/videos/video-worker.ts) scans PostgreSQL for unfinished work after a restart.
+- **Durable processing.** The [worker](apps/api/src/uploads/upload-worker.ts) scans PostgreSQL for unfinished work after a restart.
 - **Runtime validation.** The [API](apps/api/src/photos/photo-upload.pipe.ts) inspects photo signatures. The [web client](apps/web/src/features/project-assets/project-assets-types.ts) checks asset types and project IDs.
 - **Verification.** [CI](.github/workflows/ci.yml) checks affected apps. The local [Chrome suite](apps/web/e2e/mixed-assets.spec.ts) compares resumed requests with the server’s missing parts.
 
@@ -26,7 +39,7 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-Local checks passed for 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, build retries and a Next.js security warning.
+The [13 December verification](docs/DELIVERY_VERIFICATION.md) covers 178 API unit tests, 44 web tests, 50 integration cases and nine Chrome workflows. Seven transitive dependency advisories remain open.
 
 ## Design exploration
 
@@ -39,12 +52,7 @@ The screens were generated from [build.mjs](docs/design/reference-v2/src/build.m
 
 ## What I would build next
 
-These ideas are unbuilt and outside the portfolio scope.
-
-- Generalise upload rules per file type.
-- Authenticate users before granting project access.
-- Scan uploads for malware before publication.
-- Deploy the workspace with persistent storage.
+The [roadmap](docs/ROADMAP.md) freezes the inbox, landing page rewrite and additional screens. If integration work resumes, the first step is read-only MCP with restricted access to approved files. Drive would follow. Neither integration is implemented.
 
 ## Running app screenshots
 
@@ -84,7 +92,7 @@ flowchart TD
     J -->|Already published and active| I
 ```
 
-A lost database reply can follow a successful commit. The [worker](apps/api/src/videos/video-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
+A lost database reply can follow a successful commit. The [worker](apps/api/src/uploads/upload-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
 
 **Stack:** Next.js / React / Panda CSS, NestJS, TypeORM / PostgreSQL, AWS SDK / local Adobe S3Mock. Source and tests use TypeScript. No cloud account is required.
 
@@ -96,6 +104,13 @@ Requirements: Node.js >=24, pnpm 10.24.0 and Docker. From the repository root:
 pnpm install --frozen-lockfile
 # First setup only; keep an existing local environment file.
 test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+# In zsh, supply the owner password via stdin without placing it in shell history.
+read -rs 'password?Owner password: '
+printf '%s' "$password" | pnpm --filter api owner:hash
+unset password
+# Set OWNER_EMAIL and paste the printed hash into OWNER_PASSWORD_HASH in apps/api/.env.
+# Generate SESSION_SECRET locally and copy it into the same file.
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
 docker compose up -d --wait db object-storage
 pnpm --filter api migration:run
 pnpm --filter api seed
@@ -125,6 +140,18 @@ Compose does **not** read `apps/api/.env`. If changing PostgreSQL credentials, u
 | S3Mock | `http://localhost:9090` | Original files and temporary parts |
 
 Docker runs storage only; web/API run with pnpm. `docker compose down` retains named volumes; **`down -v` deletes database and file data**. Schema synchronization/startup migrations are disabled. Apply pending migrations before starting an existing installation; `migration:revert` undoes one migration and may be refused to protect retained data. S3Mock does not enforce AWS IAM.
+
+## Mobile uploads
+
+For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies Riverside House. Use *Riverside House · Maya Chen* as the demo request title. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
+
+## Collection requests
+
+1. Use the project navigation to jump between Requests, Links, Photos and Videos. In **Requests**, choose **+ New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
+2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Review all pending files before waiving an item. A waiver stops further submissions and preserves approved downloads. Owners can still review existing files after expiry or revocation. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
+
+See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
 
 ## Try the workflows
 
@@ -166,7 +193,8 @@ apps/web/panda.config.ts  Design tokens, semantic roles, typography and control 
 apps/api/src/
   assets/                Shared asset model, typed responses, mixed reads and soft deletion
   photos/                Existing image validation, upload and bounded read-time resizing
-  videos/                Upload sessions/manifests, request limits and durable finalizer
+  uploads/               Shared sessions, manifests, integrity checks and durable finalizer
+  videos/                Video HTTP boundary and MP4 publication policy
   storage/               S3 byte transport; no media or publication business rules
   projects/              Project entity, lookup and seeded project context
   database/              Connection configuration, explicit migrations and repeatable seed
@@ -181,7 +209,7 @@ The public page URL remains `/projects/:projectId/photos` for compatibility; its
 
 ## HTTP API
 
-Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Project association checks are not user authorization; authentication is outside this scope.
+Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Sign in at `/login`. Owner routes require a signed, expiring session cookie. See [session details](docs/ASSET_CONTRACTS.md#owner-sessions).
 
 | Method / path | Behavior |
 | --- | --- |
@@ -232,4 +260,4 @@ Both runners create disposable storage, preserve normal volumes and remove only 
 
 ## Deliberate limits
 
-One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.
+One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. Single owner. No malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.

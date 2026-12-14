@@ -35,7 +35,11 @@ Common fields: `id`, `projectId`, `type`, `name`, `createdAt` (ISO timestamp).
 
 `GET /projects/:projectId/assets` returns `{ project: { id, name, address }, assets: Asset[] }`, active assets only, newest first with ID as a stable tiebreaker. The UI groups by explicit type, not filename extensions. The existing photo list/upload DTO stays unchanged; the common API adapts it to the above shape.
 
-Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Project association checks are not user authorization. The local workspace has no authentication.
+Do not return storage keys, absolute paths or deleted records in ordinary responses. Content URLs use project-scoped API routes and go through NestJS; no public bucket/static path bypass. Owner sessions protect all project routes.
+
+## Owner sessions
+
+`POST /auth/login` accepts JSON with email and password. Success sets the signed HttpOnly SameSite=Lax cookie for twelve hours and returns 204. Invalid credentials return 401. The ninth attempt within a minute returns 429. `POST /auth/logout` invalidates the session and returns 204. Public health checks use `GET /health`.
 
 ## 2. HTTP interface
 
@@ -80,6 +84,43 @@ Preserve the existing single multipart `file` upload, nonempty JPEG/PNG and incl
 Current signature detection is not full image decoding or malware scanning. Additional decode validation is a separate possible improvement, not claimed here as delivered or required in this expansion.
 
 Store originals; retain existing bounded read-time previews. No stored/generated thumbnail pipeline or transform cache. Photo previews preserve the original ratio; videos use a native player with a 16:9 contain layout and no generated poster; links use an external-link indicator. Shared `AssetSection` owns heading/count/description structure. Each feature owns creation, preview and deletion feedback, using shared controls where appropriate.
+
+## Collection requests
+
+Owner sessions protect these endpoints. Requests use UUIDs. The draft body contains title, expiresInDays (1–365) and 1–50 ordered items. Each item has title, instructions, allowedTypes (PDF, JPEG or PNG MIME strings), maxFiles (1–10), maxBytes (1–20971520), required and sensitive.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /projects/:projectId/requests` | Request summaries with item counts for accepted, waived, awaitingReview, outstanding and total |
+| `POST /projects/:projectId/requests` or `PATCH /projects/:projectId/requests/:id` | Create or replace a draft and return its id |
+| `GET /requests/:id` | Ordered items and active submission metadata |
+| `POST /requests/:id/send` | Optional six-digit code in JSON. Returns a one-time path. Repeating rotates the link and replaces the code setting. |
+| `POST /requests/:id/items/:item/review` | Action accept or send_back with submissionId, or waive. A return requires a reason. |
+| `POST /requests/:id/revoke` | Invalidate the link and remove code access |
+| `GET /requests/:id/files/:file` | Owner-only, logged inline download |
+| `GET /requests/:id/files/:file/approved` | Owner-only, logged attachment. Rechecks acceptance and item membership on each call. Pending, returned and superseded files return 404. A later waiver preserves approvals. |
+
+Owner review works for any non-draft request, even after expiry or revocation. Review cannot restore public access. Waiving means no more files are needed and returns 409 if any active submission still needs review. Acceptance still closes an item when no active submission needs review and no return remains open.
+
+Summary and detail counts are per item. An item represents one deliverable. Two mandatory deliverables need two required items. `maxFiles` is an upper bound. `awaitingReview` counts items with at least one received file to review, including items that also have an open return. `optionalPending` counts untouched optional items directly because the other counts can overlap. `outstanding` counts missing required items and any returned item, including optional returns. Remaining optional pending items do not block completion. Waived items are counted separately from accepted items.
+
+The owner UI submits item order as array order and converts MiB to integer bytes. The send response reveals the path once. The path remains usable until rotation, revocation or expiry. Previews use the inline file route with the owner session. PDF viewers open at page 1. Returned files move from `files` to `returns` until replaced or waived. Each file has a stable item-local `slot` and a `version` starting at 1. The owner sees `previousReason` on a replacement. The legacy item reason is a single summary. Render `returns` for every outstanding correction.
+
+## Public checklist
+
+`GET /public/:token` returns owner and project labels, then item rules and counts once unlocked. `POST /public/:token/unlock` accepts a six-digit code, limited to six attempts per minute. Other public handlers allow 180 requests per minute per IP per handler. Under `/public/:token/items/:item/uploads`, POST creates a session, GET or DELETE on `/:id` reads or cancels it, PUT to `/:id/parts/:part` confirms binary bytes and POST to `/:id/complete` queues validation. The client uses the same digest and part protocol as video.
+
+The unlocked checklist includes expiry, active file numbers, versions and review states. Only outstanding corrections include a target ID and feedback. Active files and outstanding returns show their original `name` and `createdAt` in the scope of this request. A link and its optional code grant access at request level. There is no separate uploader account. The page truncates long names, displays local time and has no file thumbnails. The checklist omits storage keys, upload IDs, digests, download links and previous feedback. Required progress counts submitted or waived items. The file summary counts approvals, returns and pending reviews separately. To replace one file, send its `replacesId` in the upload creation body. The target must be an unresolved return on this item. Missing, stale, duplicate active or foreign targets while replacing return 409. The browser keys resumable replacements by item and target. Ordinary uploads omit this property.
+
+A transfer completed strictly before the request deadline may publish later. Revocation still prevents publication. After link expiry, only `GET /public/:token/items/:item/uploads/:id` remains readable. The token must still match a sent or complete request, the required access cookie must remain valid, the item must belong to that request and the session to that item, and `completedAt < request.expiresAt`. A missing completion, an exact or late completion, revocation or a scope mismatch cannot use this exception (410). The expired checklist, unlock, creation, parts, completion and cancellation stay closed (410).
+
+The public status response adds `requestExpired` for the request deadline. The existing `expiresAt` belongs to the upload session. When `requestExpired` is true, the client shows “Received before the link expired. The sender will review it.” during PROCESSING and on READY. FAILED still shows its error. A revoked link cannot read status.
+
+Terminal worker rejections are `ITEM_CLOSED`, `REQUEST_CLOSED`, `REPLACEMENT_STALE` and `FILE_REJECTED`. The last covers publication checks on original or processed file type and size, including an oversized re-encoded image. It fails on the first attempt with “File validation or processing failed. Choose another file.” Two parallel admissions for the same returned file yield one 201 and one 409.
+
+## Upload policies
+
+The engine checks a PDF header and EOF marker within the last 1024 bytes. JPEG and PNG require matching signatures and successful decoding. Sharp re-encodes images without metadata. All policies share the 20 MiB upper bound and 5 MiB part size.
 
 ## 5. Video upload protocol
 
@@ -142,7 +183,7 @@ The [original Figma design and architecture page](https://www.figma.com/design/8
 - Native video controls, no autoplay, playsInline, a 16:9 container with contain for portrait/landscape. The API validates a single HTTP byte range and streams the requested bytes through the storage SDK; unsatisfiable or multiple ranges return 416. Show a clear playback error independently of storage availability.
 - Keyboard/focus behavior and responsive controls need verification; the upload form is inline, with native link/photo delete confirmation and inline video delete confirmation. Keep one-column mobile layout and controls at least 44px tall; preserve existing 20px mobile and 32px tablet/desktop page padding unless a measured layout issue requires a change.
 
-No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, auth, documents, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
+No HLS/DASH, transcoding, generated video posters, CDN/cache layer, duration/resolution guarantee, custom fields or project editing. READY means stored/available, not guaranteed playable in every browser.
 
 ## 8. Acceptance gates
 

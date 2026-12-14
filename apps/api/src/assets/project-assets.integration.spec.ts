@@ -179,9 +179,17 @@ integration('project assets against PostgreSQL and S3Mock', () => {
     expect(Buffer.from(await stored.Body!.transformToByteArray())).toEqual(original);
   });
 
+  async function backToCommonAssets() {
+    // Exercise the real migration chain even when newer features add more steps.
+    const index = database.migrations.findIndex(m => m.constructor.name === 'NormalizeAssetsAndLinks1792540800000');
+    if (index < 0) throw new Error('Missing common assets migration');
+    for (let i = database.migrations.length - 1; i > index; i--) {
+      await database.undoLastMigration();
+    }
+  }
+
   it('refuses a rollback that would silently expose deleted records', async () => {
-    await database.undoLastMigration(); // video publication
-    await database.undoLastMigration(); // empty upload schema
+    await backToCommonAssets();
     await database.undoLastMigration(); // common model -> legacy photo table, retaining tombstones
     // Inspect raw legacy rows because the application metadata is now Asset/FileDetail.
     const rows = await database.query<{ deleted_at: Date }[]>('SELECT deleted_at FROM photos WHERE id=$1', [photoId]);
@@ -197,8 +205,7 @@ integration('project assets against PostgreSQL and S3Mock', () => {
     app = undefined;
     // Test-only SQL fixture change; this does not add an application restore endpoint.
     await database.query('UPDATE assets SET deleted_at=NULL');
-    await database.undoLastMigration(); // video publication
-    await database.undoLastMigration(); // empty upload schema
+    await backToCommonAssets();
     await database.undoLastMigration();
     await database.undoLastMigration();
     const columns = await database.query<{ column_name: string }[]>(
@@ -272,8 +279,7 @@ integration('project assets against PostgreSQL and S3Mock', () => {
   });
 
   it('refuses a downgrade that cannot represent retained link records', async () => {
-    await database.undoLastMigration();
-    await database.undoLastMigration();
+    await backToCommonAssets();
     await expect(database.undoLastMigration()).rejects.toThrow('Cannot revert asset migration while non-photo assets exist');
     await database.runMigrations();
     expect((await fetch(`${origin}/projects/${projectId}/assets`)).status).toBe(200);

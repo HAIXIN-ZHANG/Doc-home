@@ -24,10 +24,12 @@ import { ProjectAssetsPage } from './project-assets-page';
 function ProjectAssetsContent({
   initialData,
   initialLinks,
+  requests,
   initialVideos,
 }: {
   initialData: ProjectPhotos;
   initialLinks?: LinkAsset[];
+  requests?: React.ReactNode;
   initialVideos?: VideoAsset[];
 }) {
   const projectId = initialData.project.id;
@@ -135,6 +137,7 @@ function ProjectAssetsContent({
     <ProjectAssetsPage
       {...query.data}
       initialLinks={initialLinks}
+      requests={requests}
       initialVideos={initialVideos}
       onDelete={(photo) => {
         void handleDelete(photo);
@@ -204,10 +207,12 @@ function ProjectAssetsContent({
 export function ProjectAssetsQuery({
   initialData,
   initialLinks,
+  requests,
   initialVideos,
 }: {
   initialData: ProjectPhotos;
   initialLinks?: LinkAsset[];
+  requests?: React.ReactNode;
   initialVideos?: VideoAsset[];
 }) {
   // Scope this client/cache to the page; never share server-user state in a module singleton.
@@ -217,6 +222,7 @@ export function ProjectAssetsQuery({
       <ProjectAssetsContent
         initialData={initialData}
         initialLinks={initialLinks}
+        requests={requests}
         initialVideos={initialVideos}
       />
     </QueryClientProvider>

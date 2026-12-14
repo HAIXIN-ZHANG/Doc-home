@@ -1,6 +1,6 @@
 # Architecture and UI foundations
 
-One Next.js view brings together project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
+One Next.js view brings together requests, project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
 
 ## System overview
 
@@ -23,6 +23,14 @@ flowchart LR
 ```
 
 Both apps run locally; Compose runs only PostgreSQL and S3Mock. The browser does not access the database or object storage directly. The worker runs inside the API process, using persisted upload state; it is not a separate service or a production queue. The current deployment model is one API instance.
+
+## Owner authentication
+
+A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. The login endpoint limits guesses per IP and checks the configured scrypt digest. Logout deletes the row before clearing the cookie.
+
+## Owner review
+
+Project navigation uses heading anchors so changing sections preserves unfinished edits. The project route supplies a Requests section under the existing query provider. The project-scoped query caches summaries. Returning to the list applies the last confirmed summary before reloading, without caching file details or sharing credentials. The selected detail is refreshed explicitly and replaced by each review response. Stable item keys keep edited fields attached to the right item during keyboard and drag reordering. The browser holds the newly issued link and optional code only in component state. Review and upload views prioritize received and returned items respectively without changing saved checklist order. Native PDF and image previews use the authenticated API directly, so every fetch is logged.
 
 ## Frontend ownership
 
@@ -139,6 +147,32 @@ erDiagram
 - `assets` is the published resource identity. Links use `link_details`; photos and videos use `file_details`. Application transactions enforce the matching detail for each asset type; the diagram's optional detail relationships do not imply SQL alone enforces exclusivity.
 - `video_uploads` and `upload_parts` describe work in progress. A session can exist without a published file. A published video has one unique upload association; photo file details have no upload association. Temporary part records can be cleaned up after completion.
 - `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. All shown foreign keys use `ON DELETE RESTRICT`; soft deletion does not delete these rows or completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
+
+## Uploader access
+
+Only the SHA-256 digest of a link token is persisted. A successful access-code check sets an expiring HttpOnly grant derived from the current token. Regeneration changes the grant. Every public upload operation verifies the request, item and session association. Admission and publication both check limits under a request lock. The browser retains the session identifier for recovery.
+
+## Collection requests
+
+Requests own ordered items. Accepted, received and superseded submissions keep a unique upload reference. Owner decisions and publication lock the request row before reading current item state. Review and access events are persisted in PostgreSQL. Required coverage and review work are separate. Completion requires all required items accepted or waived, with no outstanding return. An optional replacement may still be pending review after required coverage is met.
+
+The [file revisions migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) assigns separate slots to historical submissions, all at v1. It uses the latest return event to associate the one surviving reason on each returned item. Previously overwritten feedback cannot be recovered. Back up before migrating. Downgrade refuses to drop persisted return history or replacement sessions.
+
+New uploads bind to one returned submission at admission. A partial unique index prevents duplicate active sessions for the same target. Publication rechecks the target under the request lock, inserts the next version and marks its predecessor superseded in one transaction. An unrelated session cannot consume a reserved replacement slot. No original bytes are discarded.
+
+### Transfer deadlines and review
+
+The [completion migration](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) records the first verified transfer completion in the same transaction as the transition to processing. Queue delay and retries never move that timestamp. For already queued legacy uploads, only a worker start or the migration time provides an upper bound. A legacy upload with no evidence of timely completion can therefore be refused. Drain queued documents before rolling this migration back.
+
+Publication checks revocation and the completion timestamp under the request lock. Owner review requires a non-draft request and cannot reopen a revoked link. Waiving an item ends collection. It preserves approved downloads and requires reviewing any pending files first.
+
+An exception inside the publication callback precedes COMMIT. A business refusal becomes a terminal failure immediately. A transient failure follows the ordinary retry policy. After a successful callback a lost COMMIT reply can hide a successful publication. In that case the worker retains the object and checks the upload association before retrying. The service retains final objects conservatively, including possible unreferenced objects after rejection. Temporary parts use the normal cleanup path.
+
+## Shared upload engine
+
+**Naming debt.** `VideoUpload`, the `video_uploads` table and the `InvalidVideo` validation error also cover document uploads. Keep these historical names until a separate compatibility review.
+
+The upload service and worker in `apps/api/src/uploads` use the existing session and manifest tables. Existing rows default to MP4. Each policy defines accepted types, maximum bytes, byte validation, publication and a lookup for uncertain commits. The worker verifies the original digest before applying image orientation and stripping metadata. The published digest covers the resulting bytes.
 
 ## Video invariants and decisions
 
