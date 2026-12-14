@@ -1,9 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager, In, Not } from 'typeorm';
 import { hashPassword } from '../auth/password.js';
 import { Project } from '../projects/entities/project.entity.js';
 import { StorageService } from '../storage/storage.service.js';
-import { checkRules, documentTypes, prepareDocument } from '../uploads/policy.js';
+import { checkRules, documentTypes, prepareDocument, PublicationRejected } from '../uploads/policy.js';
 import type { Publication } from '../uploads/policy.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 import { AccessEvent, CollectionItem, CollectionRequest, Submission } from './entities.js';
@@ -98,7 +98,7 @@ export class CollectionsService {
     const items = await manager.find(CollectionItem, { where: { requestId: id }, order: { position: 'ASC' } });
     const files = await manager.find(Submission, {
       where: { itemId: In(items.map(item => item.id)) },
-      select: ['id', 'itemId', 'name', 'mime', 'sizeBytes', 'status', 'acceptedAt', 'slot', 'version', 'returnReason', 'supersededBy'],
+      select: ['id', 'itemId', 'name', 'mime', 'sizeBytes', 'status', 'acceptedAt', 'createdAt', 'slot', 'version', 'returnReason', 'supersededBy'],
       order: { slot: 'ASC', version: 'ASC' },
     });
     const pending = new Set(files.filter(file => file.status === 'received').map(file => file.itemId));
@@ -117,7 +117,7 @@ export class CollectionsService {
   async review(requestId: string, itemId: string, input: ReviewInput) {
     await this.db.transaction(async manager => {
       const request = await this.lock(manager, requestId);
-      assertOpen(request);
+      if (request.status === 'draft') throw new ConflictException('Send the request before reviewing files.');
       const item = await manager.findOneBy(CollectionItem, { id: itemId, requestId });
       if (!item) throw new NotFoundException();
       const files = await manager.findBy(Submission, { itemId, status: Not('replaced') });
@@ -125,8 +125,11 @@ export class CollectionsService {
       if (changed) await manager.save(changed);
       await manager.save(item);
       const items = await manager.findBy(CollectionItem, { requestId });
-      request.status = progress(items).complete ? 'complete' : 'sent';
-      await manager.save(request);
+      // A review changes coverage but never reopens a revoked or closed request.
+      if (request.status === 'sent' || request.status === 'complete') {
+        request.status = progress(items).complete ? 'complete' : 'sent';
+        await manager.save(request);
+      }
       await manager.insert(AccessEvent, { actor: 'owner', action: input.action, targetId: changed?.id ?? itemId, requestId });
     });
     return this.detail(requestId);
@@ -137,7 +140,7 @@ export class CollectionsService {
       id, status: approvedOnly ? 'accepted' : Not('replaced'),
     });
     if (!file || !await this.db.manager.existsBy(CollectionItem, {
-      id: file.itemId, requestId, ...(approvedOnly ? { status: Not('waived') } : {}),
+      id: file.itemId, requestId,
     }))
       throw new NotFoundException();
     await this.db.manager.insert(AccessEvent, { actor: 'owner', action: 'download', targetId: id, requestId });
@@ -151,7 +154,9 @@ export class CollectionsService {
     const parent = await manager.findOneByOrFail(CollectionItem, { id: itemId });
     // Serialize owner review and competing finalizers on the same request.
     const request = await this.lock(manager, parent.requestId);
-    assertOpen(request);
+    if (!['sent', 'complete'].includes(request.status) || !upload.completedAt ||
+        upload.completedAt.getTime() >= request.expiresAt.getTime())
+      throw new PublicationRejected('REQUEST_CLOSED');
     const item = await manager.findOneByOrFail(CollectionItem, { id: itemId });
     const history = await manager.findBy(Submission, { itemId });
     const count = history.filter(file => file.status !== 'replaced').length;
@@ -159,9 +164,15 @@ export class CollectionsService {
     // A session started before a return must never silently replace an unrelated file.
     const { slot, version, previous } = revision(history, upload.replacesId);
     if (upload.projectId !== request.projectId || count + outstanding.length - Number(!!previous) >= item.maxFiles ||
-        ['accepted', 'waived'].includes(item.status)) throw new ConflictException('Item closed');
-    checkRules(item, upload.mimeType, upload.sizeBytes);
-    checkRules(item, upload.mimeType, sizeBytes);
+        ['accepted', 'waived'].includes(item.status)) throw new PublicationRejected('ITEM_CLOSED');
+    try {
+      checkRules(item, upload.mimeType, upload.sizeBytes);
+      checkRules(item, upload.mimeType, sizeBytes);
+    } catch (error) {
+      // Re-encoded images can exceed an item's byte cap. Retrying cannot change that.
+      if (error instanceof BadRequestException) throw new PublicationRejected('FILE_REJECTED');
+      throw error;
+    }
     const file = await manager.save(manager.create(Submission, {
       itemId, slot, version, uploadId: upload.id, name: upload.name, mime: upload.mimeType, sizeBytes,
       sha256: digest, storageKey, status: 'received',

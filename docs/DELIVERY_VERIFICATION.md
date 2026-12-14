@@ -1,5 +1,98 @@
 # Delivery verification
 
+## PR #7 local verification · 14 December 2026
+
+The first run tested `fix/v2-review` at `f02b726e2a82a475f4b8d43b299d99ae95cf16d0` with the three review notes pending. The full suite ran again on a clean checkout of `ec25d43fb6816fa6d84fc9aca2cbdb1c2bcc9e4a` after those notes were committed. Both runs passed with the same counts below. Node 24.14.1 and pnpm 10.24.0 ran the checks below. The integration and browser runners used disposable PostgreSQL and S3Mock containers and synthetic MP4s. Existing volumes were preserved.
+
+| Local command | Result |
+| --- | --- |
+| `pnpm typecheck` | 2 of 2 apps passed |
+| `pnpm lint` | 2 of 2 apps passed |
+| `pnpm --filter api test:unit` | 178 passed in 15 suites. Unit mode skipped 50 integration cases in 3 suites, all run separately below. |
+| `pnpm --filter web test` | 44 passed in 6 suites |
+| `pnpm --filter api test:integration` | 50 passed in 3 suites, covering assets (20), videos (15) and collections (15) |
+| `pnpm build` | 2 of 2 production builds passed, NestJS API and Next.js with Turbopack |
+| `pnpm test:e2e` | 9 of 9 Chrome workflows passed against production builds, including the mocked receipt scenario. The API integration suite covers the real receipt endpoint. |
+
+## Hosted GitHub Actions · 13 December 2026
+
+The original workflow selected all pushes and only PRs into main. The two stacked PRs initially had push evidence only. Commit `8413715` on the V2 branch adds the other two PR targets. GitHub Actions runs change detection, typecheck, lint, tests and production builds for selected apps. Disposable storage and Chrome remain local.
+
+| Draft | Commit and event | Hosted result |
+| --- | --- | --- |
+| [#6](https://github.com/HAIXIN-ZHANG/Doc-home/pull/6) · portfolio into main | `7d42bcc` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/48518639104) | Detection, API and web passed |
+| [#8](https://github.com/HAIXIN-ZHANG/Doc-home/pull/8) · V2 into portfolio | `8413715` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111261078) and [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111256746) | Detection, API and web passed on both |
+| [#7](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7) · fixes into V2 | `5c5f3d8` · [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111047433) | Detection, API and web passed |
+| [#7](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7) · demo and review record | `58298d6` · [PR run](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111720349) and [push](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49111716478) | Detection, API and web passed on both |
+
+Runs above are pinned to the revisions tested. The [current PR checks](https://github.com/HAIXIN-ZHANG/Doc-home/pull/7/checks) include subsequent evidence-only updates. A docs-only push skips both app jobs. A PR run checks the cumulative diff.
+
+## Final local demo verification · 13 December 2026
+
+Northbank Studio collects homepage illustrations from fictional client Maya Chen for Riverside House. The seed creates the project and describes the participants. The browser fixture creates the named request. The desktop update interrupted the first capture run before Playwright reported results. The two disposable containers were removed and the repeat passed all nine workflows. The [owner](images/revisions/studio-owner.png), [phone](images/revisions/studio-client.png) and [partial replacement](images/revisions/studio-partial.png) images were inspected from that production run.
+
+The following checks ran again after replacing all three captures and updating the documentation. Node 24.14.1 and pnpm 10.24.0 ran against disposable local services.
+
+| Local command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint` | Both apps passed both checks |
+| `pnpm --filter api test:unit` | 178 passed. The unit runner skipped 50 integration cases, all run separately below. |
+| `pnpm --filter web test` | 44 passed |
+| `pnpm --filter api test:integration` | 50 passed across assets (20), videos (15) and collections (15) |
+| `pnpm build` | API and Next.js Turbopack production builds passed |
+| `pnpm test:e2e` | Production Webpack build and all 9 Chrome workflows passed, including axe and narrow viewports |
+| Markdown link check | All 13 tracked Markdown files checked for paths, heading anchors and embedded images. All 140 local references resolved. Public HTTPS checks returned 200 for the initial 24 distinct URLs and seven added PR and CI links. Four Figma URLs returned 403 anonymously. Authenticated read-only metadata confirmed the file and all three nodes. The additional #7 run and checks links were also checked via GitHub. |
+
+No deployment, live integrations, Figma edits or physical device checks.
+
+## P2 and P3-a follow-up · 13 December 2026
+
+Local run on `fix/v2-review` after `b23c2d7`, Node 24.14.1, pnpm 10.24.0, disposable PostgreSQL/S3Mock and fictional media.
+
+| Check | Local result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint` | Both apps passed twice, including after narrowing the Chrome assertion. |
+| `pnpm --filter api test:unit`, `pnpm --filter web test` | 178 API and 44 web passed. The 50 integration tests skipped in unit mode ran separately. |
+| `pnpm --filter api test:integration` | First two attempts failed as detailed below. Both subsequent runs passed all 50 cases (20 assets, 15 videos, 15 collections). |
+| `pnpm build` | API and Turbopack web production builds passed. |
+| `pnpm test:e2e` | Both production Webpack builds passed. First run passed 8 of 9 workflows. The new receipt assertion also matched the Next.js route announcer. Scoping it to main fixed the test. All 9 passed on rerun. |
+
+The first integration run passed 20 asset, 15 video and 6 collection cases. Nine collection cases failed. The unfixed API returned 410 for an on-time receipt and 404 for an invalid status token. Leftover sessions then exhausted test capacity (429). The second passed 20 + 15 + 7, with eight collection failures. The locked-link test lacked a session secret and returned 500. A queued fixture then displaced later work because the worker processes one upload per tick. An ephemeral test secret, finishing both fixture submissions and canceling the incomplete fixture removed that interference. No production limits changed.
+
+The Chrome receipt test simulates status transitions at the network boundary. The API tests use actual persisted completion times and worker ticks, including exact expiry, late completion, revocation, foreign sessions and single-attempt file rejection. No physical devices, live integrations or deployment.
+
+## V2 review fixes · 13 December 2026
+
+Local `fix/v2-review`, application changes through `f81a53b`, Node 24.14.1 and pnpm 10.24.0. The integration and Chrome runners used disposable PostgreSQL and S3Mock, locally generated MP4s and fictional illustrations.
+
+| Check | Result |
+| --- | --- |
+| Override install and `pnpm install --offline --frozen-lockfile --ignore-scripts` | Passed. Lockfile reproduced offline. Install warned about deprecated ESLint, glob and whatwg-encoding. |
+| `pnpm typecheck` | Both apps passed, including earlier individual API and web checks. |
+| `pnpm lint` | Both apps passed on rerun. Initial failure below. |
+| `pnpm --filter api test:unit` | 178 passed. The unit runner skipped all 48 integration cases by design. All ran separately below. |
+| `pnpm --filter web test` | 44 passed, including client progress, acceptance and owner summary coverage. |
+| `pnpm --filter api test:integration` | 48 passed across assets (20), videos (15) and collections (13). Includes rejection without retry, lost commit acknowledgement, expiry, revocation, waiver, request isolation and concurrent replacement. |
+| `pnpm build` | API and Next.js Turbopack production builds passed. |
+| `pnpm test:e2e` | API and Webpack production builds passed. All 8 Chrome workflows passed, including axe checks, narrow viewports, out-of-order revisions and resumed transfers. |
+| `pnpm audit --prod --json` | **Exit 1** across 323 dependencies. Seven findings remain, one critical, two high and four moderate. |
+
+**Earlier runs.** The first integration run passed 20 asset and 15 video tests. The collections suite failed before executing because Jest encountered a CommonJS/ESM cycle loading the throttler. Loading the public controller and throttler dynamically in the harness fixed it. The next run passed 20 + 15 + 12 cases. A later first full run passed the frozen install, typecheck and web lint, then stopped at four API lint errors for untyped response access in the new test. Unit, integration, build and browser checks were skipped in that run. After typing the response and adding a rule-change case, the full rerun above passed.
+
+**Earlier capture scope.** Only the phone images changed in that run. The final production run above supersedes all three captures.
+
+### Production dependency audit
+
+The overrides resolve body-parser to 2.4.0 ([GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828), request parsing before login) and multer to 2.5.0 ([GHSA-q7qp-rjg7-q26m](https://github.com/advisories/GHSA-q7qp-rjg7-q26m), owner photo uploads). Neither appears in the new audit.
+
+| Remaining via TypeORM | Severity | Advisory |
+| --- | --- | --- |
+| minimatch | 2 moderate | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
+| glob | 2 moderate | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) |
+| cross-spawn | 1 critical, then 2 high | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
+
+These findings remain open by decision. [TypeORM configuration](../apps/api/src/database/database-options.ts) registers entity and migration classes directly. Requests do not supply discovery patterns. The cross-spawn issues concern Windows command handling through glob’s foreground-child dependency. Reassess before deployment, Windows execution or introducing dynamic discovery. The nine findings below describe the earlier revision.
+
 ## Next.js security patch · 12 December 2026
 
 On the local V2 branch, `next` and `eslint-config-next` moved from 16.4.2 to 16.4.6. The npm bulk advisory query returned seven moderate advisories for 16.4.2 and none for the installed Next.js 16.4.6. The affected ranges end at 16.4.4. The advisories describe [cache isolation](https://github.com/advisories/GHSA-mfr8-8qww-v76h), [nested caches](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8), [binary cache keys](https://github.com/advisories/GHSA-rhh4-g77r-r9qj), [fallback shells](https://github.com/advisories/GHSA-vvgp-ww4w-46vf), [SVG handling](https://github.com/advisories/GHSA-7qx7-33qx-rqx2), [Edge cookies](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2) and [forwarded responses](https://github.com/advisories/GHSA-pc58-hwjq-p385). A package match alone does not establish exploitation in this app.
@@ -104,13 +197,9 @@ The runner checks port availability, creates dedicated containers with random st
 
 These E2E tests are opt-in local verification, not part of the current hosted CI. The counts here record local execution. Hosted CI status is reported separately in the pull request checks; cloud deployment and real AWS remain outside these checks.
 
-## Deliberate remaining limits
+## Historical limits · October 2026
 
 One API/worker instance, 20 MiB MP4, bounded merge buffers and finite container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan inventory sweeper. Temporary cleanup retries; soft-deleted originals remain stored. A whole-file hash verifies consistency, not safety or authorization. No full accessibility audit, high-concurrency load test, real AWS or other-browser coverage is claimed.
-
-## AI assistance
-
-Codex assisted implementation, test scaffolding, review and documentation. The portfolio revision also used Codex for styling, media preparation, browser capture and independent code and visual reviews.
 
 ## History and review boundaries
 

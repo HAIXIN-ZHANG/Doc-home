@@ -8,6 +8,8 @@ import { parseUploadStatus, isResumableUpload } from '../videos/video-types';
 import type { UploadStatus } from '../videos/video-types';
 import { copy } from './copy';
 
+export type FileIdentity = { slot: number; version: number; name: string; createdAt: string };
+
 export type PublicItem = {
   id: string;
   title: string;
@@ -18,8 +20,8 @@ export type PublicItem = {
   maxBytes: number;
   allowedTypes: (keyof typeof copy.types)[];
   status: keyof typeof copy.status;
-  files: { slot: number; version: number; status: 'accepted' | 'received' }[];
-  returns: { id: string; slot: number; version: number; reason: string }[];
+  files: (FileIdentity & { status: 'accepted' | 'received' })[];
+  returns: (FileIdentity & { id: string; reason: string })[];
 };
 
 export async function readJson<T>(url: string, options: RequestInit = {}) {
@@ -37,7 +39,7 @@ export function PublicUpload({
   item: PublicItem;
   replacement?: PublicItem['returns'][number];
   base: string;
-  refresh: () => Promise<void>;
+  refresh: (message?: string, requestExpired?: boolean) => Promise<void>;
 }) {
   const replacesId = replacement?.id;
   const choose = replacement ? copy.replaceFile(replacement.slot) : copy.choose;
@@ -52,26 +54,38 @@ export function PublicUpload({
   const camera = useRef<HTMLInputElement>(null);
 
   async function check(id: string) {
-    const status = parseUploadStatus(await readJson(url + '/' + id), '');
+    const response = await readJson<{ requestExpired?: boolean }>(url + '/' + id);
+    const status = parseUploadStatus(response, '');
     if (status.uploadId !== id) throw new Error();
     setTask(status);
-    return status;
+    return { ...status, requestExpired: response.requestExpired === true };
   }
 
   async function reconcile(id: string) {
     let status = await check(id);
     for (let tries = 0; status.state === 'PROCESSING' && tries < 65; tries++) {
-      setNotice(copy.finalizing);
+      setNotice(status.requestExpired ? copy.receivedBeforeExpiry : copy.finalizing);
       await new Promise((resolve) => setTimeout(resolve, 1000));
       status = await check(id);
     }
-    if (status.state === 'PROCESSING') throw new Error();
+    if (status.state === 'PROCESSING') {
+      if (!status.requestExpired) throw new Error();
+      setNotice(copy.receivedBeforeExpiry);
+      return setUnknown(true);
+    }
     if (isResumableUpload(status.state)) return;
     localStorage.removeItem(key);
     setFile(undefined);
     setTask(undefined);
-    setNotice(status.state === 'FAILED' ? copy.invalidFile : '');
-    await refresh();
+    // The refresh can remove this control. Keep terminal feedback on the checklist.
+    const code = status.error?.code;
+    const message = code === 'ITEM_CLOSED' ? copy.itemClosed
+      : code === 'REQUEST_CLOSED' ? copy.closed
+      : code === 'REPLACEMENT_STALE' ? copy.superseded
+      : code === 'FILE_REJECTED' ? copy.fileRejected
+      : status.state === 'FAILED' ? copy.invalidFile
+      : status.requestExpired && status.state === 'READY' ? copy.receivedBeforeExpiry : '';
+    await refresh(message, status.requestExpired);
   }
 
   async function run(action: () => Promise<void>) {
@@ -83,9 +97,7 @@ export function PublicUpload({
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       if (code === '409' && !localStorage.getItem(key)) {
-        setNotice(copy.stale);
-        await refresh();
-        return;
+        return refresh(copy.stale);
       }
       if (code === '401') {
         await refresh();
@@ -94,7 +106,7 @@ export function PublicUpload({
       if (code === '404' || code === '410') {
         localStorage.removeItem(key);
         setTask(undefined);
-        await refresh();
+        return refresh(copy.closed);
       }
       setUnknown(!!localStorage.getItem(key));
       setNotice(code === '400' ? copy.invalidFile : code === '429' ? copy.limited : copy.error);

@@ -54,6 +54,7 @@ done
 if [[ "$ready" != true ]]; then printf 'Disposable storage services did not become ready.\n' >&2; exit 1; fi
 pnpm --filter api build
 export OWNER_EMAIL=owner@example.org
+export OWNER_DISPLAY_NAME='Northbank Studio'
 export E2E_OWNER_PASSWORD="$(node -p "require('crypto').randomBytes(16).toString('hex')")"
 export OWNER_PASSWORD_HASH="$(echo "$E2E_OWNER_PASSWORD" | node apps/api/dist/auth/owner-hash.js)"
 export SESSION_SECRET="$(node -p "require('crypto').randomBytes(32).toString('hex')")"

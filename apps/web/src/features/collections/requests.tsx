@@ -20,6 +20,8 @@ async function api<T>(url: string, body?: unknown, method = body ? 'POST' : 'GET
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: JSON.stringify(body),
   });
+  if (response.status === 409 && body && typeof body === 'object' && 'action' in body && body.action === 'waive')
+    throw new Error('waiver-conflict');
   if (!response.ok) throw new Error(String(response.status));
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 }
@@ -52,7 +54,9 @@ export function Requests({ projectId }: { projectId: string }) {
       setError(
         e instanceof Error && e.message === '401'
           ? 'Sign in again to continue.'
-          : 'Could not confirm this operation. Refresh the request before trying again.',
+          : e instanceof Error && e.message === 'waiver-conflict'
+            ? 'Refresh the request and review pending files before waiving this item.'
+            : 'Could not confirm this operation. Refresh the request before trying again.',
       );
     } finally {
       setCheckedAt(Date.now());
@@ -241,7 +245,7 @@ export function Requests({ projectId }: { projectId: string }) {
             {share && <Share title={detail.title} {...share} />}
             <RequestReview
               detail={detail}
-              active={!!active && !draft}
+              active={!draft}
               decide={(item, decision) =>
                 void run(async () =>
                   setDetail(await api<Detail>(path + '/items/' + item + '/review', decision)),

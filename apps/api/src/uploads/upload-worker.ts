@@ -1,4 +1,4 @@
-import { assemble } from './policy.js';
+import { assemble, PublicationRejected } from './policy.js';
 import type { Publication } from './policy.js';
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -128,28 +128,43 @@ export class UploadWorker implements OnModuleInit, OnModuleDestroy {
 
   private async publishAsset(file: Publication): Promise<void> {
     const { upload } = file;
-    await this.database.transaction(async (manager) => {
-      const current = await this.uploads.lockUpload(manager, upload.projectId, upload.id);
-      if (
-        current.state !== 'PROCESSING' ||
-        current.attempts !== upload.attempts ||
-        !current.attemptDeadline ||
-        current.attemptDeadline.getTime() <= Date.now()
-      )
-        return;
-      const policy = this.uploads.policyFor(upload.itemId);
-      if (!(await policy.published(manager, upload.id))) await policy.publish(manager, file);
-      current.state = 'READY';
-      current.errorCode = null;
-      await manager.save(current);
-    });
+    let prepared = false;
+    try {
+      await this.database.transaction(async (manager) => {
+        const current = await this.uploads.lockUpload(manager, upload.projectId, upload.id);
+        if (
+          current.state !== 'PROCESSING' ||
+          current.attempts !== upload.attempts ||
+          !current.attemptDeadline ||
+          current.attemptDeadline.getTime() <= Date.now()
+        )
+          return;
+        const policy = this.uploads.policyFor(upload.itemId);
+        if (!(await policy.published(manager, upload.id))) await policy.publish(manager, file);
+        current.state = 'READY';
+        current.errorCode = null;
+        await manager.save(current);
+        // TypeORM calls COMMIT only after the callback succeeds. A thrown
+        // callback cannot have committed, even if rollback itself fails.
+        prepared = true;
+      });
+    } catch (error) {
+      if (!prepared) throw error;
+      // The commit reply may be lost. Keep the bytes and reconcile on the next scan.
+      this.logger.warn({ uploadId: upload.id, event: 'publication_requires_reconciliation' });
+    }
   }
 
   private async recordAttemptFailure(upload: VideoUpload, error: unknown): Promise<void> {
     await this.database.transaction(async (manager) => {
       const current = await this.uploads.lockUpload(manager, upload.projectId, upload.id);
       if (current.state !== 'PROCESSING' || current.attempts !== upload.attempts) return;
-      if (error instanceof InvalidVideo || current.attempts >= MAX_PROCESSING_ATTEMPTS) {
+      if (error instanceof PublicationRejected) {
+        current.state = 'FAILED';
+        current.errorCode = error.code;
+        current.attemptDeadline = null;
+        current.nextAttemptAt = null;
+      } else if (error instanceof InvalidVideo || current.attempts >= MAX_PROCESSING_ATTEMPTS) {
         current.state = 'FAILED';
         current.errorCode = error instanceof InvalidVideo ? 'INVALID_VIDEO' : 'PROCESSING_FAILED';
       } else {
@@ -163,7 +178,6 @@ export class UploadWorker implements OnModuleInit, OnModuleDestroy {
   private async finalize(upload: VideoUpload): Promise<void> {
     if (!upload.attemptDeadline) throw new Error('Processing attempt has no deadline');
     const signal = AbortSignal.timeout(Math.max(1, upload.attemptDeadline.getTime() - Date.now()));
-    let isPublishing = false;
     try {
       const bytes = await this.assembleUpload(upload, signal);
       signal.throwIfAborted();
@@ -173,14 +187,8 @@ export class UploadWorker implements OnModuleInit, OnModuleDestroy {
         : `projects/${upload.projectId}/videos/${upload.id}.mp4`;
       await this.storage.putObject(storageKey, bytes, upload.mimeType, signal);
       signal.throwIfAborted();
-      isPublishing = true;
       await this.publishAsset({ upload, storageKey, sizeBytes: bytes.length, digest: sha256(bytes) });
     } catch (error) {
-      if (isPublishing) {
-        // SQL may have committed. Keep the object and reconcile its upload association on the next scan.
-        this.logger.warn({ uploadId: upload.id, event: 'publication_requires_reconciliation' });
-        return;
-      }
       await this.recordAttemptFailure(upload, error);
     }
   }

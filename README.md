@@ -1,23 +1,21 @@
 # DocHome
 
-DocHome is a local Next.js and NestJS showcase for collecting and reviewing fictional files alongside project links, photos and videos. Use synthetic data only. Google Drive and MCP are pending.
+**Which illustration is approved for the website?** Northbank Studio is developing the Riverside House site for Maya Chen. Maya sends three illustrations. Two need revisions, and the second correction arrives first. DocHome keeps the feedback, versions and approval for each file together.
 
-[Roadmap](docs/ROADMAP.md) · [Run locally](#start-locally) · [Screenshots](#running-app-screenshots) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md)
+[Run locally](#start-locally) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md) · [Scope](docs/ROADMAP.md)
 
 ## Website launch walkthrough
 
-DocHome helps a developer collect website assets, request a specific correction and know which version is ready to use.
+1. **Collect.** Northbank Studio shares a private link for *Riverside House · Maya Chen*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
+2. **Return two files.** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](docs/images/revisions/studio-client.png) shows each filename beside its own feedback.
+3. **Replace file 2 first.** Maya uploads `coast.png`. It becomes file 2 v2. [File 1 still needs work](docs/images/revisions/studio-partial.png), and the river stays approved.
+4. **Choose what to publish.** The [developer’s review](docs/images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list.
 
-[Two returns on mobile](docs/images/revisions/studio-client.png) · [One correction remaining](docs/images/revisions/studio-partial.png) · [Owner review](docs/images/revisions/studio-owner.png)
-
-1. **0–20 s** — As the developer, create a *Website launch* request for Riverside House. Add *Homepage illustrations*, allow up to three PNGs and share the private link. Use one required item per deliverable if each is mandatory.
-2. **20–40 s** — In a separate mobile browser, upload three fictional illustrations named `dawn.png`, `dusk.png` and `river.png`. Accept the river. Ask for more space above the hills in the first file and a lighter palette in the second.
-3. **40–60 s** — On the phone, replace file 2 with `coast.png`. Show that file 1 still needs a correction and file 3 is still approved.
-4. **60–90 s** — As the developer, refresh the request. Compare file 2 v2 with the feedback on v1 and accept it. Expand **Approved files** to download the two current approvals. The outstanding correction stays visible.
-
-The [browser test](apps/web/e2e/review.spec.ts) uses original synthetic landscape illustrations generated locally by the [runner](scripts/run-mixed-assets-e2e.sh) for this project. They may be reused in its demo, screenshots and portfolio. These are real local UI captures. The [design concepts](docs/design/studio-concept/) show a proposed direction.
+The [Chrome walkthrough](apps/web/e2e/review.spec.ts) uses a local production build, fictional participants and [original demo artwork](docs/images/CREDITS.md#website-illustrations).
 
 ## Upload recovery
+
+The project media workspace supports resumable MP4 uploads. The client checklist accepts PDF, JPEG and PNG.
 
 <a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
 
@@ -41,7 +39,7 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-The original portfolio checks covered 157 API unit tests, 37 web tests, 35 integration cases and four Chrome workflows. See [V2 checks](docs/DELIVERY_VERIFICATION.md#v2-local-checks--10-december-2026) for subsequent runs. The [verification record](docs/DELIVERY_VERIFICATION.md) covers accessibility, the verified Next.js 16.4.6 patch and separate open API dependency advisories.
+The [13 December verification](docs/DELIVERY_VERIFICATION.md) covers 178 API unit tests, 44 web tests, 50 integration cases and nine Chrome workflows. Seven transitive dependency advisories remain open.
 
 ## Design exploration
 
@@ -54,7 +52,7 @@ The screens were generated from [build.mjs](docs/design/reference-v2/src/build.m
 
 ## What I would build next
 
-The [roadmap](docs/ROADMAP.md) proposes a studio workflow for requesting, reviewing and handing off website materials. It tracks design gaps, collection rules, planned integrations and the evidence needed for a portfolio demo. The studio mockups are separate from the running app below.
+The [roadmap](docs/ROADMAP.md) freezes the inbox, landing page rewrite and additional screens. If integration work resumes, the first step is read-only MCP with restricted access to approved files. Drive would follow. Neither integration is implemented.
 
 ## Running app screenshots
 
@@ -145,13 +143,13 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 ## Mobile uploads
 
-Set `OWNER_DISPLAY_NAME` in the API environment for the trust header. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review.
+For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies Riverside House. Use *Riverside House · Maya Chen* as the demo request title. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
 
 ## Collection requests
 
 1. Use the project navigation to jump between Requests, Links, Photos and Videos. In **Requests**, choose **+ New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
 2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
-3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Review all pending files before waiving an item. A waiver stops further submissions and preserves approved downloads. Owners can still review existing files after expiry or revocation. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
 
 See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
 

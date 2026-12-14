@@ -98,7 +98,9 @@ Owner sessions protect these endpoints. Requests use UUIDs. The draft body conta
 | `POST /requests/:id/items/:item/review` | Action accept or send_back with submissionId, or waive. A return requires a reason. |
 | `POST /requests/:id/revoke` | Invalidate the link and remove code access |
 | `GET /requests/:id/files/:file` | Owner-only, logged inline download |
-| `GET /requests/:id/files/:file/approved` | Owner-only, logged attachment. Rechecks acceptance and item membership on each call. Pending, returned, superseded or waived files return 404. |
+| `GET /requests/:id/files/:file/approved` | Owner-only, logged attachment. Rechecks acceptance and item membership on each call. Pending, returned and superseded files return 404. A later waiver preserves approvals. |
+
+Owner review works for any non-draft request, even after expiry or revocation. Review cannot restore public access. Waiving means no more files are needed and returns 409 if any active submission still needs review. Acceptance still closes an item when no active submission needs review and no return remains open.
 
 Summary and detail counts are per item. An item represents one deliverable. Two mandatory deliverables need two required items. `maxFiles` is an upper bound. `awaitingReview` counts items with at least one received file to review, including items that also have an open return. `optionalPending` counts untouched optional items directly because the other counts can overlap. `outstanding` counts missing required items and any returned item, including optional returns. Remaining optional pending items do not block completion. Waived items are counted separately from accepted items.
 
@@ -108,7 +110,13 @@ The owner UI submits item order as array order and converts MiB to integer bytes
 
 `GET /public/:token` returns owner and project labels, then item rules and counts once unlocked. `POST /public/:token/unlock` accepts a six-digit code, limited to six attempts per minute. Other public handlers allow 180 requests per minute per IP per handler. Under `/public/:token/items/:item/uploads`, POST creates a session, GET or DELETE on `/:id` reads or cancels it, PUT to `/:id/parts/:part` confirms binary bytes and POST to `/:id/complete` queues validation. The client uses the same digest and part protocol as video.
 
-The unlocked checklist includes expiry, active file numbers, versions and review states. Only outstanding corrections include a target ID and feedback. It omits file names, download links and digests. To replace one file, send its `replacesId` in the upload creation body. The target must be an unresolved return on this item. Missing, stale, duplicate active or foreign targets while replacing return 409. The browser keys resumable replacements by item and target. Ordinary uploads omit this property.
+The unlocked checklist includes expiry, active file numbers, versions and review states. Only outstanding corrections include a target ID and feedback. Active files and outstanding returns show their original `name` and `createdAt` in the scope of this request. A link and its optional code grant access at request level. There is no separate uploader account. The page truncates long names, displays local time and has no file thumbnails. The checklist omits storage keys, upload IDs, digests, download links and previous feedback. Required progress counts submitted or waived items. The file summary counts approvals, returns and pending reviews separately. To replace one file, send its `replacesId` in the upload creation body. The target must be an unresolved return on this item. Missing, stale, duplicate active or foreign targets while replacing return 409. The browser keys resumable replacements by item and target. Ordinary uploads omit this property.
+
+A transfer completed strictly before the request deadline may publish later. Revocation still prevents publication. After link expiry, only `GET /public/:token/items/:item/uploads/:id` remains readable. The token must still match a sent or complete request, the required access cookie must remain valid, the item must belong to that request and the session to that item, and `completedAt < request.expiresAt`. A missing completion, an exact or late completion, revocation or a scope mismatch cannot use this exception (410). The expired checklist, unlock, creation, parts, completion and cancellation stay closed (410).
+
+The public status response adds `requestExpired` for the request deadline. The existing `expiresAt` belongs to the upload session. When `requestExpired` is true, the client shows “Received before the link expired. The sender will review it.” during PROCESSING and on READY. FAILED still shows its error. A revoked link cannot read status.
+
+Terminal worker rejections are `ITEM_CLOSED`, `REQUEST_CLOSED`, `REPLACEMENT_STALE` and `FILE_REJECTED`. The last covers publication checks on original or processed file type and size, including an oversized re-encoded image. It fails on the first attempt with “File validation or processing failed. Choose another file.” Two parallel admissions for the same returned file yield one 201 and one 409.
 
 ## Upload policies
 

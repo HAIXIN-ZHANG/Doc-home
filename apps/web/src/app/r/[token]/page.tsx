@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
+import { ChecklistHeader, FileDetails } from '@/features/collections/checklist-header';
 import { copy } from '@/features/collections/copy';
 import { PublicUpload, readJson } from '@/features/collections/public-upload';
 import type { PublicItem } from '@/features/collections/public-upload';
@@ -31,13 +32,19 @@ function Checklist({ token }: { token: string }) {
   const base = '/api/public/' + encodeURIComponent(token);
   const [data, setData] = useState<Checklist>();
   const [message, setMessage] = useState('');
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (notice = '', requestExpired = false) => {
+    // The receipt remains readable after expiry, but the checklist no longer does.
+    if (requestExpired) {
+      setData(undefined);
+      setMessage(notice);
+      return;
+    }
     try {
       setData(await readJson<Checklist>(base));
-      setMessage('');
+      setMessage(notice);
     } catch {
       setData(undefined);
-      setMessage(copy.unavailable);
+      setMessage(notice === copy.closed ? notice : copy.unavailable);
     }
   }, [base]);
   useEffect(() => {
@@ -50,15 +57,6 @@ function Checklist({ token }: { token: string }) {
     return () => controller.abort();
   }, [base]);
   const items = data && !data.locked ? data.items : [];
-  const required = items.filter((item) => item.required);
-  const remaining = items.filter(
-    (item) => item.status === 'sent_back' || (item.required && item.status === 'pending'),
-  );
-  const covered = required.filter((item) => !['pending', 'sent_back'].includes(item.status)).length;
-  const returned = items.reduce((count, item) => count + item.returns.length, 0);
-  const hasApproved = items.some((item) => item.files.some((file) => file.status === 'accepted'));
-  const reviewing = items.some((item) => item.status === 'uploaded');
-  const resolved = items.some((item) => item.status === 'accepted' || item.status === 'waived');
   const ordered = [...items].sort(
     (a, b) => Number(b.status === 'sent_back') - Number(a.status === 'sent_back'),
   );
@@ -76,6 +74,7 @@ function Checklist({ token }: { token: string }) {
         overflowWrap: 'anywhere',
       })}
     >
+      {message && <p role="alert">{message}</p>}
       {data ? (
         <>
           <header className={css({ display: 'grid', gap: '2' })}>
@@ -130,36 +129,7 @@ function Checklist({ token }: { token: string }) {
             </form>
           ) : (
             <>
-              <section role="status" className={css({ display: 'grid', gap: '2', py: '2' })}>
-                <h2 className={css({ textStyle: 'heading', color: 'action.primary' })}>
-                  {returned
-                    ? copy.corrections(returned)
-                    : remaining.length
-                      ? copy.remaining(remaining.length)
-                      : reviewing
-                        ? copy.done
-                        : resolved
-                          ? copy.accepted
-                          : copy.optionalOnly}
-                </h2>
-                {required.length > 0 && (
-                  <>
-                    <div aria-hidden="true" className={css({ bg: 'border', rounded: 'full', h: '1.5' })}>
-                      <div
-                        className={css({ bg: 'action.primary', rounded: 'full', h: 'full' })}
-                        style={{ width: (covered / required.length) * 100 + '%' }}
-                      />
-                    </div>
-                    <p className={css({ textStyle: 'small', color: 'fg.muted' })}>
-                      {copy.progressLabel(covered, required.length)}
-                    </p>
-                  </>
-                )}
-                {returned > 0 && hasApproved && <p>{copy.keepApproved}</p>}
-                {!remaining.length && (
-                  <p>{reviewing ? copy.note : resolved ? copy.acceptedNote : copy.optionalNote}</p>
-                )}
-              </section>
+              <ChecklistHeader items={items} />
               {ordered.map((item) => (
                 <section key={item.id} className={card} aria-labelledby={item.id}>
                   <h3 id={item.id} className={css({ textStyle: 'heading' })}>
@@ -169,9 +139,12 @@ function Checklist({ token }: { token: string }) {
                     {item.required ? copy.required : copy.optional} · {copy.status[item.status]}
                   </p>
                   {item.instructions && <p>{item.instructions}</p>}
-                  {item.status !== 'waived' && item.files.map((file) => (
+                  {item.status === 'accepted' && <p>{copy.itemComplete}</p>}
+                  {item.status === 'waived' && <p>{copy.waived}</p>}
+                  {item.files.filter(file => item.status !== 'waived' || file.status === 'accepted').map((file) => (
                     <p key={file.slot} className={css({ textStyle: 'small', color: 'fg.muted' })}>
                       {copy.version(file.slot, file.version)} · {file.status === 'accepted' ? copy.status.accepted : copy.waiting}
+                      <FileDetails file={file} />
                     </p>
                   ))}
                   {!['waived', 'accepted'].includes(item.status) && (
@@ -179,7 +152,6 @@ function Checklist({ token }: { token: string }) {
                       {copy.rules(
                         item.allowedTypes.map((t) => copy.types[t]).join(', '),
                         item.maxBytes,
-                        item.count,
                         item.maxFiles,
                       )}
                     </p>
@@ -194,6 +166,7 @@ function Checklist({ token }: { token: string }) {
                         display: 'grid', gap: '1',
                       })}>
                         <strong>{copy.version(file.slot, file.version)} · {copy.replace}</strong>
+                        <FileDetails file={file} />
                         <p>{file.reason}</p>
                       </div>
                       <p className={css({ textStyle: 'small', color: 'fg.muted' })}>
@@ -216,7 +189,6 @@ function Checklist({ token }: { token: string }) {
       ) : (
         !message && <p role="status">{copy.loading}</p>
       )}
-      {message && <p role="alert">{message}</p>}
     </main>
   );
 }

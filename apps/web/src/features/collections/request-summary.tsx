@@ -5,16 +5,20 @@ import type { Summary } from './owner-types';
 const date = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
 const labels = { draft: 'Draft', sent: 'Sent', complete: 'Complete', revoked: 'Revoked' };
 
+function countItems(count: number, label: string) {
+  return count > 0 ? count + (count === 1 ? ' item ' : ' items ') + label : '';
+}
+
 export function RequestSummary({ request, detail = false }: { request: Summary; detail?: boolean }) {
   const { title, status, total, accepted, waived, outstanding, awaitingReview } = request;
   const optional = request.optionalPending;
   const hasQueue = status === 'complete' && awaitingReview > 0;
   const counts = [
-    awaitingReview && awaitingReview + ' to review',
-    outstanding && outstanding + ' awaiting upload',
-    accepted && accepted + ' accepted',
-    waived && waived + ' waived',
-    optional > 0 && optional + ' optional pending',
+    countItems(awaitingReview, 'to review'),
+    countItems(outstanding, 'awaiting upload'),
+    countItems(accepted, 'accepted'),
+    countItems(waived, 'waived'),
+    countItems(optional, 'optional and pending'),
   ]
     .filter(Boolean)
     .join(' · ');

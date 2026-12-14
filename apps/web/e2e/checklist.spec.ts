@@ -99,3 +99,33 @@ test('mobile checklist enforces codes and resumes only the missing PDF part', as
   await expect(code).toBeVisible();
   await owner.dispose();
 });
+
+test('an on-time receipt survives link expiry during processing and after publication', async ({ page }) => {
+  const id = 'badb39ce-52bb-43a4-a7b9-ea9df9debe11';
+  const key = 'dochome:submission:guide';
+  const hash = '1'.repeat(64);
+  const expiresAt = '2026-12-13T01:00:00Z';
+  const receipt = 'Received before the link expired. The sender will review it.';
+  await page.addInitScript(([key, id]) => localStorage.setItem(key, id), [key, id]);
+  // The checklist was loaded while open. Its next read would return 410.
+  await page.route('**/api/public/receipt', route => route.fulfill({ status: 410 }));
+  await page.route('**/api/public/receipt', route => route.fulfill({ json: {
+    locked: false, owner: 'Northbank Studio', project: 'Riverside House', title: 'Guide', expiresAt,
+    items: [{ id: 'guide', title: 'Report', required: true, allowedTypes: ['application/pdf'],
+      maxFiles: 1, maxBytes: 500, files: [], returns: [], status: 'pending', count: 0 }],
+  } }), { times: 1 });
+  let published = false;
+  await page.route('**/items/guide/uploads/' + id, route => route.fulfill({ json: {
+    uploadId: id, state: published ? 'READY' : 'PROCESSING', requestExpired: true, expiresAt,
+    fileName: 'report.pdf', fileSizeBytes: 3, expectedSha256: hash, chunkSizeBytes: 5242880,
+    receivedParts: [{ partNumber: 0, sizeBytes: 3, sha256: hash }], totalParts: 1, receivedBytes: 3,
+    uploadPercent: 100, assetAvailable: false, asset: null, error: null,
+  } }));
+  await page.goto('/r/receipt');
+  await expect(page.getByText(receipt)).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(id);
+  published = true;
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText(receipt);
+  await expect(page.getByText(/Ask the sender for a new link/)).toHaveCount(0);
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull();
+});
