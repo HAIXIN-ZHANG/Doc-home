@@ -4,3 +4,7 @@ packages:
 overrides:
   body-parser: "^2.4.0"
   multer: "^2.5.0"
+  # Keep ESLint's legacy minimatch 3 API intact.
+  "glob@^10": "^14.0.6"
+  "glob@^13": "^14.0.6"
+  "minimatch@^10": "^11.0.13"
