@@ -212,7 +212,7 @@ export function LinksSection({
               key={link.id}
               className={css({
                 bg: 'bg.canvas',
-                rounded: 'lg',
+                rounded: 'row',
                 p: '3',
                 display: 'flex',
                 gap: '3',
@@ -224,17 +224,19 @@ export function LinksSection({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${link.name} (opens in a new tab)`}
                 className={css({
                   flex: '1',
                   minW: '0',
                   overflowWrap: 'anywhere',
                   color: 'action.primary',
-                  rounded: 'sm',
+                  rounded: '6px',
+                  _hover: { color: 'action.primaryHover', textDecoration: 'underline' },
                   _focusVisible: { outline: '2px solid', outlineColor: 'focus.ring' },
                 })}
               >
-                <span className={css({ fontWeight: 'semibold' })}>↗ {link.name}</span>
+                <span className={css({ fontWeight: 'semibold' })}>
+                  <span aria-hidden="true">↗ </span>{link.name}
+                </span>
                 {link.name !== link.url ? (
                   <span
                     className={css({ display: 'block', textStyle: 'small', color: 'fg.muted' })}
@@ -242,6 +244,7 @@ export function LinksSection({
                     {link.url}
                   </span>
                 ) : null}
+                <span className={css({ srOnly: true })}> (opens in a new tab)</span>
               </a>
               <Button
                 visual="danger"

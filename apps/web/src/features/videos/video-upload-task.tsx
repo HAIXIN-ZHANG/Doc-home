@@ -32,10 +32,11 @@ export function VideoUploadTask({
   const canResume = isResumableUpload(status.state);
   return (
     <div
+      role="group"
       aria-label="Video upload task"
       className={css({
-        bg: 'bg.canvas',
-        rounded: 'lg',
+        bg: isStatusUnknown ? 'status.warningSoft' : 'bg.canvas',
+        rounded: 'row',
         p: '4',
         display: 'flex',
         flexDirection: 'column',
@@ -44,13 +45,21 @@ export function VideoUploadTask({
       })}
     >
       <p className={css({ fontWeight: 'semibold', overflowWrap: 'anywhere' })}>{status.fileName}</p>
-      <p role="status">{uploadStatusLabel(status, isStatusUnknown)}</p>
+      <p
+        role="status"
+        className={css({
+          color: isStatusUnknown ? 'status.warning' : status.state === 'FAILED' ? 'status.danger' : 'fg',
+          fontVariantNumeric: 'tabular-nums',
+        })}
+      >
+        {uploadStatusLabel(status, isStatusUnknown)}
+      </p>
       {canResume ? (
         <progress
           max={100}
           value={status.uploadPercent}
           aria-label="Acknowledged video upload"
-          className={css({ w: 'full' })}
+          className={css({ w: 'full', accentColor: 'action.primary' })}
         />
       ) : null}
       <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '3' })}>

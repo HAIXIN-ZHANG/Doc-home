@@ -1,12 +1,14 @@
+> **Archived on 8 Dec 2026.** This records the completed take-home.
+
 # Delivery scope — project links, photos and videos
 
 ## Status and source of truth
 
-The approved expansion is **Links + Photos + Videos with soft deletion**. All seven local increments are complete, including follow-up review fixes and repeatable mixed-asset delivery checks. [Delivery verification](DELIVERY_VERIFICATION.md) records executed commands, coverage and limitations. This does not imply hosted CI, deployment or production readiness.
+The approved expansion is **Links + Photos + Videos with soft deletion**. All seven local increments are complete, including follow-up review fixes and repeatable mixed-asset delivery checks. [Delivery verification](../../DELIVERY_VERIFICATION.md) records executed commands, coverage and limitations. This does not imply hosted CI, deployment or production readiness.
 
 The assessment's follow-up asks for at least two asset types. Photos plus Links reach that checkpoint; Videos add the explicitly chosen resumable upload, asynchronous finalization and queryable status. Keep the scope small around one seeded project. Do not extend project editing, documents or custom fields.
 
-Use [Asset contracts](ASSET_CONTRACTS.md) for the implemented data/API/lifecycle rules and [README](../README.md) for the committed application's setup and recorded verification. This plan supersedes the earlier photo-only delivery boundary and SQLite/local-files expansion proposals. The broader [product blueprint](PRODUCT_BLUEPRINT.md) remains background.
+Use [Asset contracts](../../ASSET_CONTRACTS.md) for the implemented data/API/lifecycle rules and [README](../../../README.md) for the committed application's setup and recorded verification. This plan supersedes the earlier photo-only delivery boundary and SQLite/local-files expansion proposals. The broader [product blueprint](PRODUCT_BLUEPRINT.md) remains background.
 
 | Area | Delivered scope | Retained boundary |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ Keep the existing pnpm workspace, Next.js App Router/React/TypeScript/Panda fron
 
 Asset supplies project association, explicit type, display name, stable ID, creation time and soft-delete marker. LinkDetail owns an external URL. FileDetail owns the private object key, detected MIME/size and optional unique upload association. Type-specific creation remains separate: JSON for links, existing multipart for photos, session/parts for video. Runtime HTTP validation remains necessary even with TypeScript types.
 
-Preserve old photo DTOs/routes during the common-model migration. Never regenerate IDs, overwrite user-added records or move/delete stored originals to achieve schema consistency. Detailed constraints, migration compatibility and public fields are in [the contracts](ASSET_CONTRACTS.md#1-domain-and-persistence).
+Preserve old photo DTOs/routes during the common-model migration. Never regenerate IDs, overwrite user-added records or move/delete stored originals to achieve schema consistency. Detailed constraints, migration compatibility and public fields are in [the contracts](../../ASSET_CONTRACTS.md#1-domain-and-persistence).
 
 ## Upload, storage and failure decisions
 
@@ -54,38 +56,16 @@ Preserve old photo DTOs/routes during the common-model migration. Never regenera
 - Soft deletion retains completed metadata and originals. Active queries/content requests exclude tombstones. Temporary canceled/failed/expired parts still require retryable cleanup; full object inventory reconciliation is deferred.
 - READY means stored and available, not guaranteed playable in every browser. Native MP4 playback and Range need real-media validation. No transcoding, generated posters, streaming manifests or CDN.
 
-The parameter values, HTTP results, lifecycle transitions and uncertainty handling are specified in [Asset contracts](ASSET_CONTRACTS.md). Do not silently substitute a different state model in implementation drafts.
+The parameter values, HTTP results, lifecycle transitions and uncertainty handling are specified in [Asset contracts](../../ASSET_CONTRACTS.md). Do not silently substitute a different state model in implementation drafts.
 
-## Design reference
-
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282)
-
-One page, **Doc-home · Design and architecture**, contains five review areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. It includes editable variables and component specimens, the mixed-assets view, upload/recovery and deletion references, and the six-table database model. Short English Design notes explain intent and boundaries. Original photo layouts are retained in the responsive area; the separate old page has been removed. This is review material, not a runnable prototype or an automatically synchronized component library.
-
-Keep Inter, existing Panda semantic roles, preset spacing/radii and Button recipe. Shared `AssetSection` handles heading/count/description structure; `LinksSection`, photo components and `VideosSection` own their type-specific forms, previews and deletion feedback. Reuse the current 20px mobile and 32px tablet/desktop page padding; the earlier 24px design suggestion is superseded to avoid unnecessary layout churn. Mobile is one column, tablet two photo columns, desktop three; uploads and viewers must fit narrow screens.
-
-Current running-app captures include all three asset types: [Desktop](images/mixed-assets-desktop.jpg) · [Tablet](images/mixed-assets-tablet.jpg) · [Mobile](images/mixed-assets-mobile.jpg). Use these for the delivered UI; the photo-only captures below record an earlier checkpoint.
-
-### Historical photo-only screenshots
-
-Figma references and running-app screenshots are separate evidence. The app captures show local sample uploads, not photos created by the seed. List order is newest first, so it differs from the illustrative Figma order.
-
-| View | Figma design | Running app |
-| --- | --- | --- |
-| Desktop (1440px) | [Design](images/photo-management-desktop.png) | [Implementation](images/app-desktop.png) |
-| Tablet (834px) | [Design](images/photo-management-tablet.png) | [Implementation](images/app-tablet.png) |
-| Mobile (390px) | [Design](images/photo-management-mobile.png) | [Implementation](images/app-mobile.png) |
-
-[Empty-state design](images/photo-management-empty.png). Sample construction photos are illustrative project records, not customer evidence: [site overview — Dhaniel Hartono](https://unsplash.com/photos/PCDK46BCeh4), [site progress — shraga kopstein](https://unsplash.com/photos/7ypbeAK9t4E), [roof framing — Avel Chuklanov](https://unsplash.com/photos/IB0VA6VdqBw), via Unsplash. These are JPG examples; PDF/DOC support remains outside this slice.
-
-Historical increment 3 evidence: [390px layout with long URL](images/links-mobile.png); 320px had no horizontal overflow. Native confirmation automation was blocked at that checkpoint; increment 7 subsequently verified confirmed link/photo/video deletion in Chrome.
+The original design and development captures have been retired. See the [demo sources](../../images/CREDITS.md).
 
 ## Verification and completion
 
-The [verification record](DELIVERY_VERIFICATION.md) distinguishes the latest unit/component checks from earlier PostgreSQL/S3Mock, browser and local build results. Asset migration/link/photo and video integration have committed opt-in Jest suites totaling 35 cases and an isolated Docker runner; the integration runner applies migrations only to its disposable database. It covers the mixed-asset HTTP/SQL/storage boundary, not real AWS behavior. Increment 7 adds a committed opt-in browser runner with four serial mixed-asset workflows and real landscape/derived portrait media.
+The [verification record](../../DELIVERY_VERIFICATION.md) distinguishes the latest unit/component checks from earlier PostgreSQL/S3Mock, browser and local build results. Asset migration/link/photo and video integration have committed opt-in Jest suites totaling 35 cases and an isolated Docker runner; the integration runner applies migrations only to its disposable database. It covers the mixed-asset HTTP/SQL/storage boundary, not real AWS behavior. Increment 7 adds a committed opt-in browser runner with four serial mixed-asset workflows and real landscape/derived portrait media.
 
 Verification was added alongside each implementation increment. Commit 2 replaced hard-delete test expectations and verified old-data preservation, idempotency, object retention and guarded rollback on disposable data. Commit 3 verified common-model migration/backward compatibility on disposable data, including active/deleted records, old routes, object keys, transactional creation and guarded downgrade. Video protocol/finalizer tests belong with commits 4–5, frontend behavior tests with commit 6. Commit 7 adds cross-boundary evidence and real H.264/AAC landscape/portrait playback, seeking and deletion checks.
 
 Keep existing records/object data intact. Do not reset volumes, install dependencies or access cloud services as an implicit part of these steps. Review schema changes and document rollback limits before running them. Future authorization, audit, retention periods, restore UI, production AWS behavior, multi-instance processing and deployment remain explicitly incomplete.
 
-Increment 6 first verified landscape playback. Increment 7 added portrait track orientation, PNG/JPEG, confirmed deletion, missing-session recovery and 1440/834/390/320px layouts. Test input videos remain outside Git; selected documentation screenshots are committed. Use [delivery verification](DELIVERY_VERIFICATION.md) for the current counts and execution boundaries rather than historical checkpoint totals.
+Increment 6 first verified landscape playback. Increment 7 added portrait track orientation, PNG/JPEG, confirmed deletion, missing-session recovery and 1440/834/390/320px layouts. Test input videos remain outside Git; selected documentation screenshots are committed. Use [delivery verification](../../DELIVERY_VERIFICATION.md) for the current counts and execution boundaries rather than historical checkpoint totals.

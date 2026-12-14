@@ -22,45 +22,91 @@ export function ProjectAssetsPage({
   deletingPhotoId,
   deletionBlocked,
   initialLinks,
+  requests,
   initialVideos,
 }: ProjectPhotos & {
   children?: ReactNode;
   initialLinks?: LinkAsset[];
+  requests?: React.ReactNode;
   initialVideos?: VideoAsset[];
 } & PhotoDeleteActions) {
   return (
     <ProjectAssetsLayout>
-      <section
-        aria-labelledby="project-name"
-        className={css({ display: 'flex', flexDirection: 'column', gap: '2', minW: '0' })}
+      <div
+        className={css({
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '3',
+        })}
       >
-        <p className={css({ fontSize: 'xs', letterSpacing: '0.08em', color: 'fg.muted' })}>
-          {project.id === DEMO_PROJECT_ID ? 'DEMO PROJECT' : 'PROJECT'}
-        </p>
-        <h1 id="project-name" className={css({ textStyle: 'pageTitle', overflowWrap: 'anywhere' })}>
-          {project.name}
-        </h1>
-        <p
-          className={css({
-            display: 'flex',
-            gap: '2',
-            alignItems: 'flex-start',
-            textStyle: 'small',
-            color: 'fg.muted',
-            overflowWrap: 'anywhere',
-          })}
+        <section
+          aria-labelledby="project-name"
+          className={css({ display: 'flex', flexDirection: 'column', gap: '2', minW: '0' })}
         >
-          <Image
-            src="/icons/pin.svg"
-            width={18}
-            height={18}
-            alt=""
-            unoptimized
-            className={css({ flexShrink: 0 })}
-          />
-          {project.address}
-        </p>
-      </section>
+          <p className={css({ textStyle: 'caption', fontWeight: 'semibold', color: 'action.primary' })}>
+            {project.id === DEMO_PROJECT_ID ? 'DEMO PROJECT' : 'PROJECT'}
+          </p>
+          <h1 id="project-name" className={css({ textStyle: 'pageTitle', overflowWrap: 'anywhere' })}>
+            {project.name}
+          </h1>
+          <p
+            className={css({
+              display: 'flex',
+              gap: '2',
+              alignItems: 'flex-start',
+              textStyle: 'small',
+              color: 'fg.muted',
+              overflowWrap: 'anywhere',
+            })}
+          >
+            <Image
+              src="/icons/pin.svg"
+              width={18}
+              height={18}
+              alt=""
+              unoptimized
+              className={css({ flexShrink: 0 })}
+            />
+            {project.address}
+          </p>
+        </section>
+        {requests && (
+          <nav
+            aria-label="Project sections"
+            className={css({
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              columnGap: { mobile: '3', tablet: '5' },
+            })}
+          >
+            {['Requests', 'Links', 'Photos', 'Videos'].map((label) => (
+              <a
+                key={label}
+                href={'#' + label.toLowerCase() + '-heading'}
+                className={css({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  minH: '11',
+                  color: 'action.primary',
+                  textStyle: 'label',
+                  _hover: { textDecoration: 'underline', textUnderlineOffset: '4px' },
+                  _focusVisible: {
+                    outline: '2px solid',
+                    outlineColor: 'focus.ring',
+                    outlineOffset: '2px',
+                  },
+                })}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+      {requests}
       <LinksSection projectId={project.id} initialLinks={initialLinks} />
       <AssetSection
         headingId="photos-heading"
@@ -76,7 +122,8 @@ export function ProjectAssetsPage({
               bg: 'bg.surface',
               borderWidth: '1px',
               borderColor: 'border',
-              rounded: 'xl',
+              rounded: 'row',
+              boxShadow: 'surface',
               p: { mobile: '6', tablet: '12' },
               display: 'flex',
               flexDirection: 'column',

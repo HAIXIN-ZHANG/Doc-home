@@ -1,6 +1,6 @@
 # Architecture and UI foundations
 
-The design is sized for one take-home project: a small modular API and one coherent project view. The important boundaries are explicit in code; there is no generic service/repository hierarchy or new infrastructure to operate.
+One Next.js view brings together requests, project links, photos and videos. A modular NestJS API owns storage, validation and publication on a single local instance.
 
 ## System overview
 
@@ -24,6 +24,14 @@ flowchart LR
 
 Both apps run locally; Compose runs only PostgreSQL and S3Mock. The browser does not access the database or object storage directly. The worker runs inside the API process, using persisted upload state; it is not a separate service or a production queue. The current deployment model is one API instance.
 
+## Owner authentication
+
+A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. The login endpoint limits guesses per IP and checks the configured scrypt digest. Logout deletes the row before clearing the cookie.
+
+## Owner review
+
+Project navigation uses heading anchors so changing sections preserves unfinished edits. The project route supplies a Requests section under the existing query provider. The project-scoped query caches summaries. Returning to the list applies the last confirmed summary before reloading, without caching file details or sharing credentials. The selected detail is refreshed explicitly and replaced by each review response. Stable item keys keep edited fields attached to the right item during keyboard and drag reordering. The browser holds the newly issued link and optional code only in component state. Review and upload views prioritize received and returned items respectively without changing saved checklist order. Native PDF and image previews use the authenticated API directly, so every fetch is logged.
+
 ## Frontend ownership
 
 `features/project-assets` owns project composition, the QueryClient boundary and the initial server read. It fetches the mixed list once, validates the response and adapts photo metadata to the existing photo view contract. Each creation feature owns its input, mutation and recovery behavior. The public `/projects/:projectId/photos` URL remains compatible.
@@ -45,15 +53,13 @@ Browser response types are runtime-validated, not simply cast from `response.jso
 
 ## Design system
 
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) is the single **Doc-home · Design and architecture** page, organized into five areas: tokens; components and recipes; responsive layouts; frontend behavior; backend and database. The original photo layouts are retained within the responsive area, alongside the current mixed-assets view and upload/recovery states in the frontend area. The separate old page has been removed.
-
-Short English Design notes explain intent, module ownership and trade-offs for reviewers and AI-assisted development. They supplement the code and this document; they do not establish runtime behavior or replace validation.
+The [original Figma reference](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) records the workspace layout and upload states. The current theme uses Inter, neutral surfaces and evergreen controls from the product palette in [reference v2](design/reference-v2/src/tokens.css). The separate [broker concept](design/) remains unbuilt.
 
 [Panda configuration](../apps/web/panda.config.ts) is the source for semantic colors, typography, responsive names and component recipes.
 
 | Layer | Examples / rule |
 | --- | --- |
-| Primitive tokens | Brand colors, Inter font, preset spacing/radius scale |
+| Primitive tokens | Brand colors, Inter font, spacing, control and row radii, surface shadows |
 | Semantic roles | `bg.surface`, `bg.canvas`, `bg.media`, `bg.accentSubtle`, `fg.muted`, `action.primary`, `status.danger`, `focus.ring` |
 | Typography | `pageTitle`, `heading`, `body`, `small`, `label` |
 | Recipes | `button`, `textInput`, `assetSection`; runtime variants have their small necessary styles emitted |
@@ -142,11 +148,37 @@ erDiagram
 - `video_uploads` and `upload_parts` describe work in progress. A session can exist without a published file. A published video has one unique upload association; photo file details have no upload association. Temporary part records can be cleaned up after completion.
 - `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. All shown foreign keys use `ON DELETE RESTRICT`; soft deletion does not delete these rows or completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
 
+## Uploader access
+
+Only the SHA-256 digest of a link token is persisted. A successful access-code check sets an expiring HttpOnly grant derived from the current token. Regeneration changes the grant. Every public upload operation verifies the request, item and session association. Admission and publication both check limits under a request lock. The browser retains the session identifier for recovery.
+
+## Collection requests
+
+Requests own ordered items. Accepted, received and superseded submissions keep a unique upload reference. Owner decisions and publication lock the request row before reading current item state. Review and access events are persisted in PostgreSQL. Required coverage and review work are separate. Completion requires all required items accepted or waived, with no outstanding return. An optional replacement may still be pending review after required coverage is met.
+
+The [file revisions migration](../apps/api/src/database/migrations/1792627200005-file-revisions.ts) assigns separate slots to historical submissions, all at v1. It uses the latest return event to associate the one surviving reason on each returned item. Previously overwritten feedback cannot be recovered. Back up before migrating. Downgrade refuses to drop persisted return history or replacement sessions.
+
+New uploads bind to one returned submission at admission. A partial unique index prevents duplicate active sessions for the same target. Publication rechecks the target under the request lock, inserts the next version and marks its predecessor superseded in one transaction. An unrelated session cannot consume a reserved replacement slot. No original bytes are discarded.
+
+### Transfer deadlines and review
+
+The [completion migration](../apps/api/src/database/migrations/1792627200006-upload-completion.ts) records the first verified transfer completion in the same transaction as the transition to processing. Queue delay and retries never move that timestamp. For already queued legacy uploads, only a worker start or the migration time provides an upper bound. A legacy upload with no evidence of timely completion can therefore be refused. Drain queued documents before rolling this migration back.
+
+Publication checks revocation and the completion timestamp under the request lock. Owner review requires a non-draft request and cannot reopen a revoked link. Waiving an item ends collection. It preserves approved downloads and requires reviewing any pending files first.
+
+An exception inside the publication callback precedes COMMIT. A business refusal becomes a terminal failure immediately. A transient failure follows the ordinary retry policy. After a successful callback a lost COMMIT reply can hide a successful publication. In that case the worker retains the object and checks the upload association before retrying. The service retains final objects conservatively, including possible unreferenced objects after rejection. Temporary parts use the normal cleanup path.
+
+## Shared upload engine
+
+**Naming debt.** `VideoUpload`, the `video_uploads` table and the `InvalidVideo` validation error also cover document uploads. Keep these historical names until a separate compatibility review.
+
+The upload service and worker in `apps/api/src/uploads` use the existing session and manifest tables. Existing rows default to MP4. Each policy defines accepted types, maximum bytes, byte validation, publication and a lookup for uncertain commits. The worker verifies the original digest before applying image orientation and stripping metadata. The published digest covers the resulting bytes.
+
 ## Video invariants and decisions
 
 | Decision | Reason and trade-off |
 | --- | --- |
-| 20 MiB, 5 MiB parts, two browser workers | Bounded assessment upload protocol; not a long-video scalability claim |
+| 20 MiB, 5 MiB parts, two browser workers | Limits memory use during transfer and assembly |
 | Four active/reserved sessions, four receiving requests | Bounds admission and byte buffering for one API instance; temporary reservation is not S3 free capacity |
 | PostgreSQL session/manifest | Progress and queued work survive process restart; in-memory flags are not a durable queue |
 | Row locks around registration/state transitions | A late part cannot undo cancel/complete; browser byte reception and S3 writes happen outside SQL locks |
@@ -170,4 +202,4 @@ Soft deletion sets its first timestamp once and retains completed metadata, orig
 
 ## What verification proves
 
-Unit/component tests cover parsing, request boundaries and state/UI outcomes. Disposable PostgreSQL/S3Mock tests exercise real HTTP/SQL/bytes with selected failure injection. Chrome E2E covers the complete mixed-asset flows and responsive layouts. [Delivery evidence](DELIVERY_VERIFICATION.md) records counts, commands and remaining gaps. This is separate from real AWS, other browsers, high-load behavior, user authorization or candidate understanding of AI-assisted work.
+Unit/component tests cover parsing, request boundaries and state/UI outcomes. Disposable PostgreSQL/S3Mock tests exercise real HTTP/SQL/bytes with selected failure injection. Chrome E2E covers the complete mixed-asset flows and responsive layouts. [Delivery evidence](DELIVERY_VERIFICATION.md) records counts, commands and remaining gaps. This is separate from real AWS, other browsers, high-load behavior, user authorization.

@@ -11,6 +11,15 @@ export class VideoUpload {
   @Column({ name: 'project_id', type: 'uuid' })
   projectId!: string;
 
+  @Column({ name: 'item_id', type: 'uuid', nullable: true })
+  itemId!: string | null;
+
+  @Column({ name: 'replaces_id', type: 'uuid', nullable: true })
+  replacesId!: string | null;
+
+  @Column({ name: 'mime_type', type: 'text', default: 'video/mp4' })
+  mimeType!: string;
+
   @Column({ type: 'varchar', length: 255 })
   name!: string;
 
@@ -28,6 +37,9 @@ export class VideoUpload {
 
   @Column({ name: 'attempt_started_at', type: 'timestamptz', nullable: true })
   attemptStartedAt!: Date | null;
+
+  @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
+  completedAt!: Date | null;
 
   @Column({ name: 'attempt_deadline', type: 'timestamptz', nullable: true })
   attemptDeadline!: Date | null;

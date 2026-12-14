@@ -18,6 +18,8 @@ try {
     .orIgnore()
     .execute();
   console.info(`Demo project ready: ${demoProject.id}`);
+  // The client is a label on the demo request. Only the project is persisted here.
+  console.info(`Northbank Studio · Request homepage illustrations from Maya Chen for ${demoProject.name}.`);
 } finally {
   if (dataSource.isInitialized) await dataSource.destroy();
 }

@@ -1,23 +1,75 @@
-# DocHome · Project media workspace
+# DocHome
 
-Riverside House brings reference links, site photos and walkthrough videos into one project view. The most interesting case is a video upload interrupted halfway through. After a refresh, the user can reselect the original MP4 and send only the missing parts.
+**Which illustration is approved for the website?** Northbank Studio is developing the Riverside House site for Maya Chen. Maya sends three illustrations. Two need revisions, and the second correction arrives first. DocHome keeps the feedback, versions and approval for each file together.
 
-[Run locally](#start-locally) · [Recovery walkthrough](#recovery-walkthrough) · [System architecture](docs/ARCHITECTURE.md#system-overview) · [Verification record](docs/DELIVERY_VERIFICATION.md)
+[Run locally](#start-locally) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/DELIVERY_VERIFICATION.md) · [Scope](docs/ROADMAP.md)
 
-[![Riverside House with links, photos and video in the desktop workspace](docs/images/mixed-assets-desktop.jpg)](docs/images/mixed-assets-desktop.jpg)
+## Website launch walkthrough
 
-## Delivery decision · 2026-12-03
+1. **Collect.** Northbank Studio shares a private link for *Riverside House · Maya Chen*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
+2. **Return two files.** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](docs/images/revisions/studio-client.png) shows each filename beside its own feedback.
+3. **Replace file 2 first.** Maya uploads `coast.png`. It becomes file 2 v2. [File 1 still needs work](docs/images/revisions/studio-partial.png), and the river stays approved.
+4. **Choose what to publish.** The [developer’s review](docs/images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list.
 
-The [seven planned increments](docs/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) for the Sync Technologies take-home are complete. Preserve this single-project implementation as a full-stack engineering case study. Keep the larger product blueprint on hold. A renovation journal would need evidence of repeated use before expanding the scope.
+The [Chrome walkthrough](apps/web/e2e/review.spec.ts) uses a local production build, fictional participants and [original demo artwork](docs/images/CREDITS.md#website-illustrations).
 
-**Next session:** run the [integration and browser checks](#check-the-project) with disposable storage and non-sensitive MP4s. Record the revision and results, then capture the walkthrough below. Review a v1.0.0 tag once the checks pass and the recording is linked. The local demo has a single API instance, a 20 MiB video limit and no authentication.
+## Upload recovery
+
+The project media workspace supports resumable MP4 uploads. The client checklist accepts PDF, JPEG and PNG.
+
+<a href="docs/images/recovery.gif"><img src="docs/images/recovery.gif" width="480" alt="After a reload, DocHome restores 53% progress, rejects a changed file and publishes the original after one missing part uploads."></a>
+
+**25 seconds in Chrome.** Parts 0 and 2 survived a reload. A different file of the same size was rejected. Only part 1 was sent on resume. [Still frame](docs/images/recovery-poster.png) · [Repeat the walkthrough](#recovery-walkthrough).
+
+## What this project demonstrates
+
+- **Resumable uploads.** The [React hook](apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](apps/api/src/uploads/upload-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
+- **Safe recovery after a lost commit reply.** [Integration tests](apps/api/src/videos/videos.integration.spec.ts) simulate a successful SQL commit that looks like a failure and check for one intact publication.
+- **Durable processing.** The [worker](apps/api/src/uploads/upload-worker.ts) scans PostgreSQL for unfinished work after a restart.
+- **Runtime validation.** The [API](apps/api/src/photos/photo-upload.pipe.ts) inspects photo signatures. The [web client](apps/web/src/features/project-assets/project-assets-types.ts) checks asset types and project IDs.
+- **Verification.** [CI](.github/workflows/ci.yml) checks affected apps. The local [Chrome suite](apps/web/e2e/mixed-assets.spec.ts) compares resumed requests with the server’s missing parts.
+
+## Architecture
+
+The Next.js workspace talks to a NestJS API. PostgreSQL holds metadata and upload progress. S3Mock stores file bytes. The worker runs inside the API process. [See the system diagram](docs/ARCHITECTURE.md#system-overview).
+
+## Key decisions and trade-offs
+
+A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. Soft deletion hides an asset while retaining its original. If a database write has an uncertain outcome, the API keeps the object and logs its identifiers. That protects referenced files at the cost of possible orphaned bytes.
+
+## Checks that ran
+
+The [13 December verification](docs/DELIVERY_VERIFICATION.md) covers 178 API unit tests, 44 web tests, 50 integration cases and nine Chrome workflows. Seven transitive dependency advisories remain open.
+
+## Design exploration
+
+These screens explore a different, unbuilt product direction where a broker arranges material into a page to share with a client. The running workspace appears in [Running app screenshots](#running-app-screenshots).
+
+<a href="docs/design/reference-v2/png/01-merchant-editor.png"><img src="docs/design/reference-v2/png/01-merchant-editor.png" width="46%" alt="Unbuilt merchant editor"></a>
+<a href="docs/design/reference-v2/png/04-mobile-client.png"><img src="docs/design/reference-v2/png/04-mobile-client.png" width="46%" alt="Unbuilt client journey on mobile"></a>
+
+The screens were generated from [build.mjs](docs/design/reference-v2/src/build.mjs) and [tokens.css](docs/design/reference-v2/src/tokens.css). See the [design notes and rendering instructions](docs/design/).
+
+## What I would build next
+
+The [roadmap](docs/ROADMAP.md) freezes the inbox, landing page rewrite and additional screens. If integration work resumes, the first step is read-only MCP with restricted access to approved files. Drive would follow. Neither integration is implemented.
+
+## Running app screenshots
+
+Riverside House is a fictional project. These full-page Chrome captures use the production build and [CC0 construction media](docs/images/CREDITS.md). Select a view to inspect it at full size.
+
+| [Desktop · 1440 px](docs/images/mixed-assets-desktop.jpg) | [Tablet · 834 px](docs/images/mixed-assets-tablet.jpg) | [Mobile · 390 px](docs/images/mixed-assets-mobile.jpg) |
+| --- | --- | --- |
+| <img src="docs/images/mixed-assets-desktop.jpg" width="400" alt="Desktop workspace with a three-column photo gallery"> | <img src="docs/images/mixed-assets-tablet.jpg" width="216" alt="Tablet workspace with two photo columns"> | <img src="docs/images/mixed-assets-mobile.jpg" width="84" alt="Mobile workspace with stacked cards"> |
 
 ## Recovery walkthrough
+
+The recording covers the interruption and recovery. This longer manual exercise also checks persistence, playback and deletion.
 
 | Time | Action | What to watch |
 | --- | --- | --- |
 | 0–15s | Open Riverside House and add a reference link and a photo. | Both survive a refresh. |
-| 15–35s | Block the request matching `*/uploads/*/parts/1` in browser developer tools and upload a 12 MiB MP4. | At least one part can be acknowledged before recovery. |
+| 15–35s | Block the request matching `*/uploads/*/parts/1` in browser developer tools and upload an MP4 over 10 MiB and up to 20 MiB. | At least one part can be acknowledged before recovery. |
 | 35–55s | Remove the block, refresh, choose **Resume upload** and select a different MP4. | The file check rejects the replacement. |
 | 55–75s | Reselect the original and inspect the part requests. | Confirmed parts are reused. Publication follows server verification. |
 | 75–90s | Play, seek, confirm deletion and refresh. | The video disappears. Soft deletion retains the original object. |
@@ -40,7 +92,7 @@ flowchart TD
     J -->|Already published and active| I
 ```
 
-A lost database reply can follow a successful commit. The [worker](apps/api/src/videos/video-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
+A lost database reply can follow a successful commit. The [worker](apps/api/src/uploads/upload-worker.ts) checks for an existing publication before another attempt. Deleting the object immediately could break a valid video. See [storage trade-offs](docs/ARCHITECTURE.md#sql-and-object-storage-are-not-one-transaction).
 
 **Stack:** Next.js / React / Panda CSS, NestJS, TypeORM / PostgreSQL, AWS SDK / local Adobe S3Mock. Source and tests use TypeScript. No cloud account is required.
 
@@ -52,6 +104,13 @@ Requirements: Node.js >=24, pnpm 10.24.0 and Docker. From the repository root:
 pnpm install --frozen-lockfile
 # First setup only; keep an existing local environment file.
 test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+# In zsh, supply the owner password via stdin without placing it in shell history.
+read -rs 'password?Owner password: '
+printf '%s' "$password" | pnpm --filter api owner:hash
+unset password
+# Set OWNER_EMAIL and paste the printed hash into OWNER_PASSWORD_HASH in apps/api/.env.
+# Generate SESSION_SECRET locally and copy it into the same file.
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
 docker compose up -d --wait db object-storage
 pnpm --filter api migration:run
 pnpm --filter api seed
@@ -82,6 +141,18 @@ Compose does **not** read `apps/api/.env`. If changing PostgreSQL credentials, u
 
 Docker runs storage only; web/API run with pnpm. `docker compose down` retains named volumes; **`down -v` deletes database and file data**. Schema synchronization/startup migrations are disabled. Apply pending migrations before starting an existing installation; `migration:revert` undoes one migration and may be refused to protect retained data. S3Mock does not enforce AWS IAM.
 
+## Mobile uploads
+
+For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies Riverside House. Use *Riverside House · Maya Chen* as the demo request title. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
+
+## Collection requests
+
+1. Use the project navigation to jump between Requests, Links, Photos and Videos. In **Requests**, choose **+ New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
+2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Review all pending files before waiving an item. A waiver stops further submissions and preserves approved downloads. Owners can still review existing files after expiry or revocation. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
+
+See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
+
 ## Try the workflows
 
 - **Links:** add an HTTP/HTTPS URL with an optional name. Blank names display the complete URL. Links open safely in a new tab; the API does not fetch the destination.
@@ -92,13 +163,21 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 The native player supports play/pause/seek, no autoplay and portrait/landscape containment. READY confirms publication, not compatibility with every MP4 codec.
 
-## Running app screenshots
+## Recreate the demo
 
-Full-page captures of the local development app with sample data, including Links, Photos and Videos. These show rendered layouts, not additional functional-test results.
+The [seed](apps/api/src/database/seed.ts) inserts only Riverside House at 24 Sample Street, Perth WA. Running it again preserves edits and assets. Use a fresh local database for an empty project. Add the following records through the UI.
 
-| Desktop · 1440px | Tablet · 834px | Mobile · 390px |
-| --- | --- | --- |
-| [Full screenshot](docs/images/mixed-assets-desktop.jpg) | [Full screenshot](docs/images/mixed-assets-tablet.jpg) | [Full screenshot](docs/images/mixed-assets-mobile.jpg) |
+1. Add **Riverside site plan** with the illustrative URL `https://example.org/riverside/site-plan`.
+2. Download the three JPEGs in [media credits](docs/images/CREDITS.md). Use the listed local names and upload them in table order. For the captured sizes, auto-orient each original, resize to 1920 px wide and export as JPEG at quality 90 with Sharp. Each file must be at most 5 MiB.
+3. Save the linked excavator WebM outside the repository as `earthworks.webm`. With an existing FFmpeg installation that supports H.264, prepare a silent multipart sample in that directory.
+
+```sh
+ffmpeg -i earthworks.webm -t 12 -an -vf scale=1280:-2 -c:v libx264 -pix_fmt yuv420p \
+  -b:v 8M -minrate 8M -maxrate 8M -bufsize 16M -x264-params nal-hrd=cbr \
+  -movflags +faststart "Riverside earthworks.mp4"
+```
+
+Check that the MP4 is over 10 MiB and at most 20 MiB, then use it for the [recovery walkthrough](#recovery-walkthrough). This FFmpeg command is an alternative recipe. The recorded sample used Chrome and macOS avconvert as described in the [credits](docs/images/CREDITS.md).
 
 ## Read the code
 
@@ -114,16 +193,15 @@ apps/web/panda.config.ts  Design tokens, semantic roles, typography and control 
 apps/api/src/
   assets/                Shared asset model, typed responses, mixed reads and soft deletion
   photos/                Existing image validation, upload and bounded read-time resizing
-  videos/                Upload sessions/manifests, request limits and durable finalizer
+  uploads/               Shared sessions, manifests, integrity checks and durable finalizer
+  videos/                Video HTTP boundary and MP4 publication policy
   storage/               S3 byte transport; no media or publication business rules
   projects/              Project entity, lookup and seeded project context
   database/              Connection configuration, explicit migrations and repeatable seed
   http/                  Request IDs/logging and sanitized error responses
 ```
 
-[Figma design and architecture](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=66-282) brings tokens, components/recipes, responsive layouts, frontend behavior and backend/database design onto one review page. The original photo layouts are included as responsive references; the separate old page has been removed.
-
-Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence. The [delivery plan](docs/PROJECT_ASSETS_SCOPE_DELIVERY_PLAN.md) records the seven original commit boundaries; [product blueprint](docs/PRODUCT_BLUEPRINT.md) is future direction.
+Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset contracts](docs/ASSET_CONTRACTS.md) for data/API/lifecycle details. [Delivery verification](docs/DELIVERY_VERIFICATION.md) separates unit, emulator and real-browser evidence.
 
 Entities live with their owning business modules; `database/` owns database setup and migrations.
 
@@ -131,7 +209,7 @@ The public page URL remains `/projects/:projectId/photos` for compatibility; its
 
 ## HTTP API
 
-Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Project association checks are not user authorization; authentication is outside this scope.
+Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Sign in at `/login`. Owner routes require a signed, expiring session cookie. See [session details](docs/ASSET_CONTRACTS.md#owner-sessions).
 
 | Method / path | Behavior |
 | --- | --- |
@@ -160,7 +238,7 @@ pnpm --filter web test
 pnpm build
 ```
 
-Unit/component checks need no Docker or environment file. The recorded local web production build uses `pnpm --filter web exec next build --webpack` because this executor previously restricted Turbopack's port binding; CI retains the normal build. Coverage reports are optional (`test:coverage` in each app) and ignored by Git.
+Unit/component checks need no Docker or environment file. The production screenshots use the default Turbopack build. The E2E runner uses Webpack. Coverage reports are optional (`test:coverage` in each app) and ignored by Git.
 
 For real PostgreSQL/S3Mock checks, have Docker and the existing `postgres:17-alpine` / `adobe/s3mock:5.2.3` images available:
 
@@ -178,8 +256,8 @@ pnpm test:e2e
 
 Both runners create disposable storage, preserve normal volumes and remove only their own containers. E2E builds/starts both apps, creates PNG/JPEG fixtures and prints an external screenshot/log directory. Input videos and generated test artifacts stay outside Git; selected documentation screenshots are committed separately. Neither runner installs dependencies or pulls images. Test ports default to 33500/33501; override `E2E_WEB_PORT`/`E2E_API_PORT` if occupied.
 
-[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only push diffs skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
+[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only pushes with a comparison base skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
 
 ## Deliberate limits
 
-One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. No auth, malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. These are assessment boundaries, not production guarantees.
+One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. Single owner. No malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.

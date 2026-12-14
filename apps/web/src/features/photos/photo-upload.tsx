@@ -78,7 +78,7 @@ export function PhotoUpload({ projectId, refreshPhotos, blocked = false }: Photo
       aria-labelledby="upload-heading"
       aria-busy={busy}
       className={css({
-        bg: 'bg.surface', borderWidth: '1px', borderColor: 'border', rounded: 'xl',
+        bg: 'bg.surface', borderWidth: '1px', borderColor: 'border', rounded: 'row', boxShadow: 'surface',
         p: '6', display: 'flex', flexDirection: 'column', gap: '4', minW: '0',
       })}
     >

@@ -19,7 +19,7 @@ export function VideoCard({
   return (
     <li
       className={css({
-        rounded: 'lg',
+        rounded: 'row',
         borderWidth: '1px',
         borderColor: 'border',
         overflow: 'hidden',
@@ -41,7 +41,7 @@ export function VideoCard({
           MP4 · {(video.sizeBytes / 1024 / 1024).toFixed(1)} MiB
         </p>
         {hasPlaybackError ? (
-          <p role="alert">
+          <p role="alert" className={css({ color: 'status.danger', textStyle: 'small' })}>
             This video could not be played. Your browser may not support its format, or the file may
             be unavailable.
           </p>

@@ -23,7 +23,7 @@ export function PhotoCard({ projectId, photo, onDelete, deletingPhotoId, deletio
     : `${Math.max(1, Math.round(photo.sizeBytes / 1024))} KiB`;
 
   return (
-    <li className={css({ bg: 'bg.surface', borderWidth: '1px', borderColor: 'border', rounded: 'xl', overflow: 'hidden', minW: '0' })}>
+    <li className={css({ bg: 'bg.surface', borderWidth: '1px', borderColor: 'border', rounded: 'row', boxShadow: 'surface', overflow: 'hidden', minW: '0' })}>
       <div className={css({ position: 'relative', h: '230px', bg: 'bg.subtle' })}>
         {previewFailed ? (
           <div role="img" aria-label={`Preview unavailable for ${photo.originalName}`} className={css({ h: 'full', display: 'grid', placeItems: 'center', color: 'fg.muted', textStyle: 'small' })}>
