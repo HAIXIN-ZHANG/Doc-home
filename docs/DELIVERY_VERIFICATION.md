@@ -2,7 +2,7 @@
 
 ## PR #7 local verification · 14 December 2026
 
-Tested `fix/v2-review` at `f02b726e2a82a475f4b8d43b299d99ae95cf16d0` with only the three review notes pending. Node 24.14.1 and pnpm 10.24.0 ran the checks below. The integration and browser runners used disposable PostgreSQL and S3Mock containers and synthetic MP4s. Existing volumes were preserved.
+The first run tested `fix/v2-review` at `f02b726e2a82a475f4b8d43b299d99ae95cf16d0` with the three review notes pending. The full suite ran again on a clean checkout of `ec25d43fb6816fa6d84fc9aca2cbdb1c2bcc9e4a` after those notes were committed. Both runs passed with the same counts below. Node 24.14.1 and pnpm 10.24.0 ran the checks below. The integration and browser runners used disposable PostgreSQL and S3Mock containers and synthetic MP4s. Existing volumes were preserved.
 
 | Local command | Result |
 | --- | --- |
