@@ -21,7 +21,7 @@ See the [demo instructions](../../README.md#recreate-the-demo). Earlier developm
 
 ## Website illustrations
 
-The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The three [review captures](../../README.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
+The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The six [review captures](../../README.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
 
 ## Repository assets
 

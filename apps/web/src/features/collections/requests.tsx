@@ -10,6 +10,7 @@ import { RequestSummary } from './request-summary';
 import { muted, row, stack } from './owner-types';
 import type { Detail, Draft, Summary } from './owner-types';
 import { RequestBuilder } from './request-builder';
+import { ReviewWorkspace } from './review-workspace';
 import { RequestReview, Share } from './request-review';
 
 async function api<T>(url: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
@@ -20,13 +21,27 @@ async function api<T>(url: string, body?: unknown, method = body ? 'POST' : 'GET
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: JSON.stringify(body),
   });
-  if (response.status === 409 && body && typeof body === 'object' && 'action' in body && body.action === 'waive')
+  if (
+    response.status === 409 &&
+    body &&
+    typeof body === 'object' &&
+    'action' in body &&
+    body.action === 'waive'
+  )
     throw new Error('waiver-conflict');
   if (!response.ok) throw new Error(String(response.status));
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 }
 
-export function Requests({ projectId }: { projectId: string }) {
+export function Requests({
+  projectId,
+  project,
+  owner,
+}: {
+  projectId: string;
+  project: string;
+  owner?: string;
+}) {
   const base = '/api/projects/' + projectId + '/requests';
   const client = useQueryClient();
   const queryKey = ['requests', projectId];
@@ -67,8 +82,18 @@ export function Requests({ projectId }: { projectId: string }) {
   function close(revoked = false) {
     // Show the last confirmed decision while the list refresh is in flight.
     if (detail) {
-      const { id, title, status, expiresAt, total, accepted, waived, outstanding, awaitingReview, optionalPending } =
-        detail;
+      const {
+        id,
+        title,
+        status,
+        expiresAt,
+        total,
+        accepted,
+        waived,
+        outstanding,
+        awaitingReview,
+        optionalPending,
+      } = detail;
       const summary: Summary = {
         id,
         title,
@@ -105,6 +130,84 @@ export function Requests({ projectId }: { projectId: string }) {
     setDetail(undefined);
     void list.refetch();
     setDetail(await api<Detail>('/api/requests/' + id));
+  }
+
+  const linkForm = detail && (
+    <div
+      className={css({
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'end',
+        gap: '3',
+        pt: '3',
+      })}
+    >
+      {active && (
+        <form
+          className={css({ display: 'flex', alignItems: 'end', flexWrap: 'wrap', gap: '3' })}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const code = String(new FormData(e.currentTarget).get('code'));
+            if (!draft && !window.confirm('Replace the old link and code? The old link will stop working.'))
+              return;
+            void run(async () => {
+              const result = await api<{ path: string }>(path + '/send', code ? { code } : {});
+              setShare({ link: new URL(result.path, window.location.origin).href, code });
+              setDetail(await api<Detail>(path));
+            });
+          }}
+        >
+          <label>
+            Optional six-digit code
+            <TextInput name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" />
+          </label>
+          <Button type="submit" visual={draft ? 'primary' : 'secondary'}>
+            {draft ? 'Create link' : 'Replace link'}
+          </Button>
+        </form>
+      )}
+      {!draft && (
+        <Button
+          visual="danger"
+          onClick={() => {
+            if (window.confirm('Revoke this request permanently?'))
+              void run(async () => {
+                await api(path + '/revoke', {});
+                close(true);
+              });
+          }}
+        >
+          Revoke request
+        </Button>
+      )}
+    </div>
+  );
+  const review = detail && (
+    <RequestReview
+      detail={detail}
+      active={!draft}
+      decide={(item, decision) =>
+        void run(async () => setDetail(await api<Detail>(path + '/items/' + item + '/review', decision)))
+      }
+    />
+  );
+
+  if (detail && !draft && !editing) {
+    return (
+      <ReviewWorkspace
+        project={project}
+        owner={owner}
+        detail={detail}
+        busy={busy}
+        error={error}
+        close={() => close()}
+        refresh={() => void run(async () => setDetail(await api<Detail>(path)))}
+        linkForm={linkForm}
+      >
+        {share && <Share title={detail.title} {...share} />}
+        {review}
+      </ReviewWorkspace>
+    );
   }
 
   return (
@@ -161,97 +264,15 @@ export function Requests({ projectId }: { projectId: string }) {
                 )}
               </div>
             </div>
-            {detail.status !== 'revoked' && (
-              <details
-                key={detail.status + String(!!share)}
-                open={draft}
-                className={css({ borderBlockWidth: '1px', borderColor: 'border', py: '3' })}
+            <details open className={css({ borderBlockWidth: '1px', borderColor: 'border', py: '3' })}>
+              <summary
+                className={css({ cursor: 'pointer', color: 'action.primary', textStyle: 'label', py: '1' })}
               >
-                <summary
-                  className={css({
-                    cursor: 'pointer',
-                    color: 'action.primary',
-                    textStyle: 'label',
-                    py: '1',
-                  })}
-                >
-                  {draft ? 'Share this checklist' : 'Manage link'}
-                  {detail.hasCode && ' · Code protected'}
-                </summary>
-                <div
-                  className={css({
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'end',
-                    gap: '3',
-                    pt: '3',
-                  })}
-                >
-                  {active && (
-                    <form
-                      className={css({ display: 'flex', alignItems: 'end', flexWrap: 'wrap', gap: '3' })}
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const code = String(new FormData(e.currentTarget).get('code'));
-                        if (
-                          !draft &&
-                          !window.confirm(
-                            'Replace the old link and code? The old link will stop working.',
-                          )
-                        )
-                          return;
-                        void run(async () => {
-                          const result = await api<{ path: string }>(
-                            path + '/send',
-                            code ? { code } : {},
-                          );
-                          setShare({ link: new URL(result.path, window.location.origin).href, code });
-                          setDetail(await api<Detail>(path));
-                        });
-                      }}
-                    >
-                      <label>
-                        Optional six-digit code
-                        <TextInput
-                          name="code"
-                          inputMode="numeric"
-                          pattern="[0-9]{6}"
-                          maxLength={6}
-                          autoComplete="off"
-                        />
-                      </label>
-                      <Button type="submit" visual={draft ? 'primary' : 'secondary'}>
-                        {draft ? 'Create link' : 'Replace link'}
-                      </Button>
-                    </form>
-                  )}
-                  {!draft && (
-                    <Button
-                      visual="danger"
-                      onClick={() => {
-                        if (window.confirm('Revoke this request permanently?'))
-                          void run(async () => {
-                            await api(path + '/revoke', {});
-                            close(true);
-                          });
-                      }}
-                    >
-                      Revoke request
-                    </Button>
-                  )}
-                </div>
-              </details>
-            )}
-            {share && <Share title={detail.title} {...share} />}
-            <RequestReview
-              detail={detail}
-              active={!draft}
-              decide={(item, decision) =>
-                void run(async () =>
-                  setDetail(await api<Detail>(path + '/items/' + item + '/review', decision)),
-                )
-              }
-            />
+                Share this checklist
+              </summary>
+              {linkForm}
+            </details>
+            {review}
           </>
         ) : (
           <>
@@ -264,38 +285,42 @@ export function Requests({ projectId }: { projectId: string }) {
             {list.data?.length === 0 && (
               <p className={muted}>No requests yet. Create a checklist to get started.</p>
             )}
-            {list.data?.slice().sort((a, b) =>
-              Number(b.status !== 'revoked' && b.awaitingReview > 0) -
-              Number(a.status !== 'revoked' && a.awaitingReview > 0)
-            ).map((request) => (
-              <button
-                key={request.id}
-                type="button"
-                aria-label={request.title}
-                className={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '3',
-                  textAlign: 'left',
-                  py: '4',
-                  px: '3',
-                  borderTopWidth: '1px',
-                  borderColor: 'border',
-                  cursor: 'pointer',
-                  _hover: { bg: 'bg.canvas' },
-                  _focusVisible: { outline: '2px solid', outlineColor: 'focus.ring' },
-                })}
-                onClick={() =>
-                  void run(async () => setDetail(await api<Detail>('/api/requests/' + request.id)))
-                }
-              >
-                <RequestSummary request={request} />
-                <span aria-hidden="true" className={css({ color: 'action.primary', fontSize: 'xl' })}>
-                  ›
-                </span>
-              </button>
-            ))}
+            {list.data
+              ?.slice()
+              .sort(
+                (a, b) =>
+                  Number(b.status !== 'revoked' && b.awaitingReview > 0) -
+                  Number(a.status !== 'revoked' && a.awaitingReview > 0),
+              )
+              .map((request) => (
+                <button
+                  key={request.id}
+                  type="button"
+                  aria-label={request.title}
+                  className={css({
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '3',
+                    textAlign: 'left',
+                    py: '4',
+                    px: '3',
+                    borderTopWidth: '1px',
+                    borderColor: 'border',
+                    cursor: 'pointer',
+                    _hover: { bg: 'bg.canvas' },
+                    _focusVisible: { outline: '2px solid', outlineColor: 'focus.ring' },
+                  })}
+                  onClick={() =>
+                    void run(async () => setDetail(await api<Detail>('/api/requests/' + request.id)))
+                  }
+                >
+                  <RequestSummary request={request} />
+                  <span aria-hidden="true" className={css({ color: 'action.primary', fontSize: 'xl' })}>
+                    ›
+                  </span>
+                </button>
+              ))}
           </>
         )}
       </fieldset>

@@ -9,11 +9,8 @@ function countItems(count: number, label: string) {
   return count > 0 ? count + (count === 1 ? ' item ' : ' items ') + label : '';
 }
 
-export function RequestSummary({ request, detail = false }: { request: Summary; detail?: boolean }) {
-  const { title, status, total, accepted, waived, outstanding, awaitingReview } = request;
-  const optional = request.optionalPending;
-  const hasQueue = status === 'complete' && awaitingReview > 0;
-  const counts = [
+export function itemCounts({ accepted, waived, outstanding, awaitingReview, optionalPending: optional }: Summary) {
+  return [
     countItems(awaitingReview, 'to review'),
     countItems(outstanding, 'awaiting upload'),
     countItems(accepted, 'accepted'),
@@ -22,6 +19,12 @@ export function RequestSummary({ request, detail = false }: { request: Summary; 
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+export function RequestSummary({ request, detail = false }: { request: Summary; detail?: boolean }) {
+  const { title, status, total, awaitingReview } = request;
+  const hasQueue = status === 'complete' && awaitingReview > 0;
+  const counts = itemCounts(request);
   const Title = detail ? 'h3' : 'span';
   const Wrapper = detail ? 'div' : 'span';
   return (

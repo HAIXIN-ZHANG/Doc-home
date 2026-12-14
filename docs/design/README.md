@@ -2,7 +2,7 @@
 
 ## Current review sample
 
-Open the first row of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) in Reference v2. The six editable frames use existing components, color variables, text styles and original landscape SVGs from the [browser test runner](../../scripts/run-mixed-assets-e2e.sh). Northbank Studio is a fictional sender. These static designs show the same decisions as the [working sample](../../README.md#website-launch-walkthrough), with a proposed desktop file sidebar and a themed mobile view. The working UI captures and Figma layouts are deliberately identified separately.
+Open the first row of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) in Reference v2. The six editable frames use existing components, color variables, text styles and original landscape SVGs from the [browser test runner](../../scripts/run-mixed-assets-e2e.sh). Northbank Studio is a fictional sender. The [working sample](../../README.md#website-launch-walkthrough) implements the desktop file sidebar and themed mobile checklist. It also keeps filenames, local upload times, refresh and item settings. The six linked browser captures are from the application. The Figma status bar belongs to the device frame.
 
 ## Earlier HTML simulation
 

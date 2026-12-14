@@ -79,9 +79,11 @@ it('previews page one and sends only the chosen decision with a required reason'
     submissionId: 'file',
     reason: 'Missing page',
   });
+  await user.click(screen.getByText('Cancel'));
   await user.click(screen.getByText('Accept'));
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'accept', submissionId: 'file' });
   expect(screen.queryByText('Waive item')).not.toBeInTheDocument();
+  await user.click(screen.getByText('Instructions and item settings'));
   expect(screen.getByText(/Review pending files/)).toBeVisible();
   detail.items[0].status = 'accepted';
   detail.items[0].files[0].status = 'accepted';
@@ -89,7 +91,7 @@ it('previews page one and sends only the chosen decision with a required reason'
   await user.click(screen.getByText('Waive item'));
   detail.items[0].status = 'waived';
   rerender(<RequestReview detail={detail} active decide={decide} />);
-  await user.click(screen.getByText('Approved files · 1'));
+  expect(screen.getByText('Approved files')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Download Site.pdf' })).toBeVisible();
   expect(decide).toHaveBeenLastCalledWith('item', { action: 'waive' });
 });
