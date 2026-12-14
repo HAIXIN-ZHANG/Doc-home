@@ -1,1 +1,8 @@
 @layer reset, base, tokens, recipes, utilities;
+
+@font-face {
+  font-family: Newsreader;
+  src: url('/fonts/newsreader-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}

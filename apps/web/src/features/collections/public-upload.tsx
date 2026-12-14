@@ -184,9 +184,10 @@ export function PublicUpload({
         accept={item.allowedTypes.join(',')}
         onChange={(e) => select(e.currentTarget)}
       />
-      <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '2' })}>
+      <div className={css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '2' })}>
         <Button
           disabled={busy}
+          title={replacement ? copy.replaceNext(replacement.version + 1) : undefined}
           visual={file || task ? 'secondary' : 'primary'}
           onClick={() => input.current?.click()}
         >

@@ -27,6 +27,7 @@ export default defineConfig({
       tokens: {
         // Product UI values from docs/design/reference-v2/src/tokens.css.
         fonts: {
+          editorial: { value: "Newsreader, Georgia, serif" },
           sans: { value: "'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
         },
         radii: {
@@ -48,7 +49,17 @@ export default defineConfig({
       },
       semanticTokens: {
         colors: {
+          client: {
+            paper: { value: '#F5F0E8' },
+            surface: { value: '#FFFDF9' },
+            ink: { value: '#14304A' },
+            muted: { value: '#5E6670' },
+            accent: { value: '#805D41' },
+            divider: { value: '#E6DED1' },
+            track: { value: '#EFE8DD' },
+          },
           bg: {
+            selected: { value: '#F0F5F2' },
             canvas: { value: '#F5F5F7' },
             surface: { value: '{colors.white}' },
             subtle: { value: '#EDEDF0' },

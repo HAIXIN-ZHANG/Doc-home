@@ -37,6 +37,7 @@ test('owner builds, shares, returns and accepts a replacement from an independen
   await button('Create link').click();
   const link = await page.getByLabel('Share link').inputValue();
   await expect(page.getByLabel('Share message')).toHaveValue(new RegExp('Site photos'));
+  await page.getByText('Instructions and item settings').click();
   await page
     .getByRole('region', { name: 'Requests' })
     .getByRole('button', { name: 'Waive item' })
@@ -90,12 +91,14 @@ test('owner builds, shares, returns and accepts a replacement from an independen
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);
-    await requests.screenshot({ path: test.info().outputPath('owner-mobile.png') });
+    const dialog = page.getByRole('dialog');
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await dialog.screenshot({ path: test.info().outputPath('owner-mobile.png') });
     await page.setViewportSize({ width: 1440, height: 1000 });
     await button('Send back').click();
     await page.getByLabel('Reason for replacement').fill('Please show the entire entrance.');
     await button('Request replacement').click();
-    await expect(page.getByText(/Requested change/)).toBeVisible();
+    await expect(page.getByText('Please show the entire entrance.')).toBeVisible();
     await phone.getByRole('button', { name: 'Refresh checklist' }).click();
     await expect(phone.getByText(/Please show the entire entrance/)).toBeVisible();
     await expect(phone.getByText('Required items · 1 of 2 submitted or waived')).toBeVisible();
@@ -123,13 +126,14 @@ test('owner builds, shares, returns and accepts a replacement from an independen
   }
 });
 
-test('two returns can be replaced out of order without losing approval or feedback', async ({ page, browser }) => {
+test('Maya Chen replaces two illustrations out of order without losing approval or feedback', async ({ page, browser }) => {
   const api = page.request;
   const login = await api.post('/api/auth/login', {
     data: { email: process.env.OWNER_EMAIL, password: process.env.E2E_OWNER_PASSWORD },
   });
   expect(login.status()).toBe(204);
-  const title = 'Riverside House · Maya Chen';
+  const title = 'Website launch';
+  await page.setViewportSize({ width: 1440, height: 900 });
   const draft = await api.post('/api/projects/39f7c890-a5aa-4a74-8a3a-7fba28ac58b6/requests', {
     data: { title, expiresInDays: 7, items: [{
       title: 'Homepage illustrations', instructions: 'Send landscape artwork for the homepage.',
@@ -146,7 +150,7 @@ test('two returns can be replaced out of order without losing approval or feedba
     for (const [index, name] of ['dawn', 'dusk', 'river'].entries()) {
       await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, name + '.png'));
       await phone.getByRole('button', { name: 'Upload file' }).click();
-      await expect(phone.getByText('File ' + (index + 1) + ' · v1 · Awaiting review')).toBeVisible();
+      await expect(phone.getByRole('group', { name: 'File ' + (index + 1) + ' · v1' })).toContainText('Awaiting review');
     }
     const item = (await (await api.get(request)).json()).items[0];
     const [first, second, third] = item.files;
@@ -155,15 +159,28 @@ test('two returns can be replaced out of order without losing approval or feedba
     expect((await api.get(approved(first.id))).status()).toBe(404);
     await api.post(review, { data: { action: 'accept', submissionId: third.id } });
     await api.post(review, { data: { action: 'send_back', submissionId: first.id, reason: 'Leave more space above the hills.' } });
-    await api.post(review, { data: { action: 'send_back', submissionId: second.id, reason: 'Use the lighter coastal palette.' } });
+    await page.goto('/');
+    await page.getByRole('button', { name: title }).click();
+    const section = page.getByRole('region', { name: 'Requests' });
+    await expect(section.getByRole('img', {name: 'dusk.png'})).toBeVisible();
+    await section.getByRole('button', {name: 'Send back'}).click();
+    await section.getByLabel('Reason for replacement').fill('Use the lighter coastal palette.');
+    await section.screenshot({path: test.info().outputPath('studio-return.png')});
+    await section.getByRole('button', {name: 'Request replacement'}).click();
+    await expect(section.getByText('Use the lighter coastal palette.')).toBeVisible();
+    await section.getByRole('button', {name: 'All requests'}).click();
     await phone.reload();
     const target = phone.getByRole('group', { name: 'File 2 · v1' });
     await expect(target).toContainText('Use the lighter coastal palette.');
-    await expect(phone.getByText('File 3 · v1 · Accepted', { exact: false })).toBeVisible();
+    await expect(phone.getByRole('group', {name:'File 3 · v1'})).toContainText('Approved');
+    await expect(phone.getByText('Replace two files')).toBeVisible();
+    await expect(target.getByRole('button', {name:'Replace file 2'})).toBeInViewport({ratio:1});
+    await expect(phone.getByText('1 of 3 approved')).toBeVisible();
     await phone.screenshot({ path: test.info().outputPath('studio-client.png'), fullPage: true });
     await target.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, 'coast.png'));
     await target.getByRole('button', { name: 'Upload file' }).click();
-    await expect(phone.getByText('File 2 · v2 · Awaiting review')).toBeVisible();
+    await expect(phone.getByRole('group', {name:'File 2 · v2'})).toContainText('Awaiting review');
+    await expect(phone.getByText('One more to replace')).toBeVisible();
     await expect(phone.getByText('Leave more space above the hills.')).toBeVisible();
     await expect(target).toHaveCount(0);
     await expect(phone.getByRole('button', { name: 'Replace file 1' })).toBeVisible();
@@ -185,16 +202,41 @@ test('two returns can be replaced out of order without losing approval or feedba
     expect(stale.status()).toBe(409);
     await page.goto('/');
     await page.getByRole('button', { name: title }).click();
-    const section = page.getByRole('region', { name: 'Requests' });
-    await section.getByText('Approved files · 1').click();
+    await expect(section.getByText('1 of 3 approved')).toBeVisible();
     await expect(section.getByRole('link', { name: 'Download river.png' })).toBeVisible();
     await expect(section.getByRole('link', { name: /Download/ })).toHaveCount(1);
-    await expect(section.getByText(/File 2 · v2 · Replacement/)).toBeVisible();
+    await expect(section.getByRole('button', {name:/File 2 · v2/})).toHaveAttribute('aria-pressed','true');
+    await expect(section.getByRole('img', {name:'coast.png'})).toBeVisible();
     await expect(section.getByText('Use the lighter coastal palette.')).toBeVisible();
+    await section.getByText('Instructions and item settings').click();
     await expect(section.getByText(/1 item to review · 1 item awaiting upload/)).toBeVisible();
+    await section.getByText('Instructions and item settings').click();
+    const coast = section.getByRole('button', {name:/File 2 · v2.*Replacement to review/});
+    const river = section.getByRole('button', {name:/File 3 · v1.*Approved/});
+    await expect(section.getByRole('button',{name:/File 1 · v1.*Awaiting replacement/})).toBeDisabled();
+    await river.click();
+    await expect(section.getByRole('img', {name:'river.png'})).toBeVisible();
+    await expect(section.getByRole('button',{name:'Accept',exact:true})).toHaveCount(0);
+    await coast.click();
+    await expect(section.getByRole('img', {name:'coast.png'})).toBeVisible();
     await section.screenshot({ path: test.info().outputPath('studio-owner.png') });
     await section.getByRole('button', { name: 'Accept', exact: true }).click();
-    await expect(section.getByText('Approved files · 2')).toBeVisible();
+    await expect(section.getByRole('link', { name: /Download/ })).toHaveCount(2);
+    await phone.setViewportSize({ width: 390, height: 844 });
+    await phone.getByRole('button', {name:'Refresh checklist'}).click();
+    await expect(phone.getByText('2 of 3 approved')).toBeVisible();
+    await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, 'dawn.png'));
+    await phone.getByRole('button',{name:'Upload file'}).click();
+    await expect(phone.getByText('Files submitted')).toBeVisible();
+    await section.getByRole('button',{name:'Refresh request'}).click();
+    await expect(section.getByRole('img',{name:'dawn.png'})).toBeVisible();
+    await section.getByRole('button',{name:'Accept',exact:true}).click();
+    await expect(section.getByRole('link',{name:/Download/})).toHaveCount(3);
+    await expect(section.getByRole('button', {name:/File .*Approved/})).toHaveCount(3);
+    await section.screenshot({path:test.info().outputPath('studio-approved.png')});
+    await phone.getByRole('button', {name:'Refresh checklist'}).click();
+    await expect(phone.getByText('All files approved')).toBeVisible();
+    await phone.screenshot({path:test.info().outputPath('studio-complete.png'),fullPage:true});
     expect((await api.get(approved(second.id))).status()).toBe(404);
     expect((await phone.request.get(approved(third.id))).status()).toBe(401);
     expect((await api.get(approved(third.id))).headers()['content-disposition']).toContain('attachment');

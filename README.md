@@ -6,10 +6,12 @@
 
 ## Website launch walkthrough
 
-1. **Collect.** Northbank Studio shares a private link for *Riverside House · Maya Chen*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
-2. **Return two files.** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](docs/images/revisions/studio-client.png) shows each filename beside its own feedback.
+![Reviewing coast.png against its earlier feedback while dawn.png is outstanding and river.png is approved](docs/images/revisions/studio-owner.png)
+
+1. **Collect.** Northbank Studio shares a private link for *Website launch*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
+2. **[Return two files](docs/images/revisions/studio-return.png).** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](docs/images/revisions/studio-client.png) shows each filename beside its own feedback.
 3. **Replace file 2 first.** Maya uploads `coast.png`. It becomes file 2 v2. [File 1 still needs work](docs/images/revisions/studio-partial.png), and the river stays approved.
-4. **Choose what to publish.** The [developer’s review](docs/images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list.
+4. **Choose what to publish.** The [developer’s review](docs/images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list. After the last correction, [Maya sees confirmation](docs/images/revisions/studio-complete.png) and [the developer downloads all three approvals](docs/images/revisions/studio-approved.png).
 
 The [Chrome walkthrough](apps/web/e2e/review.spec.ts) uses a local production build, fictional participants and [original demo artwork](docs/images/CREDITS.md#website-illustrations).
 
@@ -143,13 +145,13 @@ Docker runs storage only; web/API run with pnpm. `docker compose down` retains n
 
 ## Mobile uploads
 
-For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies Riverside House. Use *Riverside House · Maya Chen* as the demo request title. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The checklist tracks required items separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
+For the demo, keep `OWNER_DISPLAY_NAME=Northbank Studio` in `apps/api/.env` (add it to an existing file). The [seed](apps/api/src/database/seed.ts) supplies Riverside House. Use *Website launch* as the demo request title. Set the same optional display name on the web server for the owner toolbar. Open the shared path on the local web origin. Enter the optional code, choose a matching file or use the camera, and keep the original until verification finishes. After interruption, reopen the link in the same browser and reselect the original. Refresh the checklist for review feedback. Returned items appear first. The approval bar counts current files, including outstanding corrections, once per slot. Multi-item checklists show required item coverage separately from transfer progress. A received file can still be awaiting review. If the link expires while an on-time upload is being verified, the open page keeps its receipt. A file rejected during publication asks the uploader to choose another file.
 
 ## Collection requests
 
 1. Use the project navigation to jump between Requests, Links, Photos and Videos. In **Requests**, choose **+ New request**. Add items and set allowed types, file counts, size limits, required and sensitive flags. Drag an item or use **Move up** and **Move down**, then save the draft.
 2. Optionally enter a six-digit code and choose **Create link**. Copy the message and share the code separately. Leaving the view discards the displayed link and code. Replacing a link invalidates its predecessor. DocHome sends no messages.
-3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Review all pending files before waiving an item. A waiver stops further submissions and preserves approved downloads. Owners can still review existing files after expiry or revocation. Refresh after the replacement arrives. Items awaiting review appear first. Open **Manage link** to replace the link or revoke access.
+3. Open the link in a separate browser session with fictional files. In the owner view, choose **Refresh request** to see submissions. Review an image or PDF, accept it, request a replacement with a reason, or waive an item. Open **Instructions and item settings** to waive an item after reviewing its pending files. A waiver stops further submissions and preserves approved downloads. Owners can still review existing files after expiry or revocation. Refresh after the replacement arrives. The review workspace selects a pending file first. Choose another current version in **Files** to inspect it. Use **All requests** or Escape to return to the list. Open **Manage link** to replace the link or revoke access.
 
 See the [collection API](docs/ASSET_CONTRACTS.md#collection-requests).
 

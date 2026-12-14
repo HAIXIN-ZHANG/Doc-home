@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ projectId: st
   return (
     <ProjectAssetsQuery
       key={projectId}
-      requests={<Requests projectId={projectId} />}
+      requests={<Requests projectId={projectId} project={assets.project.name} owner={process.env.OWNER_DISPLAY_NAME} />}
       initialData={{ project: assets.project, photos: assets.photos }}
       initialLinks={assets.links}
       initialVideos={assets.videos}

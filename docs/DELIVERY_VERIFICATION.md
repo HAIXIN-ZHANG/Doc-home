@@ -1,5 +1,9 @@
 # Delivery verification
 
+## Review workspace and client corrections · 15 December 2026
+
+Local production checks on the UI branch based on `5a24e6e` used a copy with the locked dependencies, disposable PostgreSQL and S3Mock, and synthetic clips. Typecheck, lint and build passed for both apps. API unit tests passed 178/178, web 45/45, API integration 50/50 and Chrome 9/9. Visual inspection caught incorrect sidebar labels in the first run. The repeat also switches files, verifies approval labels and captures the six [running screens](../README.md#website-launch-walkthrough) at 1440×900 and 390×844. The narrow layout is checked at 320 px. No physical device testing.
+
 ## PR #7 local verification · 14 December 2026
 
 The first run tested `fix/v2-review` at `f02b726e2a82a475f4b8d43b299d99ae95cf16d0` with the three review notes pending. The full suite ran again on a clean checkout of `ec25d43fb6816fa6d84fc9aca2cbdb1c2bcc9e4a` after those notes were committed. Both runs passed with the same counts below. Node 24.14.1 and pnpm 10.24.0 ran the checks below. The integration and browser runners used disposable PostgreSQL and S3Mock containers and synthetic MP4s. Existing volumes were preserved.
