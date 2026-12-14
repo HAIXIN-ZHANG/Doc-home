@@ -1,0 +1,56 @@
+name: Prepare release
+run-name: Prepare ${{ inputs.version }} at ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version tag, e.g. v1.2.3
+        type: string
+        required: true
+      create_draft:
+        description: Create an unpublished GitHub Release draft after all checks pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doc-home-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate release candidate without writing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/ci/release.sh check
+
+  verify:
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  draft:
+    if: inputs.create_draft && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Recheck main and save an unpublished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/ci/release.sh draft

@@ -2,22 +2,25 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
-    branches: [main, portfolio/wrap-up, v2/collect-drive-mcp]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
   changes:
     name: Detect changed apps
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       web: ${{ steps.detect.outputs.web }}
@@ -27,6 +30,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check local documentation and release safeguards
+        run: |
+          node scripts/ci/check-links.mts
+          bash scripts/ci/test-release.sh
       - name: Select checks
         id: detect
         shell: bash
@@ -47,7 +58,7 @@ jobs:
               case "$file" in
                 apps/web/*) web=true ;;
                 # Public API DTO changes can affect the web contract too.
-                apps/api/src/photos/dto/*|apps/api/src/assets/asset-response.ts|apps/api/src/assets/create-link.dto.ts|apps/api/src/videos/create-upload.dto.ts|apps/api/src/videos/upload-status.ts|apps/api/src/videos/video-policy.ts) web=true; api=true ;;
+                apps/api/src/collections/*|apps/api/src/uploads/*|apps/api/src/photos/dto/*|apps/api/src/assets/asset-response.ts|apps/api/src/assets/create-link.dto.ts|apps/api/src/videos/create-upload.dto.ts|apps/api/src/videos/upload-status.ts|apps/api/src/videos/video-policy.ts) web=true; api=true ;;
                 apps/api/*) api=true ;;
                 docs/*|*.md) ;; # Documentation alone does not change the applications.
                 *) web=true; api=true ;; # Shared/unknown configuration: check both safely.
@@ -65,24 +76,13 @@ jobs:
     name: Web checks
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-        with:
-          run_install: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Typecheck
         run: pnpm --filter web typecheck
       - name: Lint
@@ -96,22 +96,13 @@ jobs:
     name: API checks
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-        with:
-          run_install: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Typecheck
         run: pnpm --filter api typecheck
       - name: Lint
@@ -120,3 +111,65 @@ jobs:
         run: pnpm --filter api test
       - name: Production build
         run: pnpm --filter api build
+
+  system:
+    name: Integration and Chrome
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Prepare disposable storage and check Chrome
+        run: |
+          google-chrome --version
+          docker pull postgres:17-alpine
+          docker pull adobe/s3mock:5.2.3
+      - name: Exercise real storage, API and browser workflows
+        id: tests
+        run: bash scripts/ci/system-tests.sh
+      - name: Keep review captures and failure screenshots
+        if: always() && steps.tests.outputs.evidence != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-evidence-${{ github.run_attempt }}
+          path: |
+            ${{ steps.tests.outputs.evidence }}/doc-home-e2e.*/browser-results/*/studio-*.png
+            ${{ steps.tests.outputs.evidence }}/doc-home-e2e.*/browser-results/*/test-failed-*.png
+          retention-days: 7
+          if-no-files-found: warn
+
+  gate:
+    name: CI gate
+    needs: [changes, web, api, system]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every selected job to succeed
+        env:
+          CHANGE_RESULT: ${{ needs.changes.result }}
+          WEB: ${{ needs.changes.outputs.web }}
+          API: ${{ needs.changes.outputs.api }}
+          WEB_RESULT: ${{ needs.web.result }}
+          API_RESULT: ${{ needs.api.result }}
+          SYSTEM_RESULT: ${{ needs.system.result }}
+        run: |
+          set -euo pipefail
+          check() {
+            printf '| %s | %s | %s |\n' "$1" "$2" "$3" >> "$GITHUB_STEP_SUMMARY"
+            [[ "$2:$3" == true:success || "$2:$3" == false:skipped ]] || failed=1
+          }
+          echo '| Job | Selected | Result |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | --- | --- |' >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          check "Scope and documentation" true "$CHANGE_RESULT"
+          check Web "$WEB" "$WEB_RESULT"
+          check API "$API" "$API_RESULT"
+          system=false
+          if [[ "$WEB" == true || "$API" == true ]]; then system=true; fi
+          check "Integration and Chrome" "$system" "$SYSTEM_RESULT"
+          exit "$failed"

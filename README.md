@@ -258,7 +258,7 @@ pnpm test:e2e
 
 Both runners create disposable storage, preserve normal volumes and remove only their own containers. E2E builds/starts both apps, creates PNG/JPEG fixtures and prints an external screenshot/log directory. Input videos and generated test artifacts stay outside Git; selected documentation screenshots are committed separately. Neither runner installs dependencies or pulls images. Test ports default to 33500/33501; override `E2E_WEB_PORT`/`E2E_API_PORT` if occupied.
 
-[GitHub Actions](.github/workflows/ci.yml) selects web/API checks from the changed paths, then typechecks, lints, tests and builds. Public contract/root changes select both apps. Docs-only pushes with a comparison base skip app jobs; pull requests compare the full branch against their base, so the selected jobs depend on the complete diff. Storage integration/browser checks are opt-in locally, not hosted CI jobs. See the pull request checks for hosted CI status and [executed evidence](docs/DELIVERY_VERIFICATION.md) for local integration/browser results. No cloud deployment is included.
+[GitHub Actions](.github/workflows/ci.yml) checks pull requests and main. App changes run the selected builds and unit suites plus isolated PostgreSQL, S3Mock and Chrome tests using synthetic clips. Documentation-only changes still check local links and release guards. [CI and release preparation](docs/RELEASING.md) explains the verification gate, screenshot artifacts and manual draft-only release process. See [executed evidence](docs/DELIVERY_VERIFICATION.md) for historical runs. No cloud deployment is included.
 
 ## Deliberate limits
 

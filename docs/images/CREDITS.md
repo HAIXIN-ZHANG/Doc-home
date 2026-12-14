@@ -28,3 +28,7 @@ The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk
 The seven [design renders](../design/reference-v2/png/) were generated from the project's [HTML generator](../design/reference-v2/src/build.mjs) and [CSS](../design/reference-v2/src/tokens.css). The editor, picker, sharing panel, mobile overview and individual Arrive, Review and Book screens use fictional content and drawn illustrations. See the [font licences](../design/FONT_LICENSES.md).
 
 The [home, image, pin and upload icons](../../apps/web/public/icons/) are original SVG geometry drawn in code for the portfolio revision.
+
+## CI clips
+
+The [wide](../../scripts/ci/fixtures/wide.mp4) and [tall](../../scripts/ci/fixtures/tall.mp4) MP4s are original synthetic H.264 test patterns generated for DocHome with AVFoundation. Each consists of 168 solid grayscale frames at 24 fps, without audio or third-party footage. They may be reused and redistributed for this project's tests. The [system test runner](../../scripts/ci/system-tests.sh) appends a six MiB MP4 free-space box to a temporary copy of the wide clip to exercise multipart transfer.

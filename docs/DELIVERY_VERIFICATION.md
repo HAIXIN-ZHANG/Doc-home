@@ -1,5 +1,9 @@
 # Delivery verification
 
+## CI and release checks · 15 December 2026
+
+The [UI PR](https://github.com/HAIXIN-ZHANG/Doc-home/pull/9) at `38863f8` passed [detection and web checks](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49347957960). Its original workflow skipped API checks. The new [system runner](../scripts/ci/system-tests.sh) passed locally with its own synthetic test clips, 50 integration tests and 9 Chrome workflows. Local draft guards passed 8 rejection cases, a read-only preview and a simulated draft. No live release was created. The [release guide](RELEASING.md) describes the new workflow. Earlier results below reflect their original workflows.
+
 ## Review workspace and client corrections · 15 December 2026
 
 Local production checks on the UI branch based on `5a24e6e` used a copy with the locked dependencies, disposable PostgreSQL and S3Mock, and synthetic clips. Typecheck, lint and build passed for both apps. API unit tests passed 178/178, web 45/45, API integration 50/50 and Chrome 9/9. Visual inspection caught incorrect sidebar labels in the first run. The repeat also switches files, verifies approval labels and captures the six [running screens](../README.md#website-launch-walkthrough) at 1440×900 and 390×844. The narrow layout is checked at 320 px. No physical device testing.
