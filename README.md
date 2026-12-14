@@ -41,7 +41,7 @@ A 20 MiB MP4 limit keeps in-memory assembly bounded on a single API instance. So
 
 ## Checks that ran
 
-The [13 December verification](docs/DELIVERY_VERIFICATION.md) covers 178 API unit tests, 44 web tests, 50 integration cases and nine Chrome workflows. Seven transitive dependency advisories remain open.
+The [15 December verification](docs/DELIVERY_VERIFICATION.md#dependency-security--15-december-2026) passed 178 API unit tests, 45 web tests, 50 integration cases and nine Chrome workflows. Both the full and production-only dependency audits reported zero known vulnerabilities.
 
 ## Design exploration
 

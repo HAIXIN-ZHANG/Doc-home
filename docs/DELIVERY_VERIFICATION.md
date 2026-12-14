@@ -1,5 +1,26 @@
 # Delivery verification
 
+## Dependency security · 15 December 2026
+
+The lockfile at `17b723d` matched 13 open Dependabot advisories. The full audit counted 17 findings because four advisories matched two installed versions each. Neither audit used exclusions.
+
+| Local check | Before | Updated lockfile |
+| --- | --- | --- |
+| `pnpm audit --json` | 17 findings across 985 dependencies | 0 across 980 |
+| `pnpm audit --prod --json` | 7 findings across 323 dependencies | 0 across 312 |
+
+| Dependency | Dependabot alerts | Resolved version |
+| --- | --- | --- |
+| cross-spawn | #27, #29, #30 | 7.1.2 |
+| fast-uri | #2–5 | 3.1.9 |
+| ws | #25 | 8.23.2 |
+| glob | #24, #28, #31 | 14.0.9 |
+| minimatch | #9, #26 | 11.0.13 |
+
+The [workspace overrides](../pnpm-workspace.yaml) move glob 10 and 13 to 14 and minimatch 10 to 11. Replacing glob 10 also removes minimatch 9 and the production path to cross-spawn. ESLint still uses the unaffected minimatch 3 API. Remove these overrides once upstream ranges allow patched releases and both audits and the regression suite pass without them.
+
+With Node 24.14.1 and pnpm 10.24.0, a clean copy passed frozen installation, typecheck, lint and both production builds. API unit tests passed 178/178, web 45/45, API integration 50/50 and Chrome 9/9. A separate CommonJS check used TypeORM's glob and the Nest CLI's minimatch to find and match all 10 migration files. Windows was not tested.
+
 ## CI and release checks · 15 December 2026
 
 The [UI PR](https://github.com/HAIXIN-ZHANG/Doc-home/pull/9) at `38863f8` passed [detection and web checks](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49347957960). Its original workflow skipped API checks. The new [system runner](../scripts/ci/system-tests.sh) passed locally with its own synthetic test clips, 50 integration tests and 9 Chrome workflows. Local draft guards passed 8 rejection cases, a read-only preview and a simulated draft. No live release was created. The [release guide](RELEASING.md) describes the new workflow. Earlier results below reflect their original workflows.
@@ -99,7 +120,7 @@ The overrides resolve body-parser to 2.4.0 ([GHSA-27r3-jxmh-p828](https://github
 | glob | 2 moderate | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) |
 | cross-spawn | 1 critical, then 2 high | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
 
-These findings remain open by decision. [TypeORM configuration](../apps/api/src/database/database-options.ts) registers entity and migration classes directly. Requests do not supply discovery patterns. The cross-spawn issues concern Windows command handling through glob’s foreground-child dependency. Reassess before deployment, Windows execution or introducing dynamic discovery. The nine findings below describe the earlier revision.
+These findings were deferred at review time and resolved in the [15 December lockfile](#dependency-security--15-december-2026). [TypeORM configuration](../apps/api/src/database/database-options.ts) registers entity and migration classes directly. Requests do not supply discovery patterns. The cross-spawn issues concern Windows command handling through glob’s foreground-child dependency. The nine findings below describe the earlier revision.
 
 ## Next.js security patch · 12 December 2026
 
