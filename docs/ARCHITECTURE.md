@@ -10,7 +10,7 @@ flowchart LR
     Web -->|"Server reads and /api rewrite"| API["NestJS REST API · localhost:3001"]
     subgraph Process["One API process · local Node.js"]
         API
-        Worker["VideoWorker · periodic scan"]
+        Worker["UploadWorker · periodic scan"]
     end
     subgraph Compose["Docker Compose · local infrastructure"]
         DB[("PostgreSQL · metadata and upload state")]
@@ -90,7 +90,7 @@ The shared Asset has an explicit type and one matching detail written atomically
 
 ## Database relationships
 
-The current model has six business tables. This diagram shows the relationships and selected columns; entities and SQL migrations define the full schema and constraints. `photos` is a retired table, and TypeORM migration history is not a business table.
+The current model has 11 application tables, including the independent owner session store. This diagram shows the relationships and selected columns; entities and SQL migrations define the full schema and constraints. `photos` is a retired table, and TypeORM migration history is not a business table.
 
 ```mermaid
 erDiagram
@@ -101,6 +101,52 @@ erDiagram
     video_uploads ||--o{ upload_parts : tracks
     video_uploads |o--o| file_details : publishes
 
+    projects ||--o{ collection_requests : owns
+    collection_requests ||--o{ collection_items : lists
+    collection_requests ||--o{ access_events : records
+    collection_items ||--o{ submissions : receives
+    collection_items |o--o{ video_uploads : scopes
+    video_uploads ||--o| submissions : publishes
+    submissions |o--o{ video_uploads : targets
+    submissions |o--o| submissions : supersedes
+
+    owner_sessions {
+        uuid id PK
+        timestamptz expires_at
+    }
+    collection_requests {
+        uuid id PK
+        uuid projectId FK
+        text tokenHash UK
+        text status
+        timestamptz expiresAt
+    }
+    collection_items {
+        uuid id PK
+        uuid requestId FK
+        integer position
+        integer maxFiles
+        text status
+    }
+    submissions {
+        uuid id PK
+        uuid itemId FK
+        uuid uploadId FK,UK
+        integer slot
+        integer version
+        uuid supersededBy FK,UK
+        text returnReason
+        text status
+        text storageKey UK
+    }
+    access_events {
+        uuid id PK
+        uuid requestId FK
+        uuid targetId
+        text actor
+        text action
+        timestamptz at
+    }
     projects {
         uuid id PK
         varchar name "200 characters"
@@ -129,6 +175,9 @@ erDiagram
     video_uploads {
         uuid id PK
         uuid project_id FK
+        uuid item_id FK "nullable for project video"
+        uuid replaces_id FK "nullable replacement target"
+        timestamptz completed_at
         varchar name "255 characters"
         integer size_bytes
         varchar sha256 "64 characters"
@@ -148,7 +197,9 @@ erDiagram
 
 - `assets` is the published resource identity. Links use `link_details`; photos and videos use `file_details`. Application transactions enforce the matching detail for each asset type; the diagram's optional detail relationships do not imply SQL alone enforces exclusivity.
 - `video_uploads` and `upload_parts` describe work in progress. A session can exist without a published file. A published video has one unique upload association; photo file details have no upload association. Temporary part records can be cleaned up after completion.
-- `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. All shown foreign keys use `ON DELETE RESTRICT`; soft deletion does not delete these rows or completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
+- `storage_key` identifies an object in S3Mock, not bytes stored in PostgreSQL. The media foreign keys use `ON DELETE RESTRICT`. The collection and replacement references use PostgreSQL’s default `NO ACTION`. Soft deletion preserves rows and completed objects. The upload-related foreign keys are defined in migrations even where the entity only declares a scalar UUID column.
+- The [collection migration](../apps/api/src/database/migrations/1792627200004-collections.ts) uses quoted camelCase columns. `access_events.targetId` is a contextual identifier, not a foreign key. Each revision has a unique `(itemId, slot, version)`. A returned submission may have multiple attempts over time, with one active replacement at most.
+- `owner_sessions` holds UUIDs and expiry times for a single configured owner. The [migration](../apps/api/src/database/migrations/1792627200002-owner-sessions.ts) creates it without a user table or project foreign key.
 
 ## Uploader access
 

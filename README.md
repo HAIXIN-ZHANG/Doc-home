@@ -185,6 +185,8 @@ Check that the MP4 is over 10 MiB and at most 20 MiB, then use it for the [recov
 
 ```text
 apps/web/src/
+  app/r/                 Shared checklist entry and access-code flow
+  features/collections/   Request editor, file review and client replacements
   components/ui/         Button, TextInput, AssetSection, InlineFeedback
   features/project-assets/  Project composition, initial server read, page/query/layout
   features/links/         Link parsing, requests and creation/list UI
@@ -193,6 +195,8 @@ apps/web/src/
   lib/validation.ts      Small runtime guards shared by feature parsers
 apps/web/panda.config.ts  Design tokens, semantic roles, typography and control recipes
 apps/api/src/
+  auth/                  Owner login, sessions and access guard
+  collections/           Requests, public checklist and revision decisions
   assets/                Shared asset model, typed responses, mixed reads and soft deletion
   photos/                Existing image validation, upload and bounded read-time resizing
   uploads/               Shared sessions, manifests, integrity checks and durable finalizer
@@ -207,11 +211,11 @@ Start with [Architecture and UI foundations](docs/ARCHITECTURE.md), then [asset 
 
 Entities live with their owning business modules; `database/` owns database setup and migrations.
 
-The public page URL remains `/projects/:projectId/photos` for compatibility; its component/module names describe the mixed-asset view. No new `common` framework, base repository or shared contracts package is needed.
+The signed-in workspace URL remains `/projects/:projectId/photos` for compatibility; its component/module names describe the mixed-asset view. No new `common` framework, base repository or shared contracts package is needed.
 
 ## HTTP API
 
-Use API port 3001 directly, or prefix paths with `/api` through the web app. IDs are UUIDs; project association is checked on every operation. Sign in at `/login`. Owner routes require a signed, expiring session cookie. See [session details](docs/ASSET_CONTRACTS.md#owner-sessions).
+Use API port 3001 directly, or prefix paths with `/api` through the web app. Resource IDs are UUIDs. Project routes check project association. The single owner can access any `/requests/:id` route with an owner session, without a project filter. Items and files still have to belong to the specified request. Sign in at `/login`. Owner routes require a signed, expiring session cookie. See [session details](docs/ASSET_CONTRACTS.md#owner-sessions).
 
 | Method / path | Behavior |
 | --- | --- |
@@ -263,3 +267,9 @@ Both runners create disposable storage, preserve normal volumes and remove only 
 ## Deliberate limits
 
 One API/worker instance, 20 MiB MP4, bounded in-memory assembly and finite MP4 container checks. Single owner. No malware scanning, transcoding, HLS/DASH/CDN, generated poster, restore UI, completed-original purge or full orphan-object sweeper. Temporary cleanup retries; uncertain SQL/storage outcomes retain potentially referenced bytes and log identifiers. This setup targets local use.
+
+## How this was built
+
+[OWNER TO CONFIRM]
+
+Built by Haixin Zhang with AI coding agents: OpenAI Codex wrote most of the implementation and Anthropic Claude performed independent reviews. I set the scope, made the product and architecture decisions recorded in docs/V2_REVIEW.md, reviewed every change and verified the results.
