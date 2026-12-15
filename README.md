@@ -80,12 +80,6 @@ The seed creates the project only. [Create a request](docs/RUNNING.md#collection
 
 Local demo with fictional data, one owner and one API process. MP4 assembly is in memory and capped at 20 MiB. The client checklist accepts PDF, JPEG and PNG. No MFA, malware scanning or public deployment. [Proxy and rate-limit boundaries](docs/ARCHITECTURE.md#owner-authentication) · [Other limits](docs/RUNNING.md#deliberate-limits).
 
-## How this was built
-
-[OWNER TO CONFIRM]
-
-Built by Haixin Zhang with AI coding agents: OpenAI Codex wrote most of the implementation and Anthropic Claude performed independent reviews. I set the scope, made the product and architecture decisions recorded in docs/V2_REVIEW.md, reviewed every change and verified the results.
-
 ## Project history
 
 DocHome began as a [project media take-home](docs/archive/take-home/PRODUCT_BLUEPRINT.md). The personal project added client checklists, per-file revisions and owner review. [Design studies](docs/design/) · [Decisions and review](docs/V2_REVIEW.md) · [Scope](docs/ROADMAP.md).

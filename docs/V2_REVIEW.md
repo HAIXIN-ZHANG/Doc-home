@@ -1,6 +1,6 @@
 # DocHome V2 review record
 
-[Claude’s second review](../README.md#how-this-was-built) covered changes through `a8b9e1c` on 13 December 2026. The owner accepted five decisions. The same reviewer rechecked `fd4b596...b23c2d7` and verified all eight original findings with no regressions. The two later fixes in `5c5f3d8` have separate local evidence.
+Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. The owner accepted five decisions. The same reviewer rechecked `fd4b596...b23c2d7` and verified all eight original findings with no regressions. The two later fixes in `5c5f3d8` have separate local evidence.
 
 | Finding | Decision | Fix commit | Test evidence |
 | --- | --- | --- | --- |
