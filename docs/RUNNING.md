@@ -78,7 +78,7 @@ The native player supports play/pause/seek, no autoplay and portrait/landscape c
 1. **Collect.** Northbank Studio shares a private link for *Website launch*. Maya uploads `dawn.png`, `dusk.png` and `river.png` under *Homepage illustrations*.
 2. **[Return two files](images/revisions/studio-return.png).** The developer approves the river, asks for more space above the hills in file 1 and a lighter palette in file 2. [Maya’s phone](images/revisions/studio-client.png) shows each filename beside its own feedback.
 3. **Replace file 2 first.** Maya uploads `coast.png`. It becomes file 2 v2. [File 1 still needs work](images/revisions/studio-partial.png), and the river stays approved.
-4. **Choose what to publish.** The [developer’s review](images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list. After the last correction, [Maya sees confirmation](images/revisions/studio-complete.png) and [the developer downloads all three approvals](images/revisions/studio-approved.png).
+4. **Choose what to publish.** The [developer’s review](images/revisions/studio-owner.png) shows the original feedback beside the new artwork. Accepting v2 makes the coast and river available for download. The original dusk illustration stays out of the approved list. After the studio accepts the lower ridgeline in `hills.png`, [Maya sees confirmation](images/revisions/studio-complete.png) and [the developer can download all three approvals](images/revisions/studio-approved.png).
 
 The [Chrome walkthrough](../apps/web/e2e/review.spec.ts) uses a local production build, fictional participants and [original demo artwork](images/CREDITS.md#website-illustrations).
 
@@ -133,6 +133,10 @@ A lost database reply can follow a successful commit. The [worker](../apps/api/s
 **Stack:** Next.js / React / Panda CSS, NestJS, TypeORM / PostgreSQL, AWS SDK / local Adobe S3Mock. Source and tests use TypeScript. No cloud account is required.
 
 ## Recreate the demo
+
+For the studio story use [the checklist walkthrough](#website-launch-walkthrough). The [browser runner](../scripts/run-mixed-assets-e2e.sh) writes the five PNGs in the external evidence directory. The current workspace captures show the completed request, a fictional art direction link, the three approved illustrations and an [original river clip](images/CREDITS.md#running-application).
+
+### Earlier construction media and recovery clip
 
 The [seed](../apps/api/src/database/seed.ts) inserts only Riverside House at 24 Sample Street, Perth WA. Running it again preserves edits and assets. Use a fresh local database for an empty project. Add the following records through the UI.
 

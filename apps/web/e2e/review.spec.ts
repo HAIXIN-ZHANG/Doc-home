@@ -225,11 +225,11 @@ test('Maya Chen replaces two illustrations out of order without losing approval 
     await phone.setViewportSize({ width: 390, height: 844 });
     await phone.getByRole('button', {name:'Refresh checklist'}).click();
     await expect(phone.getByText('2 of 3 approved')).toBeVisible();
-    await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, 'dawn.png'));
+    await phone.locator('input[type=file]').setInputFiles(path.join(process.env.E2E_OUTPUT_DIR!, 'hills.png'));
     await phone.getByRole('button',{name:'Upload file'}).click();
     await expect(phone.getByText('Files submitted')).toBeVisible();
     await section.getByRole('button',{name:'Refresh request'}).click();
-    await expect(section.getByRole('img',{name:'dawn.png'})).toBeVisible();
+    await expect(section.getByRole('img',{name:'hills.png'})).toBeVisible();
     await section.getByRole('button',{name:'Accept',exact:true}).click();
     await expect(section.getByRole('link',{name:/Download/})).toHaveCount(3);
     await expect(section.getByRole('button', {name:/File .*Approved/})).toHaveCount(3);

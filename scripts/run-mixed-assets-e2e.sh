@@ -22,8 +22,8 @@ cleanup() {
   for pid in "$web_pid" "$api_pid"; do
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then kill -TERM "$pid" 2>/dev/null || true; wait "$pid" || true; fi
   done
-  if [[ -n "$s3_id" ]]; then docker rm -fv "$s3_id" >/dev/null || true; fi
-  if [[ -n "$db_id" ]]; then docker rm -fv "$db_id" >/dev/null || true; fi
+  if [[ -n "$s3_id" ]]; then docker rm -f "$s3_id" >/dev/null || true; fi
+  if [[ -n "$db_id" ]]; then docker rm -f "$db_id" >/dev/null || true; fi
   printf 'Local E2E evidence: %s\n' "$E2E_OUTPUT_DIR"
   exit "$result"
 }
@@ -42,7 +42,7 @@ for (const origin of [process.env.E2E_WEB_ORIGIN, process.env.API_INTERNAL_URL])
 JS
 docker info >/dev/null
 docker image inspect postgres:17-alpine adobe/s3mock:5.2.3 >/dev/null
-db_id=$(docker run --pull=never -d -e POSTGRES_USER=doc_home -e POSTGRES_PASSWORD=doc_home_test -e POSTGRES_DB=doc_home_e2e -p 127.0.0.1::5432 postgres:17-alpine)
+db_id=$(docker run --pull=never -d -e POSTGRES_USER=doc_home -e POSTGRES_PASSWORD=doc_home_test -e POSTGRES_DB=doc_home_e2e --tmpfs /var/lib/postgresql/data:rw,size=256m -p 127.0.0.1::5432 postgres:17-alpine)
 s3_id=$(docker run --pull=never -d -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=doc-home-e2e -p 127.0.0.1::9090 adobe/s3mock:5.2.3)
 export DATABASE_URL="postgresql://doc_home:doc_home_test@$(docker port "$db_id" 5432/tcp)/doc_home_e2e"
 export S3_ENDPOINT="http://$(docker port "$s3_id" 9090/tcp)" S3_REGION=us-east-1 S3_BUCKET=doc-home-e2e S3_ACCESS_KEY_ID=local-test S3_SECRET_ACCESS_KEY=local-test
@@ -65,23 +65,12 @@ export SESSION_SECRET="$(node -p "require('crypto').randomBytes(32).toString('he
   node --input-type=module <<'JS'
 import sharp from 'sharp';
 import path from 'node:path';
+import { illustrations } from '../../scripts/ci/illustrations.mts';
 const image=sharp({create:{width:48,height:32,channels:3,background:'#0f766e'}});
 await image.clone().png().toFile(path.join(process.env.E2E_OUTPUT_DIR,'test.png'));
 await image.clone().jpeg().toFile(path.join(process.env.E2E_OUTPUT_DIR,'test.jpg'));
-// Original synthetic artwork for the fictional studio walkthrough.
-for (const [name,sky,sun,water] of [
-  ['river','#f4dfbe','#d98253','#31685f'],
-  ['dusk','#c2d6de','#ffe8b7','#254259'],
-  ['dawn','#f0dac7','#f7ac67','#385968'],
-  ['coast','#c9e3e1','#fdf1cd','#30797b'],
-]) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320">
-    <rect width="800" height="320" fill="${sky}"/><circle cx="570" cy="134" r="74" fill="${sun}"/>
-    <path fill="${water}" opacity=".46" d="M0 188L157 84L379 208L458 177L610 204L800 92V320H0Z"/>
-    <path fill="${water}" d="M0 127Q198 206 323 214T800 156V320H0Z"/>
-    <path fill="${sky}" d="M300 217Q690 225 465 251T723 320H393Q235 272 427 250T300 217"/>
-  </svg>`;
-  await sharp(Buffer.from(svg)).png().toFile(path.join(process.env.E2E_OUTPUT_DIR,name+'.png'));
+for (const [name, svg] of Object.entries(illustrations)) {
+  await sharp(Buffer.from(svg)).png().toFile(path.join(process.env.E2E_OUTPUT_DIR, name + '.png'));
 }
 JS
 )

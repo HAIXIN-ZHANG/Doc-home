@@ -2,7 +2,9 @@
 
 DocHome helps a web studio collect client files, request corrections and download the approved version of each file, even when replacements arrive out of order.
 
-[Walkthrough](docs/RUNNING.md#website-launch-walkthrough) · [Run locally](#run-locally)
+![Over 68 seconds, the studio returns two illustrations, Maya replaces file 2 first on her phone and the studio approves all three.](docs/images/review.gif)
+
+[Still frame](docs/images/review-poster.png) · [Text walkthrough](docs/RUNNING.md#website-launch-walkthrough) · [Run locally](#run-locally)
 
 ## What it does
 
