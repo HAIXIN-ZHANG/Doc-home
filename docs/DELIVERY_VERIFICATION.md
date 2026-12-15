@@ -6,14 +6,16 @@ The [loopback throttle change](../apps/api/src/http/client-ip.spec.ts) adds six 
 
 | Local coverage command | Tests passed | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `pnpm --filter api test:coverage` | 184 in 16 suites | 82.29% | 84.72% | 68.49% | 82.29% |
-| `pnpm --filter web test:coverage` | 45 in 6 suites | 80.86% | 81.59% | 75.46% | 80.86% |
+| `pnpm --filter api test:coverage` | 185 in 17 suites | 82.29% | 84.72% | 68.49% | 82.29% |
+| `pnpm --filter web test:coverage` | 45 in 6 suites | 81.37% | 81.37% | 75.60% | 81.37% |
 
 These are unit-run results under the [API](../apps/api/jest.config.ts) and [web](../apps/web/jest.config.ts) coverage filters. The API filter omits collections, auth and the shared uploads directory. Integration cases run separately.
 
 The production Next.js rewrite check sent three requests to a temporary loopback receiver. A missing forwarding header stayed absent. Single and chained addresses passed through unchanged. See the [trust boundary](ARCHITECTURE.md#owner-authentication).
 
-The local portfolio run passed frozen installation, typecheck, lint and both builds, 184 API unit tests, 45 web tests, 50 API integration cases (20 assets, 15 videos and 15 collections) and 9 Chrome workflows. Both audits reported zero known vulnerabilities. The [system runner](../scripts/ci/system-tests.sh) used synthetic clips, temporary PostgreSQL memory mounts and isolated S3Mock containers.
+All five [hosted checks](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49475245825) passed on `d0d1b88` before the policy refactor. The final unit count includes a [provider test](../apps/api/src/uploads/uploads.service.spec.ts) for document and video policy selection.
+
+The local portfolio run passed frozen installation, typecheck, lint and both builds, 185 API unit tests, 45 web tests, 50 API integration cases (20 assets, 15 videos and 15 collections) and 9 Chrome workflows. Both audits reported zero known vulnerabilities. The [system runner](../scripts/ci/system-tests.sh) used synthetic clips, temporary PostgreSQL memory mounts and isolated S3Mock containers.
 
 In the populated workspace, axe found one `label-content-name-mismatch` at each of 1440, 834 and 390 px. After the request button exposed its visible summary, the same scans returned zero. The review screen at 1440 px stayed at zero. These automated checks used Chrome viewports. The capture-only harness initially failed TypeScript checks. After typing its helpers both capture scenarios passed. The [edited GIF](images/review.gif) measures 1088 × 752, 68 seconds and 1,090,823 bytes.
 

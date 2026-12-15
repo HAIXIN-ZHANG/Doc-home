@@ -4,6 +4,7 @@ import type { EntityManager } from 'typeorm';
 import type { VideoUpload } from '../videos/video-upload.entity.js';
 import { InvalidVideo, MAX_VIDEO_BYTES, sha256 } from '../videos/video-policy.js';
 
+export const DOCUMENT_POLICY = Symbol('DOCUMENT_POLICY');
 export const documentTypes = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 export type DocumentMime = typeof documentTypes[number];
 export interface UploadRules {

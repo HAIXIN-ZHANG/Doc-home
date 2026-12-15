@@ -225,6 +225,8 @@ An exception inside the publication callback precedes COMMIT. A business refusal
 
 **Naming debt.** `VideoUpload`, the `video_uploads` table and the `InvalidVideo` validation error also cover document uploads. Keep these historical names until a separate compatibility review.
 
+The [collections module](../apps/api/src/collections/collections.module.ts) provides the document policy through a Nest token. The upload service receives it at construction and selects it for sessions with an item ID. Project MP4 sessions use the video policy.
+
 The upload service and worker in `apps/api/src/uploads` use the existing session and manifest tables. Existing rows default to MP4. Each policy defines accepted types, maximum bytes, byte validation, publication and a lookup for uncertain commits. The worker verifies the original digest before applying image orientation and stripping metadata. The published digest covers the resulting bytes.
 
 ## Video invariants and decisions
