@@ -11,6 +11,12 @@ The [loopback throttle change](../apps/api/src/http/client-ip.spec.ts) adds six 
 
 These are unit-run results under the [API](../apps/api/jest.config.ts) and [web](../apps/web/jest.config.ts) coverage filters. The API filter omits collections, auth and the shared uploads directory. Integration cases run separately.
 
+The production Next.js rewrite check sent three requests to a temporary loopback receiver. A missing forwarding header stayed absent. Single and chained addresses passed through unchanged. See the [trust boundary](ARCHITECTURE.md#owner-authentication).
+
+The local portfolio run passed frozen installation, typecheck, lint and both builds, 184 API unit tests, 45 web tests, 50 API integration cases (20 assets, 15 videos and 15 collections) and 9 Chrome workflows. Both audits reported zero known vulnerabilities. The [system runner](../scripts/ci/system-tests.sh) used synthetic clips, temporary PostgreSQL memory mounts and isolated S3Mock containers.
+
+In the populated workspace, axe found one `label-content-name-mismatch` at each of 1440, 834 and 390 px. After the request button exposed its visible summary, the same scans returned zero. The review screen at 1440 px stayed at zero. These automated checks used Chrome viewports. The capture-only harness initially failed TypeScript checks. After typing its helpers both capture scenarios passed. The [edited GIF](images/review.gif) measures 1088 × 752, 68 seconds and 1,090,823 bytes.
+
 ## Dependency security · 15 December 2026
 
 The lockfile at `17b723d` matched 13 open Dependabot advisories. The full audit counted 17 findings because four advisories matched two installed versions each. Neither audit used exclusions.
