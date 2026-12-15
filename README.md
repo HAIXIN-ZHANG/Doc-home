@@ -23,7 +23,7 @@ DocHome helps a web studio collect client files, request corrections and downloa
 ## Engineering highlights
 
 - **Lost commit acknowledgement.** A database commit can succeed even if its reply is lost. The [worker](apps/api/src/uploads/upload-worker.ts#L76) keeps the stored object and checks for an existing publication before retrying. A [fault injection test](apps/api/src/videos/videos.integration.spec.ts#L424) verifies a single publication and intact bytes.
-- **Resumable uploads.** The [client](apps/web/src/features/videos/use-video-upload.ts#L190) verifies the reselected file and resends only missing parts. The [server](apps/api/src/uploads/policy.ts#L75) checks the assembled SHA-256 digest. [Chrome test](apps/web/e2e/mixed-assets.spec.ts#L71) · [Recovery clip](docs/images/recovery.gif).
+- **Resumable uploads.** The [client](apps/web/src/features/videos/use-video-upload.ts#L190) verifies the reselected file and resends only missing parts. The [server](apps/api/src/uploads/policy.ts#L75) checks the assembled SHA-256 digest. [Chrome test](apps/web/e2e/mixed-assets.spec.ts#L167) · [Recovery clip](docs/images/recovery.gif).
 - **Concurrent replacements.** A [partial unique index](apps/api/src/database/migrations/1792627200005-file-revisions.ts) admits one active replacement per returned file. [Publication](apps/api/src/collections/collections.service.ts#L157) rechecks the target under a lock. The [concurrency test](apps/api/src/collections/collections.integration.spec.ts#L371) expects one success and one conflict.
 
 The [project media workspace](docs/RUNNING.md#running-app-screenshots) is the upload engine’s second consumer. It uses the engine for MP4s and also manages photos and links.
