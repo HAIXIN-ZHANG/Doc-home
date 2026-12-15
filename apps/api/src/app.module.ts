@@ -1,3 +1,4 @@
+import { defaultThrottle } from './http/client-ip.js';
 import { PublicController } from './collections/public.controller.js';
 import { CollectionsController } from './collections/collections.controller.js';
 import { CollectionsService } from './collections/collections.service.js';
@@ -21,7 +22,7 @@ import { StorageModule } from './storage/storage.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env', validate: validateEnvironment }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 8 }]),
+    ThrottlerModule.forRoot([defaultThrottle]),
     DatabaseModule,
     ProjectsModule,
     PhotosModule,

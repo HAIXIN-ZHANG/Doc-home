@@ -26,7 +26,9 @@ Both apps run locally; Compose runs only PostgreSQL and S3Mock. The browser does
 
 ## Owner authentication
 
-A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. The login endpoint limits guesses per IP and checks the configured scrypt digest. Logout deletes the row before clearing the cookie.
+A global Nest guard verifies the session signature and checks its expiry in PostgreSQL. The Next.js server forwards only the owner cookie during the initial project read. The browser sends it through the same-origin API proxy on later requests. Login checks the configured scrypt digest. Each handler has its own one-minute limit per Express `req.ip` (8 login attempts, 6 unlock attempts, 180 requests for each other public checklist handler). Logout deletes the row before clearing the cookie.
+
+Express [trusts loopback only](https://expressjs.com/en/guide/behind-proxies.html). It ignores forwarded addresses from other socket peers. In a production-build check, Next.js 16.4.6 preserved incoming `X-Forwarded-For` on the external `/api` rewrite but did not add a missing header. Direct browser traffic without that header still shares the local proxy address. Keep the demo local. Before exposing it, have a trusted ingress overwrite the header with the socket client address and prevent direct access to Next and the API. Otherwise a caller can supply its own address through Next.
 
 ## Owner review
 
