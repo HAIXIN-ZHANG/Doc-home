@@ -17,11 +17,11 @@ Sharp auto-oriented the photos, resized them to 1920 px wide and exported JPEGs 
 
 The [desktop](mixed-assets-desktop.jpg), [tablet](mixed-assets-tablet.jpg) and [mobile](mixed-assets-mobile.jpg) screenshots show the local production build in Chrome with playback paused at two seconds. The [recovery recording](recovery.gif) uses timestamped Playwright captures of the same application encoded with Sharp. Its [poster](recovery-poster.png) is a decoded frame showing the wrong-file message. Playwright interrupted one network request. The API, PostgreSQL, S3Mock, worker and player ran locally throughout. The rejected sample was a copy with one byte changed.
 
-See the [demo instructions](../../README.md#recreate-the-demo). Earlier development captures were retired because the source of the street video could not be verified.
+See the [demo instructions](../RUNNING.md#recreate-the-demo). Earlier development captures were retired because the source of the street video could not be verified.
 
 ## Website illustrations
 
-The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The six [review captures](../../README.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
+The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The six [review captures](../RUNNING.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
 
 ## Repository assets
 
