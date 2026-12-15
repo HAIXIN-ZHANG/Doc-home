@@ -2,7 +2,7 @@
 
 ## Current review sample
 
-Open the first row of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) in Reference v2. The six editable frames use existing components, color variables, text styles and original landscape SVGs from the [browser test runner](../../scripts/run-mixed-assets-e2e.sh). Northbank Studio is a fictional sender. The [working sample](../../README.md#website-launch-walkthrough) implements the desktop file sidebar and themed mobile checklist. It also keeps filenames, local upload times, refresh and item settings. The six linked browser captures are from the application. The Figma status bar belongs to the device frame.
+Open the first row of [merchant review](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=649-3384) and [mobile replacement](https://www.figma.com/design/8C3K9vrJg9zXlVye9ist7t/Doc-home?node-id=648-600) in Reference v2. The six editable frames use existing components, color variables, text styles and original landscape SVGs from the [browser test runner](../../scripts/run-mixed-assets-e2e.sh). Northbank Studio is a fictional sender. The [working sample](../RUNNING.md#website-launch-walkthrough) implements the desktop file sidebar and themed mobile checklist. It also keeps filenames, local upload times, refresh and item settings. The six linked browser captures are from the application. The Figma status bar belongs to the device frame.
 
 ## Earlier HTML simulation
 
@@ -10,7 +10,7 @@ The [roadmap](../ROADMAP.md) freezes the wider studio proposal. Its [desktop](st
 
 ## Earlier broker presentation concept
 
-This study explored how a broker could arrange guides, videos and booking links into a branded page for a client. The concept was never built. The [running project media workspace](../../README.md#running-app-screenshots) has a different interface.
+This study explored how a broker could arrange guides, videos and booking links into a branded page for a client. The concept was never built. The [running project media workspace](../RUNNING.md#running-app-screenshots) has a different interface.
 
 Start with the [merchant editor](reference-v2/png/01-merchant-editor.png) and the [three mobile moments](reference-v2/png/04-mobile-client.png). The [picker](reference-v2/png/02-asset-picker.png) and [sharing popover](reference-v2/png/03-quick-share.png) show how source permissions could affect sharing.
 

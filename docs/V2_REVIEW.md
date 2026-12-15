@@ -1,6 +1,6 @@
 # DocHome V2 review record
 
-Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. Jason accepted five decisions. Claude rechecked `fd4b596...b23c2d7` and verified all eight original findings with no regressions. The two later fixes in `5c5f3d8` have separate local evidence.
+Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. The owner accepted five decisions. The same reviewer rechecked `fd4b596...b23c2d7` and verified all eight original findings with no regressions. The two later fixes in `5c5f3d8` have separate local evidence.
 
 | Finding | Decision | Fix commit | Test evidence |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. 
 
 [Integration cases](../apps/api/src/collections/collections.integration.spec.ts) · [Receipt test](../apps/web/e2e/checklist.spec.ts) · [Verification and CI](DELIVERY_VERIFICATION.md)
 
-## Jason’s five decisions
+## The owner’s five decisions
 
 1. Keep upload reliability and per-file replacement as the portfolio scope. Freeze the [studio expansion](ROADMAP.md). Read-only MCP precedes Drive if work resumes.
 2. Completion strictly before expiry counts. Revocation blocks new uploads and publication. Owners can review existing submissions in both cases.

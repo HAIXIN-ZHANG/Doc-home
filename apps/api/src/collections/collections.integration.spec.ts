@@ -16,6 +16,7 @@ import { UploadsService } from '../uploads/uploads.service.js';
 import { UploadWorker } from '../uploads/upload-worker.js';
 import { sha256 } from '../videos/video-policy.js';
 import { CollectionsController } from './collections.controller.js';
+import { CollectionsModule } from './collections.module.js';
 import { CollectionsService } from './collections.service.js';
 import { AccessEvent, CollectionRequest, Submission } from './entities.js';
 import { hashToken } from './rules.js';
@@ -39,8 +40,8 @@ integration('collection API with disposable SQL and storage', () => {
       imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 180 }]), ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, ignoreEnvVars: true, load: [() => ({
         SESSION_SECRET: randomUUID(), S3_ENDPOINT: endpoint, S3_REGION: 'us-east-1', S3_BUCKET: 'doc-home-soft-delete-test',
         S3_ACCESS_KEY_ID: 'local-test', S3_SECRET_ACCESS_KEY: 'local-test',
-      })] }), TypeOrmModule.forRoot(createDatabaseOptions(database)), StorageModule],
-      controllers: [CollectionsController, PublicController], providers: [CollectionsService, UploadsService, UploadWorker, PartReceiver],
+      })] }), TypeOrmModule.forRoot(createDatabaseOptions(database)), StorageModule, CollectionsModule],
+      controllers: [CollectionsController, PublicController], providers: [UploadsService, UploadWorker, PartReceiver],
     }).compile();
     app = module.createNestApplication({ logger: false });
     db = app.get(DataSource);

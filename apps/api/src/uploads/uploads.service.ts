@@ -4,6 +4,7 @@ import {
   BadRequestException,
   ConflictException,
   HttpException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -15,7 +16,7 @@ import { Asset } from '../assets/asset.entity.js';
 import { Project } from '../projects/entities/project.entity.js';
 import { StorageService } from '../storage/storage.service.js';
 import { VideoUpload } from '../videos/video-upload.entity.js';
-import { checkRules, documentError } from './policy.js';
+import { checkRules, DOCUMENT_POLICY, documentError } from './policy.js';
 import type { UploadPolicy, UploadRules } from './policy.js';
 import { videoPolicy } from '../videos/publication.js';
 import { UploadPart } from '../videos/upload-part.entity.js';
@@ -36,13 +37,11 @@ export class UploadsService {
   constructor(
     private readonly database: DataSource,
     private readonly storage: StorageService,
+    @Inject(DOCUMENT_POLICY) private readonly documentPolicy: UploadPolicy,
   ) {}
-  documentPolicy?: UploadPolicy;
 
   policyFor(itemId: string | null) {
-    if (!itemId) return videoPolicy;
-    if (!this.documentPolicy) throw new NotFoundException('Document policy unavailable');
-    return this.documentPolicy;
+    return itemId ? this.documentPolicy : videoPolicy;
   }
 
   async createUpload(

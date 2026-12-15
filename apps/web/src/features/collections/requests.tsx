@@ -296,7 +296,6 @@ export function Requests({
                 <button
                   key={request.id}
                   type="button"
-                  aria-label={request.title}
                   className={css({
                     display: 'flex',
                     alignItems: 'center',

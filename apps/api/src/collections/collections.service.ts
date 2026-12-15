@@ -4,21 +4,22 @@ import { hashPassword } from '../auth/password.js';
 import { Project } from '../projects/entities/project.entity.js';
 import { StorageService } from '../storage/storage.service.js';
 import { checkRules, documentTypes, prepareDocument, PublicationRejected } from '../uploads/policy.js';
-import type { Publication } from '../uploads/policy.js';
-import { UploadsService } from '../uploads/uploads.service.js';
+import type { Publication, UploadPolicy } from '../uploads/policy.js';
 import { AccessEvent, CollectionItem, CollectionRequest, Submission } from './entities.js';
 import type { RequestInput, ReviewInput } from './request.dto.js';
 import { assertOpen, issueLink, openReturns, progress, review, revision } from './rules.js';
 
 @Injectable()
 export class CollectionsService {
-  constructor(private db: DataSource, private storage: StorageService, uploads: UploadsService) {
-    uploads.documentPolicy = {
-      maxBytes: 20 * 1024 * 1024, allowedTypes: documentTypes, prepare: prepareDocument,
-      published: (manager, uploadId) => manager.existsBy(Submission, { uploadId }),
-      publish: (manager, file) => this.publish(manager, file),
-    };
-  }
+  constructor(private db: DataSource, private storage: StorageService) {}
+
+  readonly documentPolicy: UploadPolicy = {
+    maxBytes: 20 * 1024 * 1024,
+    allowedTypes: documentTypes,
+    prepare: prepareDocument,
+    published: (manager, uploadId) => manager.existsBy(Submission, { uploadId }),
+    publish: (manager, file) => this.publish(manager, file),
+  };
 
   async lock(manager: EntityManager, id: string) {
     const request = await manager.findOne(CollectionRequest, { where: { id }, lock: { mode: 'pessimistic_write' } });

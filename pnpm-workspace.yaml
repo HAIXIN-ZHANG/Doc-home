@@ -2,9 +2,13 @@ packages:
   - apps/*
 
 overrides:
+  # Remove when the Express adapter resolves body-parser >=2.4.0 unaided.
   body-parser: "^2.4.0"
+  # Remove when Nest resolves multer >=2.5.0 without an override.
   multer: "^2.5.0"
-  # Keep ESLint's legacy minimatch 3 API intact.
+  # Remove when TypeORM and test-exclude resolve patched glob >=14.0.6.
   "glob@^10": "^14.0.6"
+  # Remove when Jest resolves glob >=14.0.6 on its own.
   "glob@^13": "^14.0.6"
+  # Remove when CLI, lint and test tools resolve minimatch >=11.0.8. Leave v3 alone.
   "minimatch@^10": "^11.0.13"

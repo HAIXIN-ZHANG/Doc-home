@@ -9,7 +9,6 @@ import { LinksSection } from '../links/links-section';
 import { PhotoCard } from '../photos/photo-card';
 import type { PhotoDeleteActions } from '../photos/photo-card';
 import type { ProjectPhotos } from '../photos/photo-types';
-import { DEMO_PROJECT_ID } from '../photos/photo-urls';
 import type { VideoAsset } from '../videos/video-types';
 import { VideosSection } from '../videos/videos-section';
 import { ProjectAssetsLayout } from './project-assets-layout';
@@ -31,7 +30,7 @@ export function ProjectAssetsPage({
   initialVideos?: VideoAsset[];
 } & PhotoDeleteActions) {
   return (
-    <ProjectAssetsLayout>
+    <ProjectAssetsLayout project={project.name}>
       <div
         className={css({
           display: 'flex',
@@ -45,9 +44,6 @@ export function ProjectAssetsPage({
           aria-labelledby="project-name"
           className={css({ display: 'flex', flexDirection: 'column', gap: '2', minW: '0' })}
         >
-          <p className={css({ textStyle: 'caption', fontWeight: 'semibold', color: 'action.primary' })}>
-            {project.id === DEMO_PROJECT_ID ? 'DEMO PROJECT' : 'PROJECT'}
-          </p>
           <h1 id="project-name" className={css({ textStyle: 'pageTitle', overflowWrap: 'anywhere' })}>
             {project.name}
           </h1>

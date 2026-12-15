@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { css } from '../../../styled-system/css';
+import { ProjectTrail } from '../project-assets/project-assets-layout';
 import { itemCounts } from './request-summary';
 import { muted, row, stack } from './owner-types';
 import type { Detail } from './owner-types';
@@ -97,36 +98,7 @@ export function ReviewWorkspace({
               mx: 'auto',
             })}
           >
-            <div
-              className={css({
-                display: 'flex',
-                gap: { mobile: '1', tablet: '5' },
-                flexDirection: { mobile: 'column', tablet: 'row' },
-                alignItems: { tablet: 'center' },
-              })}
-            >
-              <span
-                className={css({
-                  textStyle: 'pageTitle',
-                  color: 'action.primary',
-                  pr: '5',
-                  borderRightWidth: { tablet: '1px' },
-                  borderColor: 'border',
-                })}
-              >
-                DocHome
-              </span>
-              <span className={css({ fontWeight: 'medium' })}>{project}</span>
-              <span
-                className={css({
-                  display: { mobile: 'none', tablet: 'inline' },
-                  textStyle: 'small',
-                  color: 'fg.muted',
-                })}
-              >
-                /　 Requests
-              </span>
-            </div>
+            <ProjectTrail project={project} review />
             <div className={css({ display: 'flex', gap: '4', alignItems: 'center', flexShrink: 0 })}>
               <span
                 className={css({

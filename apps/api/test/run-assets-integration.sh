@@ -9,8 +9,8 @@ s3_container=''
 cleanup() {
   local result=$?
   trap - EXIT
-  if [[ -n "$s3_container" ]]; then docker rm -fv "$s3_container" >/dev/null || true; fi
-  if [[ -n "$db_container" ]]; then docker rm -fv "$db_container" >/dev/null || true; fi
+  if [[ -n "$s3_container" ]]; then docker rm -f "$s3_container" >/dev/null || true; fi
+  if [[ -n "$db_container" ]]; then docker rm -f "$db_container" >/dev/null || true; fi
   exit "$result"
 }
 trap cleanup EXIT
@@ -23,7 +23,7 @@ docker image inspect postgres:17-alpine adobe/s3mock:5.2.3 >/dev/null
 db_container=$(docker run --pull=never -d \
   -e POSTGRES_USER=doc_home -e POSTGRES_PASSWORD=doc_home_test \
   -e POSTGRES_DB=doc_home_soft_delete_check \
-  -p 127.0.0.1::5432 postgres:17-alpine)
+  --tmpfs /var/lib/postgresql/data:rw,size=256m -p 127.0.0.1::5432 postgres:17-alpine)
 s3_container=$(docker run --pull=never -d \
   -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=doc-home-soft-delete-test \
   -p 127.0.0.1::9090 adobe/s3mock:5.2.3)

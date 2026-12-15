@@ -1,5 +1,24 @@
 # Delivery verification
 
+## Portfolio finish · 15 December 2026
+
+The [loopback throttle change](../apps/api/src/http/client-ip.spec.ts) adds six HTTP cases to the API unit suite. After a Jest module-loading failure, the harness now loads the CommonJS throttler after Nest initialises. The focused rerun passed all six cases.
+
+| Local coverage command | Tests passed | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- | --- |
+| `pnpm --filter api test:coverage` | 185 in 17 suites | 82.29% | 84.72% | 68.49% | 82.29% |
+| `pnpm --filter web test:coverage` | 45 in 6 suites | 81.37% | 81.37% | 75.60% | 81.37% |
+
+These are unit-run results under the [API](../apps/api/jest.config.ts) and [web](../apps/web/jest.config.ts) coverage filters. The API filter omits collections, auth and the shared uploads directory. Integration cases run separately.
+
+The production Next.js rewrite check sent three requests to a temporary loopback receiver. A missing forwarding header stayed absent. Single and chained addresses passed through unchanged. See the [trust boundary](ARCHITECTURE.md#owner-authentication).
+
+All five [hosted checks](https://github.com/HAIXIN-ZHANG/Doc-home/actions/runs/49475245825) passed on `d0d1b88` before the policy refactor. The final unit count includes a [provider test](../apps/api/src/uploads/uploads.service.spec.ts) for document and video policy selection.
+
+The local portfolio run passed frozen installation, typecheck, lint and both builds, 185 API unit tests, 45 web tests, 50 API integration cases (20 assets, 15 videos and 15 collections) and 9 Chrome workflows. Both audits reported zero known vulnerabilities. The [system runner](../scripts/ci/system-tests.sh) used synthetic clips, temporary PostgreSQL memory mounts and isolated S3Mock containers.
+
+In the populated workspace, axe found one `label-content-name-mismatch` at each of 1440, 834 and 390 px. After the request button exposed its visible summary, the same scans returned zero. The review screen at 1440 px stayed at zero. These automated checks used Chrome viewports. The capture-only harness initially failed TypeScript checks. After typing its helpers both capture scenarios passed. The [edited GIF](images/review.gif) measures 1088 × 752, 68 seconds and 1,090,823 bytes.
+
 ## Dependency security · 15 December 2026
 
 The lockfile at `17b723d` matched 13 open Dependabot advisories. The full audit counted 17 findings because four advisories matched two installed versions each. Neither audit used exclusions.
@@ -27,7 +46,7 @@ The [UI PR](https://github.com/HAIXIN-ZHANG/Doc-home/pull/9) at `38863f8` passed
 
 ## Review workspace and client corrections · 15 December 2026
 
-Local production checks on the UI branch based on `5a24e6e` used a copy with the locked dependencies, disposable PostgreSQL and S3Mock, and synthetic clips. Typecheck, lint and build passed for both apps. API unit tests passed 178/178, web 45/45, API integration 50/50 and Chrome 9/9. Visual inspection caught incorrect sidebar labels in the first run. The repeat also switches files, verifies approval labels and captures the six [running screens](../README.md#website-launch-walkthrough) at 1440×900 and 390×844. The narrow layout is checked at 320 px. No physical device testing.
+Local production checks on the UI branch based on `5a24e6e` used a copy with the locked dependencies, disposable PostgreSQL and S3Mock, and synthetic clips. Typecheck, lint and build passed for both apps. API unit tests passed 178/178, web 45/45, API integration 50/50 and Chrome 9/9. Visual inspection caught incorrect sidebar labels in the first run. The repeat also switches files, verifies approval labels and captures the six [running screens](RUNNING.md#website-launch-walkthrough) at 1440×900 and 390×844. The narrow layout is checked at 320 px. No physical device testing.
 
 ## PR #7 local verification · 14 December 2026
 
@@ -141,7 +160,7 @@ Local V2 checkout, Node 24.14.1, pnpm 10.24.0. No dependency installation, live 
 | `pnpm --filter api test:integration` with a synthetic MP4 | 20 asset, 15 video and 3 collection tests passed against disposable PostgreSQL and S3Mock. Includes legacy feedback backfill, rollback protection and out-of-order replacement. |
 | `pnpm test:e2e` with two local synthetic MP4s | Nest build, Panda and Next production Webpack build, 8 Chrome tests passed. Includes mobile checklist axe checks, 320 and 390 px viewports, two independent browser sessions, stale targets and owner-only approved downloads. |
 
-[Client](images/revisions/studio-client.png) · [After one replacement](images/revisions/studio-partial.png) · [Reviewer](images/revisions/studio-owner.png). The two MP4s were generated locally using AVFoundation, with a padding box for multipart transfer, and kept outside Git. No real customer media was used. See the [demo and artwork provenance](../README.md#website-launch-walkthrough).
+[Client](images/revisions/studio-client.png) · [After one replacement](images/revisions/studio-partial.png) · [Reviewer](images/revisions/studio-owner.png). The two MP4s were generated locally using AVFoundation, with a padding box for multipart transfer, and kept outside Git. No real customer media was used. See the [demo and artwork provenance](RUNNING.md#website-launch-walkthrough).
 
 Next.js 16.4.2 stopped the first production build with a security advisory. A repeated local build succeeded. The later V2 patch above supersedes this warning. These checks cover local Chrome only. They do not establish device, hosted CI, deployment or user validation.
 
@@ -162,7 +181,7 @@ Local macOS run with Node.js 24.14.1, pnpm 10.24.0, Chrome 158 and Playwright 1.
 
 **Build warning.** Next.js 16.4.2 reported a known security vulnerability and stopped initial builds, including the Webpack build inside E2E. Repeating the commands succeeded with the warning still present. Dependencies were unchanged. Review and upgrade Next.js before exposing this local demo to untrusted traffic.
 
-The [production captures](../README.md#running-app-screenshots) use a separate Compose project seeded with Riverside House. Chrome uploaded the [CC0 inputs](images/CREDITS.md) through the UI. For the [24.81-second recording](images/recovery.gif), Playwright held back part 1 until part 0 was confirmed, then aborted that request. Parts 0 and 2 returned HTTP 201 before reload. The restored session showed 53%. A same-length copy with one changed byte triggered no PUT. Reselecting the original sent only part 1, followed by finalization, publication and native playback.
+The earlier workspace captures, since replaced by the [studio walkthrough](RUNNING.md#running-app-screenshots), used a separate Compose project seeded with Riverside House. Chrome uploaded the [CC0 inputs](images/CREDITS.md) through the UI. For the [24.81-second recording](images/recovery.gif), Playwright held back part 1 until part 0 was confirmed, then aborted that request. Parts 0 and 2 returned HTTP 201 before reload. The restored session showed 53%. A same-length copy with one changed byte triggered no PUT. Reselecting the original sent only part 1, followed by finalization, publication and native playback.
 
 The [browser regression](../apps/web/e2e/mixed-assets.spec.ts) also preserves the original filename for the altered input and compares resumed PUTs with the missing indices calculated from the API manifest. Its portrait fixture uses a 90-degree track transform on the landscape MP4. Checks included 320 px overflow, desktop and mobile layouts, and video seeking. These are emulated viewports in Chrome, without physical-device or screen-reader testing.
 

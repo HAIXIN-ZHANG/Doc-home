@@ -1,8 +1,8 @@
 # Media credits
 
-## Riverside House demo inputs
+## Historical Riverside House recovery inputs
 
-The production captures use these inputs for a fictional project. The source pages specify [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The originals and any local conversions stay outside Git. The scenes illustrate construction at different sites.
+The earlier workspace captures and the retained recovery recording used these inputs for a fictional project. The source pages specify [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The originals and any local conversions stay outside Git. The scenes illustrate construction at different sites.
 
 | Local name | Original and creator |
 | --- | --- |
@@ -15,13 +15,15 @@ Sharp auto-oriented the photos, resized them to 1920 px wide and exported JPEGs 
 
 ## Running application
 
-The [desktop](mixed-assets-desktop.jpg), [tablet](mixed-assets-tablet.jpg) and [mobile](mixed-assets-mobile.jpg) screenshots show the local production build in Chrome with playback paused at two seconds. The [recovery recording](recovery.gif) uses timestamped Playwright captures of the same application encoded with Sharp. Its [poster](recovery-poster.png) is a decoded frame showing the wrong-file message. Playwright interrupted one network request. The API, PostgreSQL, S3Mock, worker and player ran locally throughout. The rejected sample was a copy with one byte changed.
+The [desktop](mixed-assets-desktop.jpg), [tablet](mixed-assets-tablet.jpg) and [mobile](mixed-assets-mobile.jpg) screenshots show the local production build in Chrome with the Requests navigation, three original illustrations and playback paused at three seconds. The eight-second River study MP4 is a slow zoom into the original river illustration encoded locally with AVFoundation. It contains no third-party media or audio. The stills and clip may be reused for the DocHome demo and portfolio. The [recovery recording](recovery.gif) uses timestamped Playwright captures of the same application encoded with Sharp. Its [poster](recovery-poster.png) is a decoded frame showing the wrong-file message. Playwright interrupted one network request. The API, PostgreSQL, S3Mock, worker and player ran locally throughout. The rejected sample was a copy with one byte changed.
 
-See the [demo instructions](../../README.md#recreate-the-demo). Earlier development captures were retired because the source of the street video could not be verified.
+See the [demo instructions](../RUNNING.md#recreate-the-demo). Earlier development captures were retired because the source of the street video could not be verified.
 
 ## Website illustrations
 
-The [browser runner](../../scripts/run-mixed-assets-e2e.sh) generates dawn, dusk, river and coast illustrations locally from original SVG shapes. The six [review captures](../../README.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
+The [browser runner](../../scripts/run-mixed-assets-e2e.sh) renders [original vector fixtures](../../scripts/ci/illustrations.mts) with Sharp. File 1 changes from `dawn.png` to `hills.png`, lowering the peaks to leave more sky. File 2 changes from `dusk.png` to `coast.png`, moving the sun higher and replacing the dark blues with sea green and pale yellow. File 3, `river.png`, stays approved. The six [review captures](../RUNNING.md#website-launch-walkthrough) use this artwork and fictional names. The illustrations and captures may be reused for DocHome’s demo, documentation and portfolio.
+
+The [68-second walkthrough](review.gif) and [still frame](review-poster.png) were edited from Playwright recordings of the [revision scenario](../../apps/web/e2e/review.spec.ts) on a local production build. The recording pass entered both return reasons in the UI, presented fictional daytime timestamps in Perth and used a 1440 × 900 desktop and 390 × 844 phone viewport. Captions and illustrations beside the phone are editorial. The nine cuts shorten waits and hold decisions for readability. The recording and still may be reused for DocHome documentation and portfolio material.
 
 ## Repository assets
 

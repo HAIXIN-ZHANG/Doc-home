@@ -2,9 +2,9 @@
 
 ## Current scope
 
-DocHome demonstrates resumable uploads and per-file review in a local project workspace. The [website walkthrough](../README.md#website-launch-walkthrough) follows Northbank Studio and its client Maya Chen through corrections for Riverside House. The owner can share a private checklist, review PDF and image submissions, request replacements and download current approvals. Clients can replace files out of order without losing other approvals.
+DocHome demonstrates resumable uploads and per-file review in a local project workspace. The [website walkthrough](RUNNING.md#website-launch-walkthrough) follows Northbank Studio and its client Maya Chen through corrections for Riverside House. The owner can share a private checklist, review PDF and image submissions, request replacements and download current approvals. Clients can replace files out of order without losing other approvals.
 
-The media workspace keeps links, photos and MP4s. [Upload recovery](../README.md#upload-recovery) demonstrates missing-part transfer, SHA-256 validation and safe recovery when a database commit reply is lost. The [review record](V2_REVIEW.md) and [verification results](DELIVERY_VERIFICATION.md) document the boundaries.
+The media workspace keeps links, photos and MP4s. [Upload recovery](RUNNING.md#upload-recovery) demonstrates missing-part transfer, SHA-256 validation and safe recovery when a database commit reply is lost. The [review record](V2_REVIEW.md) and [verification results](DELIVERY_VERIFICATION.md) document the boundaries.
 
 ## Frozen or deferred work
 
