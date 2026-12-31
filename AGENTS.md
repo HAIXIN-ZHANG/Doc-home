@@ -1,6 +1,6 @@
 # Maintaining DocHome
 
-DocHome is a finished portfolio project in maintenance. Preserve the project media workspace, including link and photo management, resumable SHA-256-verified MP4 uploads, playback and soft deletion. Add features only at the user's explicit request. Use fictional data only. Record the provenance and reuse rights of demo media.
+DocHome is in maintenance. Preserve the project media workspace, including link and photo management, resumable SHA-256-verified MP4 uploads, playback and soft deletion. Add features only when the maintainer asks for them. Use fictional data only. Record the provenance and reuse rights of demo media.
 
 ## Working locally
 
@@ -27,4 +27,4 @@ DocHome is a finished portfolio project in maintenance. Preserve the project med
 | Contracts | [docs/ASSET_CONTRACTS.md](docs/ASSET_CONTRACTS.md) |
 | Evidence | [docs/DELIVERY_VERIFICATION.md](docs/DELIVERY_VERIFICATION.md) |
 | Design exploration | [docs/design/](docs/design/) |
-| Take-home record | [docs/archive/take-home/](docs/archive/take-home/) |
+| Earlier plans | [docs/archive/take-home/](docs/archive/take-home/) |

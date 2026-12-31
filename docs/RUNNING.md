@@ -235,7 +235,7 @@ Both runners create disposable storage, preserve normal volumes and remove only 
 
 [GitHub Actions](../.github/workflows/ci.yml) checks pull requests and main. App changes run the selected builds and unit suites plus isolated PostgreSQL, S3Mock and Chrome tests using synthetic clips. Documentation-only changes still check local links and release guards. [CI and release preparation](RELEASING.md) explains the verification gate, screenshot artifacts and manual draft-only release process. See [executed evidence](DELIVERY_VERIFICATION.md) for historical runs. No cloud deployment is included.
 
-## What this project demonstrates
+## Engineering highlights
 
 - **Resumable uploads.** The [React hook](../apps/web/src/features/videos/use-video-upload.ts) checks the reselected file. The [worker](../apps/api/src/uploads/upload-worker.ts) verifies the assembled MP4 against the original SHA-256 digest.
 - **Safe recovery after a lost commit reply.** [Integration tests](../apps/api/src/videos/videos.integration.spec.ts) simulate a successful SQL commit that looks like a failure and check for one intact publication.
@@ -259,10 +259,6 @@ This earlier, unbuilt concept lets a broker arrange material into a page to shar
 <a href="design/reference-v2/png/04-mobile-client.png"><img src="design/reference-v2/png/04-mobile-client.png" width="46%" alt="Unbuilt client journey on mobile"></a>
 
 The screens were generated from [build.mjs](design/reference-v2/src/build.mjs) and [tokens.css](design/reference-v2/src/tokens.css). See the [design notes and rendering instructions](design/).
-
-## What I would build next
-
-The [roadmap](ROADMAP.md) freezes the inbox, landing page rewrite and additional screens. If integration work resumes, the first step is read-only MCP with restricted access to approved files. Drive would follow. Neither integration is implemented.
 
 ## Deliberate limits
 

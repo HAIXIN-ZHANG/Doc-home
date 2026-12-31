@@ -19,7 +19,7 @@ Claude’s second review covered changes through `a8b9e1c` on 13 December 2026. 
 
 ## The owner’s five decisions
 
-1. Keep upload reliability and per-file replacement as the portfolio scope. Freeze the [studio expansion](ROADMAP.md). Read-only MCP precedes Drive if work resumes.
+1. Keep upload reliability and per-file replacement as the project scope. Freeze the [studio expansion](ROADMAP.md). Read-only MCP precedes Drive if work resumes.
 2. Completion strictly before expiry counts. Revocation blocks new uploads and publication. Owners can review existing submissions in both cases.
 3. A waiver means no more files are needed. Pending review blocks it and existing approvals remain downloadable.
 4. Show truncated original filenames and upload times next to file numbers and versions. Omit public thumbnails.
